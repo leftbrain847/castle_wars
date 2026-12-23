@@ -34,6 +34,10 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:00 | LA | 3D_engine #318 | LA4: rocks, reeds, grass tufts
 16:36 | EN | castle_wars #65 | EN2: enemy castles go up, grow, raid, and pay a jackpot when they fall
 16:31 | MG | castle_wars #56 | better-looking ground: gully ramps, rock faces that can't be climbed, hills, ragged woods
+15:44 | SI | castle_wars #27, #32 | the real map and path finder in the game
+16:36 | SI | castle_wars #53 | SI4, first half: trebuchets, charges, elephants, rams
+16:47 | SI | castle_wars #63 | every squad its own place; idle squads guard the castle
+17:03 | EN | castle_wars (gentle start) | softer first four attacks, steeper later; a beginner bot; rich enemies hire better soldiers
 17:03 | EN | castle_wars #76 | softer first four attacks, steeper later; a beginner bot; rich enemies hire better soldiers
 15:43 | AR | 3D_engine #302 | army renderer: hundreds of men, few draws
 16:38 | AR | 3D_engine #323 | army drive: the sim's units, blows on the beat
