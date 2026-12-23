@@ -78,7 +78,8 @@ export const MOVE = Object.freeze({
   maxSlope: MAP.maxWalkSlope, // rise over run; steeper is not walkable
   climbSlow: 0.6, // share of speed lost at maxSlope
   runIn: 12, // melee units run the last metres
-  push: 1, // share of an overlap removed per step
+  push: 1, // share of an overlap removed per pass
+  passes: 3, // a crowd needs a few to settle: one alone leaves men inside each other round horses
   queue: 1.25, // a man waits rather than walk into a friend this near ahead
   maxPush: 0.5, // metres a step
   big: 2, // radius from which friends give all the way
