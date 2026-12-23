@@ -140,6 +140,10 @@ const BIGGEST = Math.max(...KIND_BY_ID.map((k) => k.radius));
 
 /** Soft push so no two bodies share a spot. Units without a squad belong to other lanes and stay put. */
 export function pushApart(state) {
+  for (let pass = 0; pass < MOVE.passes; pass++) pushOnce(state);
+}
+
+function pushOnce(state) {
   const u = state.units;
   const { cols, head, next } = ctx;
   ctx.pushX.fill(0, 0, u.n);
