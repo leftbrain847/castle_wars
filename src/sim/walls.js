@@ -304,7 +304,7 @@ export function damageHeart(state, castle, dmg) {
   if (castle.keepHp <= 0) return;
   const heart = heartOf(castle);
   if (heart) {
-    lower(state, castle, heart, dmg * WALL.keepFactor);
+    lower(state, castle, heart, dmg * WALL.keepFactor * (WALL.heartFactor[heart.kind] ?? 1));
     castle.keepHp = heart.hp;
   } else castle.keepHp = Math.max(0, castle.keepHp - dmg * WALL.keepFactor);
   emitCapped(state, 'keep_hit', castle.x, castle.z, { castle: castle.id });
