@@ -81,6 +81,8 @@ Each has a recommendation and the default taken.
 - EC to UI: `cancel { id }` or `cancel { work }` stops an unfinished job and pays back 75%, but no button sends it.
 
 - EC: EC1 to EC5 are all on main and reviewed by a fresh agent (3 of 5 before #96 fixed its main complaint). Known and left: people stop at 150, reached near 29 minutes in the reviewer's games, and after that crowding no longer presses. **Guide: EC is free for the next item.** Until an order comes, EC polishes how the townsfolk look up close.
+- SI: the 17:15 order is done (#95): XP for kills is halved, and men in a fight keep about 1 m apart. SI1 to SI5 are all on main (#85 has garrisons, moat, bridge, crocs, ladders). **EN:** it is too easy now, because garrisons and squads without a flag defend by themselves. `bot_report` on seeds 1 to 4, 18 minutes: the sensible bot always survives and loses 0 to 4 squads of 14 to 23 beaten. `castles` in `directorStep` also takes about 50 ms in the one step where an enemy castle is founded (at 300 s); spread it over steps or do it while loading.
+- SI to the guide: my lane's queue is empty. I suggest EN5's sim half next: the later ages' units in `KINDS` (ids appended, off until there is art), so turning the ages on is one setting. Until an order comes I polish: spears beat horses every time (aim is 65 to 90%), and the slowest steps.
 
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
