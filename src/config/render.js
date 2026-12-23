@@ -25,12 +25,12 @@ export const TREES = { max: 1400, every: 5.5, seeThrough: 0.34, clearNear: 26, l
   sector: 160,        // metres: trees are grouped by square so those out of the picture are not drawn
   pine: 0.38,         // share that are pines
   maxSlope: 0.8, seed: 41,
-  keepClear: 4,       // metres of open ground round a castle's outer wall and buildings
+  keepClear: 15,       // metres of open ground round a castle's outer wall and buildings
 };
 export const COUNTRY = { // the engine's ground and woods
   kinds: { sand: 1, shore: 0.85, bed: 0.6, rock: 1 }, // how strongly each of the map's kinds is painted
   land: { colors: { low: '#6f7a58', grass: '#868c62', high: '#98946f' } }, // any of the engine's LAND settings; a little warmer and greener than its own
-  trees: { scale: 1, sink: 0.05, tall: 0.2, bush: 0.12, keepClear: 4, focus: 7, squad: 6, near: 24 }, // focus, squad: metres of trees that fade round the look point and round each squad
+  trees: { scale: 1, sink: 0.05, tall: 0.2, bush: 0.12, keepClear: 15, focus: 7, squad: 6, near: 24 }, // focus, squad: metres of trees that fade round the look point and round each squad
 };
 export const UNITS_LOOK = {
   cap: 1200,          // most figures of one kind drawn at once
