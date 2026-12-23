@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { hurtCaravan, moveReport, townOrder } from '../src/town/index.js';
-import { BUILDINGS, MOVE, TOWN, WALLS } from '../src/config/town.js';
+import { BUILDINGS, CROWD, MOVE, TOWN, WALLS } from '../src/config/town.js';
 import { load, save, step } from '../src/sim/index.js';
 import { findPath } from '../src/map/path.js';
 import { makeRing } from '../src/town/util.js';
+import { crowding } from '../src/town/crowd.js';
+import { addPeople } from '../src/town/people.js';
 import { addEnemies, fakeMap, run, townGame } from './town_help.mjs';
 
 function put(c, kind, x, z, done = 1) {
@@ -199,4 +201,21 @@ test('a caravan walks round a lake with the real path finder', () => {
     if (s.caravan.phase === 'walk') assert.ok(!map.isWater(k.x, k.z), `wet at ${k.x},${k.z}`);
   }));
   assert.deepEqual([c.x, c.z], [140, 0]);
+});
+test('a big town that moves has ground and a bed for everyone at the other end', () => {
+  const s = townGame({ xp: 5000 });
+  const c = s.castles[0];
+  c.rings.push(makeRing(38, [0]));
+  addPeople(s, c, 80);
+  for (let i = 0; i < 10; i++) c.buildings.push({ id: 200 + i, kind: 'house', x: 26 * Math.sin(i * 0.6), z: 26 * Math.cos(i * 0.6), ry: 0, done: 1, hp: 180 });
+  const n = c.town.people.length;
+  assert.equal(townOrder(s, { type: 'move', castle: c.id, x: 120, z: 0 }).ok, true);
+  for (let i = 0; i < 4000 && s.caravan; i++) run(s, 0.1);
+  assert.equal(s.caravan, null);
+  const { people, homes, level } = crowding(c);
+  assert.equal(people, n);
+  assert.ok(homes + CROWD.overLeast >= people, `${people}/${homes}`);
+  assert.ok(level < 0.8, `level ${level}`);
+  const free = c.buildings.filter((b) => b.kind === 'tent' && b.paid === 0);
+  assert.ok(free.length > 0);
 });

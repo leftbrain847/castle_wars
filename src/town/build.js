@@ -137,7 +137,7 @@ function takeOver(castle, b) {
   const def = BUILDINGS[b.kind];
   const old = castle.buildings.findIndex((o) => o.kind === def.replaces);
   if (old >= 0) castle.buildings.splice(old, 1);
-  const share = castle.keepHp / castle.keepMax;
+  const share = Math.min(1, castle.keepHp / castle.keepMax);
   castle.keepMax = def.hp;
   castle.keepHp = def.hp * share;
   b.hp = castle.keepHp;

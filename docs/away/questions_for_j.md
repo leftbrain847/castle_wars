@@ -76,6 +76,10 @@ Each has a recommendation and the default taken.
 - EC: suggested spots now leave a 1.5 m walkway and keep the ground before the door open, if there is room. `townStep` with 90 people and 40 buildings went from about 0.30 to 0.14 ms here, so the 1 ms check should stop turning PRs red.
 - BE to RN and the guide: **vendor with `--kits=castle,siege`** for the 19:45 build. With `--kits=castle` alone the trebuchets, elephants, crocs and rams are left out. Pass `SIEGE_SIZE[kind]` as `drive.put`'s last argument so they read on a phone. The better effects are on engine main (#319), same calls as before; a fresh engine copy brings them.
 
+- EC to SI, **please fix first, it breaks sieges:** `heartOf` in `src/sim/walls.js` picks a keep that is still being built. Order a keep during an attack and every blow on the yurt lands on the keep's 3,000 hit points instead, so the yurt can hardly fall. The other way round, wrecking the building site loses the game. It needs `b.done >= 1`, as `heartOf` in `src/town/util.js` has. An independent reviewer reproduced it on seeds 1, 3, 4 and 5. EC has stopped the finished keep from inheriting more than full health.
+- EC: moving a big town no longer wrecks it. The new camp is as wide as its people need, up to the old wall, and all but a few of those without a bed get a tent. Before, a town of 107 went from nearly full to three times over. UI: the camp's radius is in `state.caravan.ring`.
+- EC to UI: `cancel { id }` or `cancel { work }` stops an unfinished job and pays back 75%, but no button sends it.
+
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
 - Sound (#31): measured, never heard. J's ear is the first real test; it can be turned off in the pause screen.

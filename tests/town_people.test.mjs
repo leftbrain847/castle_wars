@@ -182,3 +182,14 @@ test('townsfolk keep out of a lake inside the walls and still build the wall ove
   assert.equal(c.rings[0].wall, 'stakes');
   assert.ok(c.buildings.every((b) => b.done >= 1));
 });
+test('a tent gets hands at once although a great wall was ordered first', () => {
+  const s = crowdedTown({ folk: 30, r: 60 });
+  const c = s.castles[0];
+  c.town.work.push({ kind: 'wall', ring: 0, to: 'stakes', done: 0, paid: 0, at: 0 });
+  run(s, 3);
+  c.town.people.length = 20;
+  for (const p of c.town.people) p.job = null;
+  const tent = order(s, 'tent');
+  run(s, 3);
+  assert.equal(c.town.people.filter((p) => p.job?.id === tent.id).length >= 2, true);
+});
