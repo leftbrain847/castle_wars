@@ -27,6 +27,23 @@ export const UI = {
     },
   },
 
+  status: { soonS: 30, toastS: 3.2, sizes: { small: 'small', medium: 'medium', large: 'large' } },
+
+  build: {
+    tabs: [['town', 'Town'], ['walls', 'Walls'], ['army', 'Army']],
+    walls: ['stakes', 'palisade', 'stone', 'moat', 'crocs', 'great_castle', 'watchtower', 'tower', 'gatehouse', 'keep'],
+    placed: { inside: true, ring: true, gate: true }, // a `spot` in this table means you choose where it goes
+    // One short line each: what it does for you.
+    what: {
+      yurt: 'The heart of the camp. Lose it and the game ends.', tent: 'Quick homes that pack up when you move.', house: 'Homes for more people.',
+      well: 'Ends thirst, helps with fires.', granary: 'Newcomers arrive sooner.', market: 'Earns a little XP all the time.',
+      barracks: 'Trains spearmen, then swordsmen.', range: 'Trains archers.', stables: 'Trains cavalry.', workshop: 'Builds trebuchets.', elephant_yard: 'Trains war elephants.',
+      watchtower: 'Archers on it see and shoot further.', tower: 'A strong corner for the wall.', gatehouse: 'A gate that takes a beating.', keep: 'A far stronger heart than the yurt.',
+      stakes: 'Slows attackers down.', palisade: 'A real wall of timber.', stone: 'Holds off everything but siege.', moat: 'Attackers must come by the gate.', crocs: 'Guards for the moat.', great_castle: 'The finest castle there is.',
+      spear: 'Hold a line. Good against horses.', sword: 'Quick killers up close.', archer: 'Shoot from behind the line, better from high up.', cavalry: 'Fast. Hits archers and the flanks.', trebuchet: 'Throws stones at walls and crowds.', elephant: 'Walks through anything but spears.',
+    },
+  },
+
   site: {
     // The best spots are found by asking siteReport on a grid, a few each frame so the map never stutters.
     grid: 15, perFrame: 6, edge: 0.1, keep: 5, apart: 0.12, // edge and apart are shares of the map's size

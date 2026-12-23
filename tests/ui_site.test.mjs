@@ -19,7 +19,10 @@ test('text is readable on every team colour and panel', () => {
     for (const p of ['--panel', '--panel-up']) assert.ok(contrast(t[p], '#f4f6f3') >= 7, `${c.id} ${p}`);
   }
 });
-test('unknown colours fall back instead of breaking the page', () => assert.equal(colorById('nope').id, UI.colors[0].id));
+test('unknown colours fall back instead of breaking the page', () => {
+  assert.equal(colorById('nope').id, UI.colors[0].id);
+  assert.equal(colorById('#b3261e').hex, '#b3261e');
+});
 
 test('a strong small spot says both what it gives and what it costs', () => {
   const rep = { ok: true, height: 12, water: 90, room: 900, forest: 0.1, ways: 2 };
