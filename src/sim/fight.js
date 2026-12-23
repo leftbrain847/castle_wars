@@ -1,12 +1,16 @@
 // What each unit does this step: walk, swing, shoot, hit a wall; then the blows land and the dead fall.
 import {
-  FIGHT, ARCHERY, MATCHUP, MOVE, SQUAD, WALL, CHARGE, RETARGET_EVERY, STEP, KIND_BY_ID,
+  FIGHT, ARCHERY, MATCHUP, MOVE, SQUAD, WALL, CHARGE, CLIMB, RETARGET_EVERY, STEP, KIND_BY_ID,
 } from '../config/battle.js';
 import { ACT, emit, isAlive } from './state.js';
 import { ctx, emitCapped, isEnemy } from './ctx.js';
-import { setAct, halt, walkTo, keepDry, tryStep } from './move.js';
+import { outer } from './garrison.js';
+import { setAct, halt, walkTo, keepDry, tryStep, queued } from './move.js';
+import { fillMoat } from './moat.js';
+import { tryClimb, climbing } from './climb.js';
+import { croc, crocDied } from './crocs.js';
 import { trebuchet } from './siege.js';
-import { charges, ridingThrough, gather, trample, howdah, panicking } from './beasts.js';
+import { charges, ridingThrough, gather, trample, howdah, panicking, watchHorses, setSpear } from './beasts.js';
 import { slotOffset } from './squads.js';
 import {
   route, onWall, atWall, hitWall, walledOff, damageHeart, damageBuilding, buildingAt,
@@ -29,6 +33,11 @@ function rise(state, i, t) {
   return dy;
 }
 
+function formOf(state, i) {
+  const k = ctx.squadOf[i];
+  return k < 0 ? 1 : state.squads[k].form ?? 1;
+}
+
 function strike(state, i, t, factor = 1) {
   const u = state.units;
   const kind = KIND_BY_ID[u.kind[i]];
@@ -36,7 +45,8 @@ function strike(state, i, t, factor = 1) {
   const match = MATCHUP[kind.name]?.[other.name] ?? 1;
   const weak = kind.range ? FIGHT.weakMelee : 1;
   const spread = 1 + state.rng.range(-FIGHT.spread, FIGHT.spread);
-  const dmg = kind.dmg * weak * match * factor * heightFactor(rise(state, i, t)) * spread - other.armour;
+  const open = u.act[t] === ACT.climb ? CLIMB.exposed : 1;
+  const dmg = kind.dmg * formOf(state, i) * weak * match * factor * open * heightFactor(rise(state, i, t)) * spread - other.armour;
   ctx.dmg[t] += Math.max(FIGHT.minDmg, dmg);
   ctx.dmgBy[t] = u.side[i];
   emitCapped(state, 'clash', (u.x[i] + u.x[t]) / 2, (u.z[i] + u.z[t]) / 2);
@@ -66,6 +76,13 @@ function busy(u, i, prevT) {
   return prevT >= period * at && u.actT[i] < period * FIGHT.followThrough;
 }
 
+/** A defender at the wall may strike across it at whoever is hacking the other side. */
+function overWall(state, i, t) {
+  const u = state.units;
+  return WALL.overKinds.includes(KIND_BY_ID[u.kind[i]].name) && onWall(state, i)
+    && Math.hypot(ctx.px[t] - u.x[i], ctx.pz[t] - u.z[i]) <= reachTo(u, i, t) + WALL.over;
+}
+
 const reachTo = (u, i, t) => KIND_BY_ID[u.kind[i]].reach + KIND_BY_ID[u.kind[t]].radius - KIND_BY_ID[1].radius;
 
 function inReach(state, i, t) {
@@ -74,15 +91,48 @@ function inReach(state, i, t) {
     && !walledOff(state, u.x[i], u.z[i], ctx.px[t], ctx.pz[t]);
 }
 
+/** What hacking through is worth to someone heading from (x,z) to (gx,gz): set by the wall in the way. */
+function hackOf(state, side, x, z, gx, gz) {
+  const { castles } = state;
+  for (let c = 0; c < castles.length; c++) {
+    const castle = castles[c];
+    if (!isEnemy(state, side, castle.side)) continue;
+    const ring = outer(castle);
+    if (ring && Math.hypot(gx - castle.x, gz - castle.z) < ring.r && Math.hypot(x - castle.x, z - castle.z) >= ring.r) return WALL.hack[ring.wall];
+  }
+  return Infinity;
+}
+
 /** Walk toward (gx,gz) by way of gates and breaches, hitting a shut wall that bars the way. */
-function goTo(state, i, gx, gz, speed, run, prevT, dt) {
+function goTo(state, i, gx, gz, speed, run, prevT, dt, inRanks = false) {
   const u = state.units;
-  const w = route(state, u.side[i], u.x[i], u.z[i], gx, gz);
   const kind = KIND_BY_ID[u.kind[i]];
+  const hack = kind.name === 'ram' || kind.name === 'cavalry' ? Infinity : null;
+  const w = route(state, u.side[i], u.x[i], u.z[i], gx, gz, hack ?? hackOf(state, u.side[i], u.x[i], u.z[i], gx, gz));
+  if (w.fill && Math.hypot(w.x - u.x[i], w.z - u.z[i]) <= MOVE.queue + kind.radius) {
+    u.speed[i] = 0;
+    face(u, i, w.fill.x, w.fill.z);
+    setAct(u, i, ACT.work);
+    fillMoat(state, w.fill, dt);
+    return false;
+  }
   if (w.seg >= 0 && atWall(w.castle, w.ring, w.seg, u.x[i], u.z[i], kind.reach)) {
     face(u, i, w.castle.x, w.castle.z);
     if (kind.reach <= 0) halt(u, i);
+    else if (tryClimb(state, i, w.castle, w.ring, w.seg)) return false;
     else if (swing(u, i, ACT.attack, prevT, FIGHT.blowAt)) hitWall(state, w.castle, w.ring, w.seg, kind.dmg, kind.name);
+    return false;
+  }
+  if (!inRanks && queued(state, i, w.x, w.z)) {
+    // someone is in the way: work round his side rather than pile up behind him
+    const dx = w.x - u.x[i];
+    const dz = w.z - u.z[i];
+    const d = Math.hypot(dx, dz) || 1;
+    const hand = i & 1 ? 1 : -1;
+    const sx = u.x[i] + (hand * dz) / d;
+    const sz = u.z[i] - (hand * dx) / d;
+    if (queued(state, i, sx, sz)) halt(u, i);
+    else walkTo(state, i, sx, sz, speed, false, dt);
     return false;
   }
   return walkTo(state, i, w.x, w.z, speed, run, dt);
@@ -91,6 +141,11 @@ function goTo(state, i, gx, gz, speed, run, prevT, dt) {
 function meleeFight(state, i, t, prevT, dt) {
   const u = state.units;
   const kind = KIND_BY_ID[u.kind[i]];
+  if (!inReach(state, i, t) && overWall(state, i, t)) {
+    face(u, i, ctx.px[t], ctx.pz[t]);
+    if (swing(u, i, ACT.attack, prevT, FIGHT.blowAt) && isAlive(u, t)) strike(state, i, t, WALL.overShare);
+    return;
+  }
   if (inReach(state, i, t)) {
     face(u, i, ctx.px[t], ctx.pz[t]);
     if (charges(state, i, t, strike)) return;
@@ -131,7 +186,7 @@ function shooter(state, i, t, squad, prevT, dt) {
     return;
   }
   face(u, i, ctx.px[t], ctx.pz[t]);
-  if (swing(u, i, ACT.shoot, prevT, ARCHERY.looseAt)) loose(state, i, t, heightFactor(dy), dy);
+  if (swing(u, i, ACT.shoot, prevT, ARCHERY.looseAt)) loose(state, i, t, heightFactor(dy) * formOf(state, i), dy);
 }
 
 /** A broken unit runs home, or off the map. */
@@ -183,14 +238,14 @@ function keepPlace(state, i, squad, info, prevT, dt) {
     halt(u, i);
     return false;
   }
-  slotOffset(squad.kind, squad.dealt ?? info.n, Math.max(0, u.slot[i]), squad.h, offset);
+  slotOffset(squad.kind, squad.dealt > 0 ? squad.dealt : info.n, Math.max(0, u.slot[i]), squad.h, offset);
   u.goalX[i] = squad.x + offset.x;
   u.goalZ[i] = squad.z + offset.z;
   const far = Math.hypot(u.goalX[i] - u.x[i], u.goalZ[i] - u.z[i]);
   const run = far > SQUAD.catchUp;
   // standing near enough (someone may be on the very spot) counts as there
   if ((far <= SQUAD.arrive && u.speed[i] === 0)
-    || goTo(state, i, u.goalX[i], u.goalZ[i], run ? kind.run : kind.speed, run, prevT, dt)) {
+    || goTo(state, i, u.goalX[i], u.goalZ[i], run ? kind.run : kind.speed, run, prevT, dt, true)) {
     halt(u, i);
     u.h[i] = squad.h;
     return false;
@@ -245,30 +300,42 @@ export function actUnits(state, dt) {
   const { squads } = state;
   const stepNo = Math.round(state.t / STEP);
   for (let k = 0; k < squads.length; k++) waiting[k] = false;
+  watchHorses(state);
   for (let i = 0; i < u.n; i++) {
     if (!isAlive(u, i)) continue; // the fallen are sweepFallen's
     const prevT = u.actT[i];
     u.actT[i] += dt;
     const k = ctx.squadOf[i];
-    if (k < 0) continue; // another lane's unit: it only takes blows here
+    if (k < 0) {
+      if (KIND_BY_ID[u.kind[i]].name === 'croc') croc(state, i, prevT, dt);
+      continue; // another lane's unit: it only takes blows here
+    }
     keepDry(state, i);
     const squad = squads[k];
     const { name } = KIND_BY_ID[u.kind[i]];
+    if (climbing(state, i, squad)) continue;
     if (name === 'elephant') {
       howdah(state, i, dt);
       if (panicking(state, i, dt)) continue;
     } else if (name === 'cavalry') {
-      gather(u, i, dt);
+      gather(state, i, dt);
       if (!squad.broken && ridingThrough(state, i, dt)) continue;
     } else if (name === 'trebuchet' && !squad.broken && squad.order !== 'march' && squad.order !== 'fall_back') {
       if (trebuchet(state, i, squad, ctx.info[k], prevT, dt, keepPlace)) waiting[k] = true;
       continue;
     }
-    if (busy(u, i, prevT)) { waiting[k] = true; continue; }
+    if (busy(u, i, prevT)) {
+      if (!squad.broken) setSpear(state, i);
+      waiting[k] = true;
+      continue;
+    }
     if (squad.broken) {
       u.target[i] = -1;
       flee(state, i, squad, dt);
-    } else if (act(state, i, squad, ctx.info[k], stepNo, prevT, dt)) waiting[k] = true;
+    } else {
+      if (act(state, i, squad, ctx.info[k], stepNo, prevT, dt)) waiting[k] = true;
+      setSpear(state, i);
+    }
   }
   return waiting;
 }
@@ -281,6 +348,7 @@ function kill(state, i, by) {
   u.actT[i] = 0; // from here sweepFallen owns it
   u.speed[i] = 0;
   u.target[i] = -1;
+  if (kind.name === 'croc') crocDied(state, i);
   emit(state, 'death', u.x[i], u.z[i], { kind: kind.id, side: u.side[i], by });
   const winner = state.sides[by];
   if (!winner) return;
@@ -292,7 +360,7 @@ function kill(state, i, by) {
 export function resolveDamage(state, onDeath) {
   const u = state.units;
   for (let i = 0; i < u.n; i++) {
-    if ((!ctx.knockX[i] && !ctx.knockZ[i]) || !isAlive(u, i)) continue;
+    if ((!ctx.knockX[i] && !ctx.knockZ[i]) || !isAlive(u, i) || u.act[i] === ACT.climb) continue;
     tryStep(state, i, ctx.knockX[i], ctx.knockZ[i]);
     u.speed[i] = 0;
     u.act[i] = ACT.hit;

@@ -42,7 +42,7 @@ export const FOLK = { cap: 400 }; // most townsfolk and carts drawn at once, all
 export const SHADOW = { mapPhone: 1024, mapDesktop: 2048, span: 1.15, bias: -0.0004, normalBias: 0.09, blob: { r: 0.62, opacity: 0.34, lift: 0.05 },
   steps: [26, 40, 62, 96, 150, 230], // half-widths the shadow map may cover: a few fixed sizes, so it does not swim while zooming
 };
-export const LIGHT = { sky: '#c9ccc8', fog: [170, 460], sun: '#ffedd0', sunPower: 3.3, sunFrom: [-0.62, 0.72, -0.46], hemiSky: '#eef2fb', hemiGround: '#8a8268', hemiPower: 0.95, exposure: 0.86,
+export const LIGHT = { sky: '#c9ccc8', fog: [170, 460], sun: '#ffedd0', sunPower: 3.3, sunFrom: [-0.62, 0.72, -0.46], hemiSky: '#eef2fb', hemiGround: '#8a8268', hemiPower: 1.1, exposure: 0.96,
   env: { top: '#b9c8e6', horizon: '#d9d9d2', ground: '#6d6654', power: 0.34 }, // a tiny sky made once: the sheen on plastic and water
 };
 
@@ -83,14 +83,20 @@ export const PICTURE = {
 // Battle effects by the sim's event: dust and smoke are amounts, chips is what flies ('stone', 'wood' or 'earth') with a
 // power, size scales the puffs, up is metres over the ground.
 export const EFFECTS = {
-  engine: { arrow: { length: 1.5, shaft: 0.07, head: [0.16, 0.34], fletch: [0.24, 0.4], streak: 1.6, streakAlpha: 0.32, bury: 0.32 } }, // bigger than life, to be seen from a phone's distance
+  engine: { arrow: { length: 1.35, shaft: 0.036, head: [0.07, 0.2], fletch: [0.11, 0.3] } }, // a little over life size, to be seen from a phone's distance
   events: {
     clash: { dust: 0.35, size: 0.55 }, death: { dust: 0.8, size: 0.8 }, trample: { dust: 1, size: 1 }, charge: { dust: 1.2, size: 1.1 },
     founded: { dust: 2.5, size: 2.2 }, built: { dust: 1.6, size: 1.4 }, recruited: { dust: 0.6, size: 1 },
     wall_hit: { chips: 'wood', power: 0.5, dust: 0.4, size: 0.8, up: 1.6 }, building_hit: { chips: 'wood', power: 0.4, dust: 0.3, size: 0.8, up: 1.4 }, keep_hit: { chips: 'wood', power: 0.5, dust: 0.4, size: 0.9, up: 1.6 },
     breach: { chips: 'stone', power: 3, dust: 3, size: 2, up: 2 }, building_down: { chips: 'wood', power: 3, dust: 3, smoke: 1.5, size: 2, up: 1.5 }, razed: { chips: 'wood', power: 2, dust: 2, size: 1.6, up: 1 },
+    castle_fallen: { chips: 'stone', power: 4, dust: 4, smoke: 3.5, size: 3, up: 2.5 }, enemy_castle: { dust: 2.5, size: 2.2 },
     stone_land: { chips: 'earth', power: 2.2, dust: 2, size: 1.6 }, stone_throw: { dust: 0.8, size: 1 }, cart_lost: { chips: 'wood', power: 1.5, dust: 1, size: 1.2 }, lost: { chips: 'wood', power: 4, dust: 4, smoke: 3, size: 2.6, up: 2 },
   },
   stone: 0.62, trail: 1.3, trailsPerS: 26, // metres; puffs behind each flying stone, per second
   feet: { everyS: 0.12, tries: 5, fromSpeed: 2.2, size: 0.5, amount: 0.25 }, // dust from running feet and hooves
 };
+
+// Rings on the ground. Metres; inner: how solid the soft inside is; beat: how fast a ring that waits for an answer pulses.
+export const RINGS = { points: 72, most: 24, width: 0.35, widthShare: 0.02, inner: 0.05, over: 0.12, siteR: 15, squadR: 1.6, perMan: 1.05, flagR: 1.8, lift: 0.55, beat: 4, bad: '#ff6a4d' };
+
+export const RUBBLE = { ruins: 6, pieces: 120, size: [0.4, 1.6], stone: '#8d897e', wood: '#4a3b2e' }; // most ruins shown, pieces in each, metres
