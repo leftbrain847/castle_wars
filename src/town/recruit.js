@@ -1,6 +1,6 @@
 // Turning XP into a squad, and keeping each side's unlock list true to its buildings.
 import { BUILDINGS, MUSTER, RECRUITS, TOWN, WALLS } from '../config/town.js';
-import { finished, missing, no, ok, outerRing, pay, sideOf } from './util.js';
+import { castleOf, finished, missing, no, ok, outerRing, pay, sideOf } from './util.js';
 import { crowding } from './crowd.js';
 
 const KINDS_HERE = Object.keys(RECRUITS);
@@ -27,6 +27,12 @@ export function armySize(state, castle) {
   for (const q of state.squads) if (q.side === castle.side && q.n > 0) squads++;
   const fed = base + Math.floor(castle.town.people.length / peoplePerSquad);
   return { squads, limit: Math.min(fed, finished(castle, 'keep') ? mostWithKeep : most) };
+}
+
+/** The most squads a side's town can keep, asked by side as the HUD does. Undefined while it has no castle. */
+export function armyLimit(state, sideId = 0) {
+  const castle = castleOf(state, state.sides.find((q) => q.id === sideId)?.castleId);
+  return castle ? armySize(state, castle).limit : undefined;
 }
 
 // Why this kind can't be had right now: { reason, why }, or null when it can.

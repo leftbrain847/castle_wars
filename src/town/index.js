@@ -12,7 +12,7 @@ import { problemStep, solve } from './problems.js';
 export { canFound, foundCastle } from './found.js';
 export { build, buildOptions, canPlace, cancel, suggestSpot } from './build.js';
 export { crowding } from './crowd.js';
-export { armySize, recruit, recruitOptions } from './recruit.js';
+export { armyLimit, armySize, recruit, recruitOptions } from './recruit.js';
 export { expand, expandReport } from './expand.js';
 export { hurtCaravan, move, moveReport } from './move.js';
 export { solve } from './problems.js';
