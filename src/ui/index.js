@@ -1,6 +1,6 @@
 // The HUD. Plain DOM over the canvas: it reads the state, never changes it, and hands back orders.
 // How the page uses it: docs/interfaces.md, "The HUD".
-import { h, setVar } from './dom.js';
+import { h, setVar, text } from './dom.js';
 import { CSS } from './style.js';
 import { theme, colorById, foeOf } from './palette.js';
 import { chooseScreen } from './choose.js';
@@ -10,6 +10,8 @@ import { statusBar } from './status.js';
 import { buildLayer } from './build.js';
 import { growLayer } from './grow.js';
 import { reason } from './words.js';
+import { createSound } from './sound.js';
+import { SOUND } from '../config/sound.js';
 import { minimap } from './minimap.js';
 import { gameMenu } from './menu.js';
 import { attackNews } from './map_logic.js';
@@ -20,7 +22,19 @@ export { describeSave } from './map_logic.js';
 export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] }) {
   const el = h('div', { class: 'cw-ui' });
   root.append(h('style', {}, CSS), el);
-  const orders = [], order = (o) => { orders.push(o); };
+  const sound = createSound({
+    makeContext: () => new (globalThis.AudioContext ?? globalThis.webkitAudioContext)(),
+    storage: (() => { try { return localStorage; } catch { return null; } })(),
+  });
+  const orders = [], order = (o) => { orders.push(o); sound.play(SOUND.orders[o.type]); };
+  // Phones allow sound only from inside a touch, and stop it again after a call or another app.
+  const wake = () => sound.wake(), press = (e) => { if (e.target.closest?.('button')) sound.play('tap'); };
+  for (const type of ['pointerdown', 'pointerup', 'keydown']) globalThis.addEventListener(type, wake, true);
+  el.addEventListener('click', press);
+  const soundKey = h('button', { class: 'cw-soft', type: 'button', onclick: () => { sound.set(!sound.on); text(soundKey, soundWord()); } });
+  const soundWord = () => (sound.on ? 'Sound is on' : 'Sound is off');
+  text(soundKey, soundWord());
+  const across = (state) => (x, z) => { const p = view.project(x, state.map.height(x, z), z); return Math.max(-1, Math.min(1, (p.x / Math.max(1, el.clientWidth)) * 2 - 1)) * 0.7; };
   const marks = { selected: -1, all: false, site: null, ghost: null, ring: null };
   let site = null, squads = null, status = null, build = null, grow = null, map = null, menu = null, themed = null;
 
@@ -36,7 +50,7 @@ export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = (
   }
 
   const ui = {
-    el, marks, rate: 1,
+    el, marks, sound, rate: 1,
     choose({ saved = null } = {}) {
       return new Promise((onPick) => { chooseScreen({ root: el, setTheme, saved, onPick, newSeed }); });
     },
@@ -46,11 +60,12 @@ export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = (
     tap(t) { if (site) site.tap(t); else if (grow?.busy) grow.tap(t); else if (build?.placing) build.tap(t); else squads?.tap(t); },
     /** Call after every sim step: the state's events are only there for that step. */
     stepped(state) {
+      if (state.events.length) sound.hear(state.events, view.focus(), across(state));
       for (const e of state.events) {
         const news = attackNews(e, state);
         if (news) status?.say(news);
         if (e.type !== 'refused' || (e.order?.side ?? 0) !== 0) continue;
-        if (site && e.order?.type === 'found') site.refused(reason(e.why)); else status?.say(reason(e.why));
+        if (site && e.order?.type === 'found') site.refused(reason(e.why)); else { status?.say(reason(e.why)); sound.play('no'); }
       }
     },
     update(state, dt = 0) {
@@ -66,13 +81,13 @@ export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = (
         build = buildLayer({ root: el, view, rules, marks, order, onOpen: () => { squads.clear(); grow.close(); } });
         grow = growLayer({ root: el, view, rules, marks, order, onOpen: () => { squads.clear(); build.close(); } });
         map = minimap({ root: el, view });
-        status = statusBar({ root: el, rules, view, order, onPeople: () => grow.open() });
+        status = statusBar({ root: el, rules, view, order, onTrouble: () => sound.play('trouble'), onPeople: () => grow.open() });
       } else if (state.status !== 'play') leavePlay();
       squads?.update(state, dt); build?.update(state, dt); grow?.update(state, dt); map?.update(state, dt);
-      menu ??= gameMenu({ root: el, setRate: (r) => { ui.rate = r; }, onNew });
+      menu ??= gameMenu({ root: el, setRate: (r) => { ui.rate = r; }, onNew, extras: [soundKey] });
       menu.update(state); status?.update(state, dt);
     },
-    destroy() { site?.destroy(); leavePlay(); menu?.destroy(); el.remove(); },
+    destroy() { site?.destroy(); leavePlay(); menu?.destroy(); el.remove(); for (const type of ['pointerdown', 'pointerup', 'keydown']) globalThis.removeEventListener(type, wake, true); },
   };
   return ui;
 }
