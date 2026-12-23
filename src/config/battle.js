@@ -3,6 +3,7 @@ import { MAP } from './map.js';
 export const UNIT_CAP = 1200;
 export const SHOT_CAP = 400;
 export const STEP = 0.1;
+export const WARM_SHARE = 0.4; // paths walked while loading reach this share of the map from its middle
 export const CORPSE_S = 6;
 export const SAVE_VERSION = 1;
 

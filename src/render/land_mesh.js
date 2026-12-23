@@ -14,7 +14,7 @@ export function noise(x, y) {
 }
 
 export const gridSize = (map) => Math.round(map.size / map.cell) + 1;
-export const waterLevelOf = (map, look) => map.waterLevel ?? look.waterLevel;
+export const waterLevelOf = (map, look) => map.water?.level ?? map.waterLevel ?? look.waterLevel;
 
 /** Smooth normals from the WHOLE grid, so neighbouring pieces agree on their shared edge. Pass `out` and a range to redo part. */
 export function gridNormals(map, out, i0 = 0, j0 = 0, i1 = Infinity, j1 = Infinity) {

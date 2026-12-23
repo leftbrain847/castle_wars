@@ -3,11 +3,16 @@ import assert from 'node:assert/strict';
 import { UI } from '../src/config/ui.js';
 import { CROWD, EXPAND } from '../src/config/town.js';
 import { crowding } from '../src/town/index.js';
-import { caravanLine, circle, moodOf, moveCost, peopleText, ringRange } from '../src/ui/grow_logic.js';
+import { caravanLine, circle, hasTown, ready, moodOf, moveCost, peopleText, ringRange } from '../src/ui/grow_logic.js';
 
 test('the HUD has words for every mood the town can report', () => {
   for (const l of CROWD.levels) assert.ok(UI.grow.moods[l.mood ?? l.level], l.mood ?? l.level);
   assert.equal(moodOf(crowding({ town: { people: [] }, rings: [] })), 'roomy');
+});
+test('placeholders and empty towns are left out', () => {
+  assert.equal(ready({ ok: false, why: 'not_ready' }), false); assert.equal(ready(undefined), false);
+  assert.equal(ready({ ok: false, why: 'too_close' }), true);
+  assert.equal(hasTown({ people: 0, homes: 0 }), false); assert.equal(hasTown({ people: 0, homes: 8 }), true);
 });
 test('mood falls back to the level when the town names none', () => {
   assert.deepEqual([0.1, 0.65, 0.85, 1.2].map((level) => moodOf({ level })), ['roomy', 'busy', 'crowded', 'full']);
