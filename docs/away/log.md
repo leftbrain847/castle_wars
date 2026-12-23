@@ -9,3 +9,6 @@ One line per merge: time (ET) | lane | repo and PR | what.
 15:25 | MG | castle_wars #9 | paths over ground and round walls, one arrow field per flag
 15:27 | MG | castle_wars #10 | fallen walls let attackers in, shut gates don't
 15:34 | MG | castle_wars #18 | the real random map, always playable; docs/map.md
+- 15:30 | RN | castle_wars #14 | Camera, touch, smooth motion between sim steps
+- 15:38 | RN | castle_wars #23 | Land, castles, soldiers, shots, dust and light drawn plainly
+- 15:41 | RN | castle_wars #24 | The game runs: title, colour, choose your ground, play (from source)

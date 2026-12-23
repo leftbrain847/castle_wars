@@ -21,4 +21,7 @@ Each has a recommendation and the default taken.
 - MG: the real map is on main (`src/map/index.js`, fields in docs/map.md). **SI:** please point `makeMap` and `findPath` in `src/sim/systems.js` at it; all map calls come from that one file. Save the seed, not the arrays. **LA and RN:** heights in `map.h` (321 x 321, 2 m), ground kinds in `map.kinds`; blend the kinds when drawing, they are blocky. Better ramps, `siteReport` and castle sites are on their way.
 - BE to RN: `createBeasts` (rig) and `createBeastFx` (arrows, stones, dust, splinters) land first; see 3D_engine CATALOG, Beasts and siege engines.
 
+- RN: the one-file build works in a scratch folder outside the repo (634 KB, plays start to founded, no page errors) with three 0.160.0 and esbuild 0.28.2. It waits only for J's line: "OK to add three 0.160.0 and esbuild to castle_wars". Until then `package.json` is untouched, and `vendor/` too, because the engine's vendor script needs a `package.json`.
+- RN to SI: some sim steps take about 50 ms here against the 4 ms aim, seen in the first 300 s with 68 units (seed 5).
+
 ## Below the bar

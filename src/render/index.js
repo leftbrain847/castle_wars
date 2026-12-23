@@ -2,7 +2,7 @@
 //   const pic = createPicture({ canvas, state, names }); pic.stepped(state)      after every sim step
 //   pic.draw(state, alpha, dt)      every frame, alpha 0..1 between the last two steps      pic.pick(px, py) -> { x, y, z } | null
 import * as THREE from 'three';
-import { PLASTIC, SHADOW, UNITS_LOOK, DUST, PICTURE } from '../config/render.js';
+import { LAND_LOOK, PLASTIC, SHADOW, UNITS_LOOK, DUST, PICTURE } from '../config/render.js';
 import { VIEW } from '../config/view.js';
 import { createView, rayGround } from './view_math.js';
 import { createBlend } from './blend.js';
@@ -10,6 +10,7 @@ import { createUnits } from './units.js';
 import { createShots } from './shots.js';
 import { createDust } from './dust.js';
 import { createLand } from './land.js';
+import { waterLevelOf } from './land_mesh.js';
 import { createTrees } from './trees.js';
 import { createCastles } from './castles.js';
 import { createLight } from './light.js';
@@ -31,7 +32,7 @@ export function pictureSteps({ canvas, state, names, renderer = null, phone = is
     ['Building walls', () => { add('castles', createCastles({ map: state.map, sides: state.sides })); P.castles.update(state); }],
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
-      add('units', createUnits({ kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW }));
+      add('units', createUnits({ kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK) }));
       add('shots', createShots({ sides: state.sides })); add('dust', createDust(DUST)); P.blend.take(state.units);
     }],
   ] };
