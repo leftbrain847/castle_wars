@@ -10,7 +10,7 @@ import { makeMap, siteReport } from '../src/map/index.js';
 import { siteRows, siteSearch } from '../src/ui/site_words.js';
 import { addSquad } from '../src/sim/state.js';
 import { attackNews } from '../src/ui/map_logic.js';
-import { hasTown, homesLine, moodOf } from '../src/ui/grow_logic.js';
+import { caravanLine, hasTown, homesLine, moodOf, moveCost, ringRange, ringWords } from '../src/ui/grow_logic.js';
 import { fakeMap } from './ui_demo/fake.js';
 
 const found = () => { const s = newGame({ seed: 5, color: 'gold', foe: 'purple', systems: { makeMap: fakeMap } }); step(s, 0.1, [{ type: 'found', x: 0, z: 0 }]); assert.equal(s.status, 'play'); return s; };
@@ -63,4 +63,28 @@ test('on a real map the best spots are strong, and the small ones are called sma
     for (const b of search.best) { const rows = siteRows(siteReport(map, b.x, b.z)); assert.equal(rows.length, 5); words.add(rows.find((r) => r.id === 'room').word); }
   }
   assert.ok(words.has('Tight') && words.size >= 3, [...words].join());
+});
+test('expand the way the slider does: the offered size is allowed, and the town takes it', () => {
+  const s = found(), c = playerCastle(s), g = ringRange(c), offer = town.expandReport(s, c.id);
+  s.sides[0].xp = 400;
+  const r = Math.min(g.max, Math.max(g.min, Math.round(offer.r))), rep = town.expandReport(s, c.id, r);
+  assert.equal(rep.ok, true, rep.why);
+  assert.match(ringWords(g.now, r, rep), /^\d+ m further out, with \d+ m² more to build on\./);
+  assert.ok(run(s, 0.2, [{ type: 'expand', castle: c.id, r }]).some((e) => e.type === 'expanded'));
+  assert.equal(ringRange(c).now, r);
+  for (const edge of [g.min, g.max]) assert.ok(!['too_small', 'too_big'].includes(town.expandReport(found(), 1, edge).why));
+});
+test('move the way the card does: too near is refused in words, a good spot shows price and time, and the carts set off', () => {
+  const map = makeMap(1), s = newGame({ seed: 1, systems: { makeMap: () => map } }), search = siteSearch(map, siteReport);
+  while (!search.step());
+  const [home, ...rest] = search.best;
+  step(s, 0.1, [{ type: 'found', x: home.x, z: home.z }]); assert.equal(s.status, 'play');
+  const c = playerCastle(s), near = town.moveReport(s, c.id, c.x + 10, c.z);
+  assert.equal(near.ok, false); assert.ok(near.why.includes(' '));
+  s.sides[0].xp = 400;
+  const to = rest.map((b) => ({ ...b, r: town.moveReport(s, c.id, b.x, b.z) })).find((b) => b.r.ok);
+  assert.ok(to, 'none of the best spots can be reached');
+  assert.match(moveCost(to.r), /^Costs 30 XP\..*on the road, and the carts can be attacked\.$/);
+  run(s, 20, [{ type: 'move', castle: c.id, x: to.x, z: to.z }]);
+  assert.ok(s.caravan); assert.match(caravanLine(s.caravan), /^(Loading the carts|On the road, \d+ m to go)$/);
 });

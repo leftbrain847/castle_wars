@@ -5,7 +5,7 @@ import { STEP } from '../../src/config/battle.js';
 const bump = (x, z, a, b, r) => Math.max(0, 1 - Math.hypot(x - a, z - b) / r);
 export function fakeMap() {
   const height = (x, z) => 2 + 1.5 * Math.sin(x * 0.02) * Math.cos(z * 0.025) + 14 * Math.min(1, 2.2 * bump(x, z, 90, -110, 75)) + 7 * bump(x, z, -120, 90, 90) - 8 * Math.min(1, 2 * bump(x, z, -60, -70, 70)) - 7 * Math.min(1, 2 * bump(x, z, 130, 60, 55));
-  return { size: 640, cell: 2, height, isWater: (x, z) => height(x, z) < -1.2, slope: (x, z) => Math.hypot(height(x + 2, z) - height(x - 2, z), height(x, z + 2) - height(x, z - 2)) / 4 };
+  return { size: 640, cell: 2, height, inside: (x, z) => Math.abs(x) <= 320 && Math.abs(z) <= 320, isWater: (x, z) => height(x, z) < -1.2, slope: (x, z) => Math.hypot(height(x + 2, z) - height(x - 2, z), height(x, z + 2) - height(x, z - 2)) / 4 };
 }
 export const fakeRules = {
   buildOptions: (state) => [
