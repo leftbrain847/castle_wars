@@ -2,7 +2,7 @@
 //   const pic = createPicture({ canvas, state, names }); pic.stepped(state)      after every sim step
 //   pic.draw(state, alpha, dt)      every frame, alpha 0..1 between the last two steps      pic.pick(px, py) -> { x, y, z } | null
 import * as THREE from 'three';
-import { LAND_LOOK, PLASTIC, SHADOW, UNITS_LOOK, FOLK, PICTURE } from '../config/render.js';
+import { LAND_LOOK, FOLK, PICTURE } from '../config/render.js';
 import { VIEW } from '../config/view.js';
 import { createView, rayGround } from './view_math.js';
 import { createBlend } from './blend.js';
@@ -13,6 +13,9 @@ import { createEffects } from './effects.js';
 import { createCountry, createWoods } from './country.js';
 import { waterLevelOf } from './land_mesh.js';
 import { createCastles } from './kit_castles.js';
+import { createRubble } from './rubble.js';
+import { createGroundRings } from './ground_rings.js';
+import { BUILDINGS } from '../config/town.js';
 import { createLight } from './light.js';
 
 const isPhone = () => { try { return matchMedia('(max-width: 940px)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent); } catch { return false; } };
@@ -39,7 +42,7 @@ export function pictureSteps({ canvas, state, names, from = null, phone = isPhon
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
       add('units', createArmies({ files: SOLDIER_DATA, kinds: names.kindList, acts: names.acts, blows: names.blows, sides: state.sides, waterLevel: waterLevelOf(state.map, LAND_LOOK), slots: state.units.x.length, folkSlots: FOLK.cap }));
-      add('effects', createEffects({ map: state.map, sides: state.sides })); P.blend.take(state.units);
+      add('rubble', createRubble({ map: state.map })); P.rubble.update(state.director?.ruins); add('rings', createGroundRings({ map: state.map, sides: state.sides })); add('effects', createEffects({ map: state.map, sides: state.sides })); P.blend.take(state.units);
       P.folk = createFolk(FOLK.cap); P.folkBlend = createBlend(FOLK.cap); P.folkBlend.take(P.folk.take(state));
     }],
   ] };
@@ -61,15 +64,16 @@ export function createPicture({ P, scene }) {
       camera.aspect = w / h; camera.fov = view.fovFor ? view.fovFor(w, h) : VIEW.fov; camera.updateProjectionMatrix();
     },
     stepped(state) {
-      P.blend.take(state.units); P.folkBlend.take(P.folk.take(state)); P.castles.update(state); P.trees.clear(state.castles);
+      P.blend.take(state.units); P.folkBlend.take(P.folk.take(state)); P.castles.update(state); P.trees.clear(state.castles); P.rubble.update(state.director?.ruins);
       for (const e of state.events ?? []) P.effects.event(e);
     },
-    draw(state, alpha, dt) {
+    draw(state, alpha, dt, marks = null) {
       t += dt; view.step(dt); place();
       P.blend.at(alpha, dt, out);
       P.land.update(camera, t); P.trees.update(focus, camera, dt, state.squads); P.light.update(focus, view.dist);
-      P.folkBlend.at(alpha, dt, near); P.units.draw(out, state.units.n, state.units, near, P.folk.slots, dt, camera, h);
+      P.folkBlend.at(alpha, dt, near); P.units.draw(out, state.units.n, state.units, near, P.folk.slots, dt, camera, h * renderer.getPixelRatio());
       P.castles.frame(camera, dt); P.effects.update(state.shots, alpha, dt, state.units);
+      P.rings.update(marks, state.squads, BUILDINGS, t);
       renderer.render(scene, camera);
       if (first) { first = false; P.castles.update(state); } // the tent behind the title has done its work
     },
@@ -77,7 +81,7 @@ export function createPicture({ P, scene }) {
 /** next: the state the following picture will show; the ground is kept when it is the same map. The renderer always is. */
     dispose(next) {
       const keep = next && next.map.seed === P.map.seed;
-      for (const k of ['castles', 'units', 'effects', ...(keep ? [] : ['land', 'trees', 'light'])]) { P[k]?.dispose?.(); P[k]?.group?.removeFromParent(); }
+      for (const k of ['castles', 'units', 'effects', 'rings', 'rubble', ...(keep ? [] : ['land', 'trees', 'light'])]) { P[k]?.dispose?.(); P[k]?.group?.removeFromParent(); }
     },
   };
 }

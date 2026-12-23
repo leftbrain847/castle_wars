@@ -1,5 +1,6 @@
 // Every number of the battle sim. Metres, seconds, radians.
 import { MAP } from './map.js';
+const per = (stakes, palisade, stone) => Object.freeze({ stakes, palisade, stone });
 export const UNIT_CAP = 1200;
 export const SHOT_CAP = 400;
 export const STEP = 0.1;
@@ -77,7 +78,8 @@ export const MOVE = Object.freeze({
   maxSlope: MAP.maxWalkSlope, // rise over run; steeper is not walkable
   climbSlow: 0.6, // share of speed lost at maxSlope
   runIn: 12, // melee units run the last metres
-  push: 0.8, // share of an overlap removed per step
+  push: 1, // share of an overlap removed per step
+  queue: 1.25, // a man waits rather than walk into a friend this near ahead
   maxPush: 0.5, // metres a step
   big: 2, // radius from which friends give all the way
   dryStep: 1, dryRings: 40, // search for dry ground for a unit found in water
@@ -87,7 +89,8 @@ export const FIGHT = Object.freeze({
   blowAt: 0.5, // share of the period at which a blow lands
   followThrough: 0.75, // a swing holds the unit until this share
   hitS: 0.35,
-  spread: 0.15, // damage varies by this share either way
+  spread: 0.3, // damage varies by this share either way
+  form: 0.25, // and each squad's whole day by this
   minDmg: 1,
   weakMelee: 0.5, // archers and other shooters in melee
   heightBonus: 0.3,
@@ -95,12 +98,13 @@ export const FIGHT = Object.freeze({
 });
 
 // attacker -> defender
+// Tuned by headless fights at equal XP (scripts/match.mjs). Arrows use the `archer` row.
 export const MATCHUP = Object.freeze({
-  spear: Object.freeze({ cavalry: 1.5, elephant: 1.3 }),
-  sword: Object.freeze({ spear: 1.2, cavalry: 0.6, elephant: 0.45 }),
-  archer: Object.freeze({ elephant: 0.35, cavalry: 0.7 }),
-  cavalry: Object.freeze({ archer: 2, sword: 1.6, elephant: 0.9 }),
-  elephant: Object.freeze({ cavalry: 2.5, archer: 1.5, sword: 1.2 }),
+  spear: Object.freeze({ cavalry: 1.6, elephant: 0.76 }),
+  sword: Object.freeze({ spear: 1.05, elephant: 0.73 }),
+  archer: Object.freeze({ spear: 1.4, sword: 1.25, cavalry: 1.7, elephant: 0.31 }),
+  cavalry: Object.freeze({ sword: 2.1, elephant: 0.9 }),
+  elephant: Object.freeze({ cavalry: 2.57, archer: 1.5, sword: 1.2 }),
 });
 
 export const ARCHERY = Object.freeze({
@@ -115,7 +119,7 @@ export const ARCHERY = Object.freeze({
   scatterMin: 0.5, scatterMax: 1.5,
   rangePerM: 2.5, rangeHeightMax: 8, // metres of range per metre of height, capped at this height
   hitNear: 0.35, // beyond the unit's radius
-  shrug: Object.freeze({ ram: 0.9, trebuchet: 0.5 }), // share of arrows that glance off
+  shrug: Object.freeze({ elephant: 0.1, ram: 0.9, trebuchet: 0.5 }), // share of arrows that glance off
   stepBack: 5, // archers give ground to an enemy this close
   stepBackLeash: 14, // but no further than this from their squad
 });
@@ -132,6 +136,13 @@ export const WALL = Object.freeze({
   wallHeight: 3,
   cover: 0.5, // share of arrows that still find a defender on the wall
   keepReach: 4,
+  // metres a man would sooner walk than hack a whole stretch of this wall; stone sends him to a gate or a hole
+  hack: per(8, 16, 45),
+  room: 8, queueCost: 3, // past this many at a stretch, each one more is worth this many metres of walking
+  pressBand: 5, atFront: 1.9,
+  gateEase: 0.6, // a gate counts as this share of a wall's work
+  over: 1.2, overShare: 0.5, // defenders at the wall strike across it: extra reach, share of damage
+  overKinds: Object.freeze(['spear', 'sword', 'captain']),
   keepFactor: 1,
   buildingRadius: 2.5,
   buildingFactor: 1,
@@ -145,6 +156,7 @@ export const MORALE = Object.freeze({
   near: 20, // radius for counting friends and foes
   outnumber: 1.5, outnumberPerS: 0.02, outnumberMax: 0.08,
   elephantNear: 15, elephantPerS: 0.04,
+  shock: 0.05, shockNear: 25, // seeing friends break shakes those close by
   leaveGap: 60, // a broken squad with no home, this far from any enemy, is gone
   calm: 25, // no enemy this close
   quietS: 8, // and nobody lost for this long
@@ -154,11 +166,10 @@ export const MORALE = Object.freeze({
   fleeMaxS: 120,
 });
 
-const per = (stakes, palisade, stone) => Object.freeze({ stakes, palisade, stone });
 
 // share of a blow a wall takes, by the kind that strikes (others use `foot`)
 export const BLOWS = Object.freeze({
-  foot: per(0.0055, 0.0037, 0.0037),
+  foot: per(0.016, 0.0095, 0.009),
   cavalry: per(0.003, 0.0015, 0.001),
   elephant: per(0.06, 0.035, 0.008),
   ram: per(0.06, 0.042, 0.055),
@@ -188,8 +199,12 @@ export const CHARGE = Object.freeze({
   knock: 1.6,
   light: Object.freeze(['spear', 'sword', 'archer', 'worker']),
   braces: Object.freeze(['spear']),
-  braceFace: 0.4, // cosine: how squarely the spear must face the horse
-  braceDmg: 3, // the horse runs onto the point
+  watch: 16, // a standing spear turns to a horse running at it from this close
+  atMe: 0.7, // cosine: how straight the horse must be coming
+  stop: 2.6, // a planted spear this close ahead of a charging horse stops it
+  front: 0.3, // cosine of the half angle that counts as ahead
+  clear: 6, // a stopped horse must get this far from spears before its next run
+  braceDmg: 5, // the horse runs onto the point
   through: 11, // metres ridden on before turning
 });
 
@@ -201,6 +216,38 @@ export const BEAST = Object.freeze({
   archerEvery: 2, archerRange: 35, archerDmg: 9,
   panicBelow: 0.3, panicPerS: 0.2, panicS: 8, panicDmg: 25, panicEvery: 0.6, panicSight: 25,
   fear: Object.freeze({ spear: 0.25, sword: 0.6, archer: 0.8, cavalry: 1.2, captain: 0.3, worker: 1 }),
+});
+
+export const MOAT = Object.freeze({
+  width: 6, gap: 2, // the water starts this far outside the wall: together the town's moatWidth
+  feed: 45, probe: 6, // water this near fills it
+  bridgeHalf: 2, // metres either side of a gate
+  fillHalf: 3, fillWork: 90, // man seconds to fill one crossing
+  bank: 0.8,
+  close: 25, ownNear: 12, liftS: 3,
+  wade: 0.35,
+});
+
+export const CROC = Object.freeze({
+  notice: 14, bank: 2.5, // an enemy this far beyond the water's edge can be seen
+  lunge: 2.2, // and this far beyond it can be bitten
+  restS: 4,
+});
+
+export const CLIMB = Object.freeze({
+  wall: per(false, true, false), // stakes break fast; stone is too high for these ladders
+  seconds: per(0, 45, 60),
+  kinds: Object.freeze(['spear', 'sword', 'captain']),
+  perSeg: 1,
+  close: 2.8, // how near the wall a man can set his ladder from
+  ramNear: 14, // with a ram at work nobody bothers
+  exposed: 1.6, // a man on a ladder cannot guard himself
+});
+
+export const GARRISON = Object.freeze({
+  calmS: 8, switchAt: 2, sameStretch: 1,
+  meleeBack: 1.4, archerBack: 8, spread: 7,
+  out: 1.6, // a defender goes after nobody further outside than this
 });
 
 export const EVENT_CAP = Object.freeze({

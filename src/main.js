@@ -71,7 +71,7 @@ async function start() {
   }
   function frameOf(now) {
     const dt = Math.min(0.25, Math.max(0, now - last) / 1000); last = now;
-    const a = clock.advance(dt, ui.rate, turn); pic.draw(state, a, dt); ui.update(state, dt); carrying = false;
+    const a = clock.advance(dt, ui.rate, turn); pic.draw(state, a, dt, ui.marks); ui.update(state, dt); carrying = false;
     if ((sinceSave += dt) > SAVES.everyS) { sinceSave = 0; keep(); }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); if (running) ui.pause(); } last = performance.now(); }); addEventListener('pagehide', keep);

@@ -45,3 +45,12 @@ test('a moat round an older wall still counts as having a moat', () => {
   c.rings[0].moat = true;
   assert.equal(missing(c, ['moat']), null);
 });
+test('the gate faces the way it is asked to, or the nearest way that is dry', () => {
+  const s = townGame({ at: { x: 0, z: 0, gateAngle: Math.PI } });
+  assert.equal(s.castles[0].rings[0].gates[0], Math.PI);
+  assert.equal(s.castles[0].buildings[0].ry, Math.PI);
+  const wet = townGame({ map: fakeMap({ water: (x, z) => z > 12 && Math.abs(x) < 6 }) });
+  const g = wet.castles[0].rings[0].gates[0];
+  assert.ok(g !== 0 && !wet.map.isWater(Math.sin(g) * 18, Math.cos(g) * 18), `${g}`);
+  assert.equal(townGame({ at: { x: 0, z: 0, gateAngle: NaN } }).castles[0].rings[0].gates[0], 0);
+});

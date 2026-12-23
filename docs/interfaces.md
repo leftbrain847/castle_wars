@@ -57,6 +57,7 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 - **Rings** gain `segs`, hit points of 24 equal parts (part 0 starts at +z and they run toward +x). A part at 0 is a hole. `ring.hp` stays their sum.
 - **Battle events:** `clash`, `arrow_loose`, `arrow_hit`, `arrow_miss`, `wall_hit`, `breach`, `keep_hit`, `building_hit`, `building_down`, `death { kind, side, by }`, `xp`, `broken`, `rallied`. The noisy ones are limited per step.
 - **Siege and beasts:** a trebuchet's `act` is `load`, then `shoot`. Events: `stone_throw`, `stone_land { r }`, `charge`, `trample { panic? }`.
+- **Moat:** a finished one (`castle.moat` 1) lies outside the outer ring; `moatOf(castle)` in `src/sim/moat.js` gives `{ r, width, inner, outer }` or null, `isWet(state, castle)` says whether it holds water. `castle.bridge` is 0 up to 1 down: it goes up when enemies are close and none of your own are at the gate. Attackers fill one place in time: event `moat_filled`. Crocs are units of kind `croc` that swim in it. Foot on a ladder have `act` climb.
 - **Damage:** `damageHeart(state, castle, dmg)` and `damageBuilding(state, castle, building, dmg)` in `src/sim/walls.js`. A ring made without `segs` gets them on the next step; raising `ring.hp` mends the worst parts first.
 - **Making things:** `addSquad(state, { side, kind, x, z, h, count })`, `addUnit`, `emit(state, type, x, z, extra)`. Chance: `state.rng()`, `.range(a, b)`, `.int(n)`.
 - **Recruiting:** the town answers `{ ok, kind, count, x, z }` and the sim makes the squad. A side with no castle gives `x, z` and pays `KINDS[kind].cost` if the kind is in its `unlocked`.
@@ -104,7 +105,7 @@ Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 
 ## The enemy (lane EN): what others read
 Numbers in `src/config/enemy.js`. One enemy side owns the attacks and every enemy castle.
-- **`state.director`:** `nextAt` and `size` (`'small' | 'large'`) of the next attack; `attack` (`'none' | 'small' | 'large'`) while one is on; `wave`, attacks so far; `ruins`, the last fallen castles as `{ x, z, stage, r, t }`, to draw rubble.
+- **`state.director`:** `nextAt` and `size` (`'small' | 'large'`) of the next attack; `attack` (`'none' | 'small' | 'large'`) while one is on; `attackers`, soldiers in it (garrisons at home left out); `wave`, attacks so far; `ruins`, the last fallen castles as `{ x, z, stage, r, t }`, to draw rubble.
 - **Events:** `attack_coming { x, z, size, wave, inSeconds }`, `attack_started`, `attack_over`, `enemy_castle { x, z, castle }` when one goes up, `castle_fallen { x, z, castle, side, jackpot }`. The jackpot is already paid.
 - **Enemy castles** are ordinary entries in `state.castles` with `side` 1: they build with the town's own rules and prices, and never pass the player's stage. A fallen one is removed from the list in the same step as its event.
 - `playGame` in `src/enemy/bots.js` plays whole games with no screen; `node scripts/bot_report.mjs` compares starts.

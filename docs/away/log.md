@@ -34,7 +34,11 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:00 | LA | 3D_engine #318 | LA4: rocks, reeds, grass tufts
 16:36 | EN | castle_wars #65 | EN2: enemy castles go up, grow, raid, and pay a jackpot when they fall
 16:31 | MG | castle_wars #56 | better-looking ground: gully ramps, rock faces that can't be climbed, hills, ragged woods
+15:44 | SI | castle_wars #27, #32 | the real map and path finder in the game
+16:36 | SI | castle_wars #53 | SI4, first half: trebuchets, charges, elephants, rams
+16:47 | SI | castle_wars #63 | every squad its own place; idle squads guard the castle
 17:03 | EN | castle_wars (gentle start) | softer first four attacks, steeper later; a beginner bot; rich enemies hire better soldiers
+17:03 | EN | castle_wars #76 | softer first four attacks, steeper later; a beginner bot; rich enemies hire better soldiers
 15:43 | AR | 3D_engine #302 | army renderer: hundreds of men, few draws
 16:38 | AR | 3D_engine #323 | army drive: the sim's units, blows on the beat
 16:51 | AR | 3D_engine #326 | men standing about vary what they do
@@ -42,8 +46,24 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:58 | MG | castle_wars (paths) | re-planning after a wall falls takes about half the time
 16:55 | LA | 3D_engine #327 | trees and rocks round two after a fresh review
 17:05 | KE | status | KE1 to KE5 built, scored, defects fixed; everything left is behind the 3D_engine #295 gate. On wake-ups, ready to land.
+17:10 | EN | castle_wars (attackers) | a count of soldiers really attacking, for the HUD
 16:23 | RN | castle_wars #55 | engine ground and woods; each map built once
 16:42 | RN | castle_wars #61 | a hill never hides the castle; tap the attack notice to go there
 16:53 | RN | castle_wars #66 | engine battle effects
 16:56 | RN | castle_wars #70 | licence text in the page; a save that can't be played is dropped
 17:10 | LA | 3D_engine #328 | no floating contact shadows at cliff edges
+15:20 | UI | castle_wars #4 | the HUD's calls and fields
+15:24 | UI | castle_wars #8 | UI1: colour pick and choose-your-ground
+15:28 | UI | castle_wars #12 | UI2: tap a squad, plant a flag
+15:33 | UI | castle_wars #17 | UI3: build sheet, XP, next attack
+15:37 | UI | castle_wars #21 | UI4: crowding, expand, move
+15:42 | UI | castle_wars #25 | UI5a: town problems, minimap, pause, last screen
+15:46 | UI | castle_wars #31 | UI5b: sound made in code
+15:56 | UI | castle_wars #39 | HUD: first reviewer's findings fixed
+16:06 | UI | castle_wars #45 | HUD works with the real town; no dead buttons
+16:37 | UI | castle_wars #51 | ground words set from real maps
+17:04 | UI | castle_wars #72 | expand and move use what the town knows
+17:14 | UI | castle_wars #81 | HUD: second reviewer's findings fixed
+17:24 | AR | status | AR1 to AR5 built. #313, #321, #324 green on today's main, waiting only for 3D_engine #295
+15:56 | BE | 3D_engine #317 | a battle sim's units played on the siege kinds
+17:01 | BE | 3D_engine #319 | battle effects, second round: arrows, boulders, debris, fire, smoke

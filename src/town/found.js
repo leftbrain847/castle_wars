@@ -4,14 +4,16 @@ import { buildable, emit, makeRing, newTown, nextId, no, ok, sideOf } from './ut
 import { refreshCastle } from './build.js';
 import { addPeople } from './people.js';
 import { measureGround } from './crowd.js';
+import { goodGate } from './expand.js';
 
 export function canFound(state, x, z) {
   if (!buildable(state.map, x, z)) return no(state.map.isWater(x, z) ? 'water' : 'steep');
   return ok();
 }
 
-// gate faces `gateAngle` (heading: 0 looks along +z).
-export function foundCastle(state, sideId, x, z, { gateAngle = 0, xp = TOWN.startXp } = {}) {
+// The gate and the yurt's door face `gateAngle` (heading: 0 looks along +z).
+export function foundCastle(state, sideId, x, z, { gateAngle, xp = TOWN.startXp } = {}) {
+  if (!Number.isFinite(gateAngle)) gateAngle = 0;
   const can = canFound(state, x, z);
   if (!can.ok) return can;
   const id = state.nextId++;
@@ -21,6 +23,9 @@ export function foundCastle(state, sideId, x, z, { gateAngle = 0, xp = TOWN.star
     moat: 0, crocs: 0, keepHp: BUILDINGS.yurt.hp, keepMax: BUILDINGS.yurt.hp, buildings: [], town: newTown(),
   };
   castle.buildings.push({ id: nextId(castle), kind: 'yurt', x, z, ry: gateAngle, done: 1, hp: BUILDINGS.yurt.hp });
+  const gate = goodGate(state.map, castle, TOWN.startRing, gateAngle); // not into a lake or a cliff if there is a choice
+  castle.rings[0].gates[0] = gate;
+  castle.buildings[0].ry = gate;
   state.castles.push(castle);
   const side = sideOf(state, castle);
   side.castleId ??= id;

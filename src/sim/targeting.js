@@ -1,8 +1,9 @@
 // Who a unit goes for: the nearest enemy it can get at.
-import { HASH_CELL, SQUAD, KIND_BY_ID, ARCHERY } from '../config/battle.js';
+import { HASH_CELL, SQUAD, KIND_BY_ID, ARCHERY, WALL } from '../config/battle.js';
 import { isAlive } from './state.js';
 import { ctx, cellOf, isEnemy } from './ctx.js';
 import { walledOff } from './walls.js';
+import { inWard } from './garrison.js';
 
 /** Extra range for standing higher; less for standing lower. */
 export function rangeBonus(dy) {
@@ -10,7 +11,7 @@ export function rangeBonus(dy) {
   return h * ARCHERY.rangePerM;
 }
 
-const look = { i: -1, best: -1, score: Infinity, radius: 0 };
+const look = { i: -1, best: -1, score: Infinity, radius: 0, ward: null };
 
 function consider(state, j, melee, post, leash) {
   const u = state.units;
@@ -28,7 +29,13 @@ function consider(state, j, melee, post, leash) {
   }
   if (score >= look.score) return;
   if (post && Math.hypot(ctx.px[j] - post.x, ctx.pz[j] - post.z) > leash) return;
-  if (melee && walledOff(state, ctx.px[i], ctx.pz[i], ctx.px[j], ctx.pz[j])) return;
+  if (melee) {
+    // nobody swims after a croc, and a garrison stays in
+    if (KIND_BY_ID[u.kind[j]].name === 'croc' && d > kind.reach + KIND_BY_ID[u.kind[j]].radius) return;
+    if (look.ward && !inWard(state, look.ward, ctx.px[j], ctx.pz[j])) return;
+  }
+  if (melee && walledOff(state, ctx.px[i], ctx.pz[i], ctx.px[j], ctx.pz[j])
+    && !(look.ward && WALL.overKinds.includes(kind.name) && d <= kind.reach + kind.radius + WALL.over)) return;
   look.score = score;
   look.best = j;
 }
@@ -65,8 +72,11 @@ export function pickTarget(state, i, squad, info) {
   if (kind.range) return search(state, i, kind.range.max + rangeBonus(ARCHERY.rangeHeightMax), false, null, 0);
   // nobody to look for when the nearest enemy squad is far out of sight
   if (info.gap > kind.sight + SQUAD.chaseSlack) return -1;
-  const post = squad.order === 'hold' ? (squad.flag ?? squad) : null;
-  return search(state, i, kind.sight, true, post, SQUAD.leash);
+  const post = squad.order === 'hold' ? (squad.post ? squad : (squad.flag ?? squad)) : null;
+  look.ward = squad.ward === null || squad.ward === undefined ? null : squad;
+  const found = search(state, i, kind.sight, true, post, SQUAD.leash);
+  look.ward = null;
+  return found;
 }
 
 /** An enemy close enough to strike right now, for those who are not looking for a fight. */
