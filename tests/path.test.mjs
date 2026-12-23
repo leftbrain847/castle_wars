@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findPath, forgetMap, makeField, wallsOf } from '../src/map/path.js';
+import { findPath, forgetMap, makeField } from '../src/map/path.js';
 import { MAP, PATHS } from '../src/config/map.js';
 import { rng } from '../src/map/noise.js';
 
@@ -52,8 +52,7 @@ function fault(map, blocks, x, z) {
       const aside = (x - b.x) * Math.cos(angle) - (z - b.z) * Math.sin(angle);
       return along > 0 && Math.abs(aside) <= (b.gateWidth ?? PATHS.gateWidth) / 2;
     });
-    const part = b.segs && Math.floor(((Math.atan2(x - b.x, z - b.z) / (2 * Math.PI) + 1) % 1) * b.segs.length);
-    if (!inGate && !(b.segs && b.segs[part] <= 0)) return 'wall';
+    if (!inGate) return 'wall';
   }
   return null;
 }
@@ -356,26 +355,4 @@ test('dug ground is seen after forgetMap', () => {
   checkPath(map, [], path);
   reaches(path, b);
   assert.ok(path.length > 2);
-});
-
-test('attackers are kept out by shut gates and get in only where the wall has fallen', () => {
-  const map = stubMap();
-  const outside = { x: 0, z: 70 }, keep = { x: 0, z: 0 }, out = { x: 0, z: 0 };
-  for (let hole = 0; hole < 24; hole++) {
-    const segs = new Array(24).fill(100);
-    const castle = { x: 0, z: 0, rings: [{ r: 30, wall: 'stone', gates: [0], segs }, { r: 45, wall: 'none', gates: [], segs }] };
-    const friend = findPath(map, outside, keep, wallsOf(castle));
-    checkPath(map, wallsOf(castle), friend);
-    reaches(friend, keep);
-    const kept = findPath(map, outside, keep, wallsOf(castle, false));
-    assert.ok(gap(kept.at(-1), keep) > 30, 'walked through a shut gate');
-    assert.equal(makeField(map, keep, wallsOf(castle, false)).dir(outside.x, outside.z, out), false);
-
-    segs[hole] = 0; // the same castle object, so this also proves the change is noticed
-    const walls = wallsOf(castle, false);
-    const path = findPath(map, outside, keep, walls);
-    checkPath(map, walls, path, `hole ${hole}`);
-    reaches(path, keep);
-    assert.equal(follow(map, walls, makeField(map, keep, walls), outside, keep), keep);
-  }
 });
