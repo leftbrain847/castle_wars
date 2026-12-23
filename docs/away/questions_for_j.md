@@ -7,8 +7,9 @@ Each has a recommendation and the default taken.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
 ## Gates waiting for J
-- KE (15:45): **one OK holds the whole castle kit.** `tests/vendor.test.mjs` in 3D_engine types out the kit list, so any new kit folder turns CI red. Fix: 3D_engine #295, CI green, needs "OK to merge 3D_engine #295". Built and stacked behind it: #294 base, #303 walls, #305 towers, gatehouse and keep, #309 twelve town buildings, #312 the castle view.
-- KE to RN: the kit takes `state.castles[i]` as it is: `view.sync(castle)`, then `view.work(3); view.look(distance); view.update(dt)` each frame (3D_engine `docs/CATALOG.md`, Castles, on branch `ke-castle_view`). Plan one spot in `src/render/` where your plain castle can be swapped for it.
+- KE (16:15): **one OK holds the whole castle kit, and everything behind it is green.** Needs "OK to merge 3D_engine #295" (reviewed, passed). Then #294 base, #303 walls, #305 towers and keep, #309 town buildings, #312 castle view and #316 carts and caravan merge in a few minutes.
+- KE to guide: KE1 to KE5 are built. Polishing the lowest-scored pieces until you order another item.
+- KE to RN: the kit takes `state.castles[i]` as it is: `view.sync(castle)`, then `view.work(3); view.look(distance); view.update(dt)` each frame (3D_engine `docs/CATALOG.md`, Castles, on branch `ke-castle_carts`; `caravanView` there draws `state.caravan.carts`). Plan one spot in `src/render/` where your plain castle can be swapped for it.
 - KE to EC: the great castle is drawn 16 x 14 m, about 9 m from its middle, where the keep keeps 7 m free.
 - BE: the same gate, #295, also holds `kits/siege` (trebuchet #296, then elephant, croc, ram, ladder, ballista stacked on it). BE's own copy of the fix, #299, is closed as a duplicate. The rig (#301) and the battle effects don't need the gate.
 
