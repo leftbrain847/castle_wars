@@ -1,9 +1,10 @@
 // The town is filling up: push the wall out, or pack up and move.
 import { UI } from '../config/ui.js';
+import { MOVE } from '../config/town.js';
 import { h, text, show, flag, setVar } from './dom.js';
 import { icon } from './icons.js';
 import { playerCastle } from './build_logic.js';
-import { homesLine, moodOf, ready, ringRange } from './grow_logic.js';
+import { homesLine, moodOf, ready, ringRange, ringWords } from './grow_logic.js';
 import { groundRing } from './ring.js';
 import { siteScreen } from './site.js';
 import { reason } from './words.js';
@@ -34,12 +35,14 @@ export function growLayer({ root, view, rules, marks, order, onOpen }) {
     if (to === 'expand') {
       const c = playerCastle(state), g = ringRange(c);
       if (!g) { go('town'); return; }
-      slide.min = g.min; slide.max = g.max; slide.value = g.start; setRing(g.start); view.lookAt(c.x, c.z);
+      slide.min = g.min; slide.max = g.max; const first = Math.min(g.max, Math.max(g.min, Math.round(rules.expandReport?.(state, c.id)?.r || g.start))); // the town knows a good size
+      slide.value = first; setRing(first); view.lookAt(c.x, c.z);
     }
     if (to === 'move') {
       const c = playerCastle(state);
       site = siteScreen({ root, view, rules, marks, order, move: {
         report: (a, b) => rules.moveReport?.(state, c.id, a, b) ?? { ok: false, why: 'not_ready' },
+        near: (a, b) => Math.hypot(a - c.x, b - c.z) < MOVE.minDistance,
         go: (a, b) => { order({ type: 'move', castle: c.id, x: a, z: b }); close(); }, cancel: () => go('town'),
       } });
     }
@@ -50,7 +53,7 @@ export function growLayer({ root, view, rules, marks, order, onOpen }) {
     ring = r;
     can = rules.expandReport?.(state, c.id, r) ?? { ok: false, why: 'not_ready' };
     const ok = can.ok !== false;
-    text(size, ok ? `The wall goes ${Math.round(r - ringRange(c).now)} m further out. The old one stays inside it.` : reason(can.why));
+    text(size, ok ? ringWords(ringRange(c).now, r, can) : reason(can.why));
     text(yes, can.cost ? `Expand · ${Math.ceil(can.cost)} XP` : 'Expand'); yes.disabled = !ok;
     marks.ring = { x: c.x, z: c.z, r, ok };
   }
