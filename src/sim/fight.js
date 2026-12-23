@@ -10,7 +10,7 @@ import { fillMoat } from './moat.js';
 import { tryClimb, climbing } from './climb.js';
 import { croc, crocDied } from './crocs.js';
 import { trebuchet } from './siege.js';
-import { charges, ridingThrough, gather, trample, howdah, panicking } from './beasts.js';
+import { charges, ridingThrough, gather, trample, howdah, panicking, watchHorses, setSpear } from './beasts.js';
 import { slotOffset } from './squads.js';
 import {
   route, onWall, atWall, hitWall, walledOff, damageHeart, damageBuilding, buildingAt,
@@ -300,6 +300,7 @@ export function actUnits(state, dt) {
   const { squads } = state;
   const stepNo = Math.round(state.t / STEP);
   for (let k = 0; k < squads.length; k++) waiting[k] = false;
+  watchHorses(state);
   for (let i = 0; i < u.n; i++) {
     if (!isAlive(u, i)) continue; // the fallen are sweepFallen's
     const prevT = u.actT[i];
@@ -317,17 +318,24 @@ export function actUnits(state, dt) {
       howdah(state, i, dt);
       if (panicking(state, i, dt)) continue;
     } else if (name === 'cavalry') {
-      gather(u, i, dt);
+      gather(state, i, dt);
       if (!squad.broken && ridingThrough(state, i, dt)) continue;
     } else if (name === 'trebuchet' && !squad.broken && squad.order !== 'march' && squad.order !== 'fall_back') {
       if (trebuchet(state, i, squad, ctx.info[k], prevT, dt, keepPlace)) waiting[k] = true;
       continue;
     }
-    if (busy(u, i, prevT)) { waiting[k] = true; continue; }
+    if (busy(u, i, prevT)) {
+      if (!squad.broken) setSpear(state, i);
+      waiting[k] = true;
+      continue;
+    }
     if (squad.broken) {
       u.target[i] = -1;
       flee(state, i, squad, dt);
-    } else if (act(state, i, squad, ctx.info[k], stepNo, prevT, dt)) waiting[k] = true;
+    } else {
+      if (act(state, i, squad, ctx.info[k], stepNo, prevT, dt)) waiting[k] = true;
+      setSpear(state, i);
+    }
   }
   return waiting;
 }

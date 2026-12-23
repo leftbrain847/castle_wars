@@ -100,7 +100,7 @@ export const FIGHT = Object.freeze({
 // attacker -> defender
 // Tuned by headless fights at equal XP (scripts/match.mjs). Arrows use the `archer` row.
 export const MATCHUP = Object.freeze({
-  spear: Object.freeze({ cavalry: 1.2, elephant: 0.76 }),
+  spear: Object.freeze({ cavalry: 1.6, elephant: 0.76 }),
   sword: Object.freeze({ spear: 1.05, elephant: 0.73 }),
   archer: Object.freeze({ spear: 1.4, sword: 1.25, cavalry: 1.7, elephant: 0.31 }),
   cavalry: Object.freeze({ sword: 2.1, elephant: 0.9 }),
@@ -199,7 +199,11 @@ export const CHARGE = Object.freeze({
   knock: 1.6,
   light: Object.freeze(['spear', 'sword', 'archer', 'worker']),
   braces: Object.freeze(['spear']),
-  braceFace: 0.4, // cosine: how squarely the spear must face the horse
+  watch: 16, // a standing spear turns to a horse running at it from this close
+  atMe: 0.7, // cosine: how straight the horse must be coming
+  stop: 2.6, // a planted spear this close ahead of a charging horse stops it
+  front: 0.3, // cosine of the half angle that counts as ahead
+  clear: 6, // a stopped horse must get this far from spears before its next run
   braceDmg: 5, // the horse runs onto the point
   through: 11, // metres ridden on before turning
 });
