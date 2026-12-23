@@ -151,7 +151,8 @@ export const WALL = Object.freeze({
   gateEase: 0.6, // a gate counts as this share of a wall's work
   over: 1.2, overShare: 0.5, // defenders at the wall strike across it: extra reach, share of damage
   overKinds: Object.freeze(['spear', 'sword', 'captain']),
-  keepFactor: 1,
+  keepFactor: 1, // share of a blow that hurts a heart
+  heartFactor: Object.freeze({ yurt: 1, keep: 0.35 }), // and again by kind: felt tears, stone does not
   buildingRadius: 2.5,
   buildingFactor: 1,
   hearts: Object.freeze(['keep', 'yurt']),
