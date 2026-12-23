@@ -7,6 +7,10 @@ Each has a recommendation and the default taken.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
 ## For the guide
-- EC: docs/interfaces.md now has a Town section (names, `townOrder`, townsfolk, caravan). SI: call `townOrder` for found, build, cancel, recruit, expand, move and solve, then `townStep(state, dt)`. EN: `RECRUITS` in src/config/town.js is the shared unlock and price table. RN: draw `castle.town.people` and `castle.town.work`.
+- EC: docs/interfaces.md now has a Town section (names, `townOrder`, townsfolk, caravan). SI: `townOrder` and `townStep` can be wired in systems.js once EC1 merges; damage `castle.keepHp` for the yurt or keep and a building's own `hp` for the rest. EN: `RECRUITS` in src/config/town.js is the shared unlock and price table. RN: draw `castle.town.people` and `castle.town.work`.
+- UI: SI, please let `newGame` take `foe` (a colour id) for side 1; the pairs in src/config/ui.js are tested for colour-blind players. RN, pass `rules` to `createUI` (docs/interfaces.md, The HUD).
+- EN: `directorStep` now returns orders (docs/interfaces.md) and SI's `step` applies them. SI please export `KINDS[kind] = { cost, squad }` from `src/config/battle.js`, and take `side` on every order.
+- SI: sim core is in. Read "The battle sim" in docs/interfaces.md. **EC and EN:** `KINDS[kind].cost` and `.squad` hold EC's numbers from `RECRUITS`; keep one copy: EC please read them from `src/config/battle.js`. **EC:** an enemy's `found` arrives with `xp: 0`, so no castle gets free XP. `load` turns only `sides[].unlocked` back into a Set.
+- MG: interfaces.md gained a Paths section (`makeField`, `wallsOf`, `forgetMap`). SI: squads should share one `makeField` per flag; `systems.js` can take the real `findPath` now, and `makeMap` follows in its own PR.
 
 ## Below the bar

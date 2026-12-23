@@ -1,4 +1,6 @@
 // Every number a player can feel in the town. Metres, seconds, XP. No logic here.
+// Unit prices, squad sizes and wall strength live in battle.js and are read from there, so there is one copy.
+import { KINDS, WALL_HP } from './battle.js';
 
 // work = worker-seconds to finish; r = footprint radius; homes = people it houses;
 // needs = finished buildings or a stage that must come first; portable = packs onto a cart.
@@ -21,12 +23,12 @@ export const BUILDINGS = {
   keep:        { name: 'Keep',          cost: 300, work: 220, r: 7.0, hp: 3000, homes: 20, max: 1,  needs: ['stage:stone'], spot: 'inside', heart: true, replaces: 'yurt' },
 };
 
-// Built round a whole ring, so cost and work are per metre of wall. Order matters: each level follows the one before.
+// hp is for each of a ring's parts. Built round a whole ring, so cost and work are per metre of wall. Order matters: each level follows the one before.
 export const WALLS = {
-  none:     { name: 'Open',       costPerM: 0,    workPerM: 0,   hp: 0 },
-  stakes:   { name: 'Stake fence', costPerM: 0.35, workPerM: 0.5, hp: 300,  needs: [] },
-  palisade: { name: 'Palisade',   costPerM: 0.9,  workPerM: 1.0, hp: 900,  needs: ['barracks'] },
-  stone:    { name: 'Stone wall', costPerM: 2.2,  workPerM: 2.0, hp: 2600, needs: ['workshop'] },
+  none:     { name: 'Open',       costPerM: 0,    workPerM: 0,   hp: WALL_HP.none },
+  stakes:   { name: 'Stake fence', costPerM: 0.35, workPerM: 0.5, hp: WALL_HP.stakes,  needs: [] },
+  palisade: { name: 'Palisade',   costPerM: 0.9,  workPerM: 1.0, hp: WALL_HP.palisade,  needs: ['barracks'] },
+  stone:    { name: 'Stone wall', costPerM: 2.2,  workPerM: 2.0, hp: WALL_HP.stone, needs: ['workshop'] },
 };
 export const WALL_ORDER = ['none', 'stakes', 'palisade', 'stone'];
 
@@ -40,14 +42,15 @@ export const WORKS = {
 // Lowest to highest. A castle's stage is the highest one it has earned.
 export const STAGES = ['yurt', 'stakes', 'palisade', 'stone', 'keep', 'moat', 'great'];
 
+const price = (kind) => ({ cost: KINDS[kind].cost, squad: KINDS[kind].squad });
 // What a finished building lets a side field. Enemies read this same table.
 export const RECRUITS = {
-  spear:     { name: 'Spearmen',   from: 'barracks',      cost: 30,  squad: 10 },
-  sword:     { name: 'Swordsmen',  from: 'barracks',      cost: 45,  squad: 10, needs: ['stage:palisade'] },
-  archer:    { name: 'Archers',    from: 'range',         cost: 45,  squad: 8 },
-  cavalry:   { name: 'Cavalry',    from: 'stables',       cost: 90,  squad: 6 },
-  trebuchet: { name: 'Trebuchet',  from: 'workshop',      cost: 110, squad: 1 },
-  elephant:  { name: 'War elephant', from: 'elephant_yard', cost: 240, squad: 1 },
+  spear:     { name: 'Spearmen',   from: 'barracks',      ...price('spear') },
+  sword:     { name: 'Swordsmen',  from: 'barracks',      ...price('sword'), needs: ['stage:palisade'] },
+  archer:    { name: 'Archers',    from: 'range',         ...price('archer') },
+  cavalry:   { name: 'Cavalry',    from: 'stables',       ...price('cavalry') },
+  trebuchet: { name: 'Trebuchet',  from: 'workshop',      ...price('trebuchet') },
+  elephant:  { name: 'War elephant', from: 'elephant_yard', ...price('elephant') },
 };
 
 export const TOWN = {
@@ -80,11 +83,11 @@ export const CROWD = {
   pathShare: 1.9,      // a footprint uses this many times its own area, for paths and yards
   roughSleeper: 12,    // square metres taken by someone with no home
   soldierSpace: 1.6,   // square metres taken by one soldier of this castle
-  levels: [            // value = space used / flat ground inside the walls
-    { at: 0,    level: 'roomy',   buildSpeed: 1,    problemRate: 1 },
-    { at: 0.6,  level: 'busy',    buildSpeed: 0.9,  problemRate: 1.3 },
-    { at: 0.8,  level: 'crowded', buildSpeed: 0.7,  problemRate: 1.9 },
-    { at: 1,    level: 'full',    buildSpeed: 0.5,  problemRate: 2.8 },
+  levels: [            // level = space used / flat ground inside the walls
+    { at: 0,    mood: 'roomy',   buildSpeed: 1,    problemRate: 1 },
+    { at: 0.6,  mood: 'busy',    buildSpeed: 0.9,  problemRate: 1.3 },
+    { at: 0.8,  mood: 'crowded', buildSpeed: 0.7,  problemRate: 1.9 },
+    { at: 1,    mood: 'full',    buildSpeed: 0.5,  problemRate: 2.8 },
   ],
   suggestAt: 0.8,      // the town starts asking for more ground
   stopArrivalsAt: 1.1,

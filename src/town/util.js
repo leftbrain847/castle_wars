@@ -1,5 +1,6 @@
 // Small helpers every town file shares. Pure: no three.js, no DOM, no Math.random, no Date.
-import { BUILDINGS, STAGES, TOWN, WALL_ORDER } from '../config/town.js';
+import { WALL_SEGS } from '../config/battle.js';
+import { BUILDINGS, STAGES, TOWN, WALLS, WALL_ORDER } from '../config/town.js';
 
 export const ok = (extra) => ({ ok: true, ...extra });
 export const no = (reason) => ({ ok: false, reason });
@@ -9,6 +10,12 @@ export const sideOf = (state, castle) => state.sides.find((s) => s.id === castle
 export const outerRing = (castle) => castle.rings[castle.rings.length - 1];
 export const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 export const ringLength = (r) => 2 * Math.PI * r;
+
+// A ring in the sim's shape: hp of each of its parts in segs, and their sum in hp.
+export function makeRing(r, gates, wall = 'none') {
+  const hpMax = WALLS[wall].hp;
+  return { r, wall, gates: [...gates], hp: hpMax * WALL_SEGS, hpMax, segs: new Array(WALL_SEGS).fill(hpMax) };
+}
 
 // The next free building id. Kept on the town so a save and load carries on counting.
 export const nextId = (castle) => { castle.town.nextId = (castle.town.nextId || 0) + 1; return castle.town.nextId; };

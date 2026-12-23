@@ -13,8 +13,8 @@ export { canFound, foundCastle } from './found.js';
 export { build, buildOptions, canPlace, cancel, suggestSpot } from './build.js';
 export { crowding } from './crowd.js';
 export { recruit, recruitOptions } from './recruit.js';
-export { canExpand, expand } from './expand.js';
-export { canMove, hurtCaravan, move } from './move.js';
+export { expand, expandReport } from './expand.js';
+export { hurtCaravan, move, moveReport } from './move.js';
 export { solve } from './problems.js';
 
 // One order from the player's page or an enemy's director. Always answers { ok, reason? }.

@@ -1,31 +1,40 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { townOrder, townStep } from '../src/town/index.js';
+import { townOrder } from '../src/town/index.js';
 import { BUILDINGS, RECRUITS, STAGES, TOWN, WALLS, WORKS } from '../src/config/town.js';
 import { stageOf } from '../src/town/util.js';
-import { fakeMap, fakeState, run } from './town_help.mjs';
+import { load, save } from '../src/sim/index.js';
+import { fakeMap, run, townGame } from './town_help.mjs';
 
 test('planting the yurt makes a castle and pays the starting XP', () => {
-  const s = fakeState();
-  assert.equal(townOrder(s, { type: 'found', x: 10, z: -4 }).ok, true);
+  const s = townGame({ at: { x: 10, z: -4 } });
   const c = s.castles[0];
   assert.equal(c.buildings[0].kind, 'yurt');
   assert.equal(stageOf(c), 'yurt');
   assert.equal(s.sides[0].xp, TOWN.startXp);
   assert.equal(s.sides[0].castleId, c.id);
-  run(s, 2, townStep);
+  run(s, 2);
+  assert.equal(s.status, 'play');
 });
 test('no yurt in a lake or on a cliff', () => {
-  assert.equal(townOrder(fakeState({ map: fakeMap({ water: () => true }) }), { type: 'found', x: 0, z: 0 }).reason, 'water');
-  assert.equal(townOrder(fakeState({ map: fakeMap({ slope: () => 2 }) }), { type: 'found', x: 0, z: 0 }).reason, 'steep');
+  for (const [map, why] of [[fakeMap({ water: () => true }), 'water'], [fakeMap({ slope: () => 2 }), 'steep']]) {
+    const s = townGame({ map, at: null });
+    const seen = run(s, 0.1, [{ type: 'found', x: 0, z: 0 }]);
+    assert.equal(seen[0].why, why);
+    assert.equal(s.castles.length, 0);
+  }
 });
 test("one side cannot order another side's castle", () => {
-  const s = fakeState();
-  townOrder(s, { type: 'found', x: 0, z: 0 });
-  assert.equal(townOrder(s, { type: 'build', castle: 0, kind: 'tent' }, 1).reason, 'not_yours');
+  const s = townGame();
+  assert.equal(townOrder(s, { type: 'build', castle: s.castles[0].id, kind: 'tent' }, 1).reason, 'not_yours');
+});
+test('a town survives a save and load', () => {
+  const s = townGame();
+  const back = load(save(s), { systems: s.systems });
+  assert.deepEqual(back.castles, s.castles);
 });
 test('every need in the config names something that exists', () => {
   const known = (n) => n === 'moat' || (n.startsWith('stage:') ? STAGES.includes(n.slice(6)) : n in BUILDINGS);
   for (const t of [BUILDINGS, WALLS, WORKS, RECRUITS]) for (const [k, v] of Object.entries(t)) for (const n of v.needs || []) assert.ok(known(n), `${k} needs ${n}`);
-  for (const [k, v] of Object.entries(RECRUITS)) assert.ok(v.from in BUILDINGS, k);
+  for (const [k, v] of Object.entries(RECRUITS)) { assert.ok(v.from in BUILDINGS, k); assert.ok(v.cost > 0 && v.squad > 0, k); }
 });
