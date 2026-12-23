@@ -33,6 +33,11 @@ function rise(state, i, t) {
   return dy;
 }
 
+function formOf(state, i) {
+  const k = ctx.squadOf[i];
+  return k < 0 ? 1 : state.squads[k].form ?? 1;
+}
+
 function strike(state, i, t, factor = 1) {
   const u = state.units;
   const kind = KIND_BY_ID[u.kind[i]];
@@ -41,7 +46,7 @@ function strike(state, i, t, factor = 1) {
   const weak = kind.range ? FIGHT.weakMelee : 1;
   const spread = 1 + state.rng.range(-FIGHT.spread, FIGHT.spread);
   const open = u.act[t] === ACT.climb ? CLIMB.exposed : 1;
-  const dmg = kind.dmg * weak * match * factor * open * heightFactor(rise(state, i, t)) * spread - other.armour;
+  const dmg = kind.dmg * formOf(state, i) * weak * match * factor * open * heightFactor(rise(state, i, t)) * spread - other.armour;
   ctx.dmg[t] += Math.max(FIGHT.minDmg, dmg);
   ctx.dmgBy[t] = u.side[i];
   emitCapped(state, 'clash', (u.x[i] + u.x[t]) / 2, (u.z[i] + u.z[t]) / 2);
@@ -181,7 +186,7 @@ function shooter(state, i, t, squad, prevT, dt) {
     return;
   }
   face(u, i, ctx.px[t], ctx.pz[t]);
-  if (swing(u, i, ACT.shoot, prevT, ARCHERY.looseAt)) loose(state, i, t, heightFactor(dy), dy);
+  if (swing(u, i, ACT.shoot, prevT, ARCHERY.looseAt)) loose(state, i, t, heightFactor(dy) * formOf(state, i), dy);
 }
 
 /** A broken unit runs home, or off the map. */

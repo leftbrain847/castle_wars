@@ -1,5 +1,5 @@
 // Arrows: loosed on a true arc to where they are aimed, striking the first enemy near the landing place.
-import { ARCHERY, FIGHT, WALL, CLIMB, KIND_BY_ID, HASH_CELL } from '../config/battle.js';
+import { ARCHERY, FIGHT, WALL, CLIMB, MATCHUP, KIND_BY_ID, HASH_CELL } from '../config/battle.js';
 import { ACT, isAlive } from './state.js';
 import { ctx, cellOf, emitCapped, isEnemy } from './ctx.js';
 import { onWall } from './walls.js';
@@ -84,7 +84,7 @@ function land(state, s) {
   }
   const spread = 1 + rng.range(-FIGHT.spread, FIGHT.spread);
   const open = u.act[j] === ACT.climb ? CLIMB.exposed : 1;
-  ctx.dmg[j] += Math.max(FIGHT.minDmg, shots.dmg[s] * open * spread - KIND_BY_ID[u.kind[j]].armour);
+  ctx.dmg[j] += Math.max(FIGHT.minDmg, shots.dmg[s] * (MATCHUP.archer[KIND_BY_ID[u.kind[j]].name] ?? 1) * open * spread - KIND_BY_ID[u.kind[j]].armour);
   ctx.dmgBy[j] = shots.side[s];
   emitCapped(state, 'arrow_hit', x, z);
 }

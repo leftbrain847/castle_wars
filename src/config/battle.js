@@ -89,7 +89,8 @@ export const FIGHT = Object.freeze({
   blowAt: 0.5, // share of the period at which a blow lands
   followThrough: 0.75, // a swing holds the unit until this share
   hitS: 0.35,
-  spread: 0.15, // damage varies by this share either way
+  spread: 0.3, // damage varies by this share either way
+  form: 0.25, // and each squad's whole day by this
   minDmg: 1,
   weakMelee: 0.5, // archers and other shooters in melee
   heightBonus: 0.3,
@@ -97,12 +98,13 @@ export const FIGHT = Object.freeze({
 });
 
 // attacker -> defender
+// Tuned by headless fights at equal XP (scripts/match.mjs). Arrows use the `archer` row.
 export const MATCHUP = Object.freeze({
-  spear: Object.freeze({ cavalry: 1.5, elephant: 1.3 }),
-  sword: Object.freeze({ spear: 1.2, cavalry: 0.6, elephant: 0.45 }),
-  archer: Object.freeze({ elephant: 0.35, cavalry: 0.7 }),
-  cavalry: Object.freeze({ archer: 2, sword: 1.6, elephant: 0.9 }),
-  elephant: Object.freeze({ cavalry: 2.5, archer: 1.5, sword: 1.2 }),
+  spear: Object.freeze({ cavalry: 1.2, elephant: 0.76 }),
+  sword: Object.freeze({ spear: 1.05, elephant: 0.73 }),
+  archer: Object.freeze({ spear: 1.4, sword: 1.25, cavalry: 1.7, elephant: 0.31 }),
+  cavalry: Object.freeze({ sword: 2.1, elephant: 0.9 }),
+  elephant: Object.freeze({ cavalry: 2.57, archer: 1.5, sword: 1.2 }),
 });
 
 export const ARCHERY = Object.freeze({
@@ -117,7 +119,7 @@ export const ARCHERY = Object.freeze({
   scatterMin: 0.5, scatterMax: 1.5,
   rangePerM: 2.5, rangeHeightMax: 8, // metres of range per metre of height, capped at this height
   hitNear: 0.35, // beyond the unit's radius
-  shrug: Object.freeze({ ram: 0.9, trebuchet: 0.5 }), // share of arrows that glance off
+  shrug: Object.freeze({ elephant: 0.1, ram: 0.9, trebuchet: 0.5 }), // share of arrows that glance off
   stepBack: 5, // archers give ground to an enemy this close
   stepBackLeash: 14, // but no further than this from their squad
 });
@@ -154,6 +156,7 @@ export const MORALE = Object.freeze({
   near: 20, // radius for counting friends and foes
   outnumber: 1.5, outnumberPerS: 0.02, outnumberMax: 0.08,
   elephantNear: 15, elephantPerS: 0.04,
+  shock: 0.05, shockNear: 25, // seeing friends break shakes those close by
   leaveGap: 60, // a broken squad with no home, this far from any enemy, is gone
   calm: 25, // no enemy this close
   quietS: 8, // and nobody lost for this long
@@ -197,7 +200,7 @@ export const CHARGE = Object.freeze({
   light: Object.freeze(['spear', 'sword', 'archer', 'worker']),
   braces: Object.freeze(['spear']),
   braceFace: 0.4, // cosine: how squarely the spear must face the horse
-  braceDmg: 3, // the horse runs onto the point
+  braceDmg: 5, // the horse runs onto the point
   through: 11, // metres ridden on before turning
 });
 

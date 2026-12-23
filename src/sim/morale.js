@@ -42,8 +42,27 @@ function headFor(state, squad, info) {
   return home ? { x: home.x, z: home.z, off: false, at: state.t } : edgeAway(state, info);
 }
 
+const routed = [];
+
+/** Applied after every squad has been weighed, so neither side's panic spreads first. */
+function shock(state) {
+  const { squads } = state;
+  for (let n = 0; n < routed.length; n++) {
+    const gone = squads.indexOf(routed[n]);
+    for (let k = 0; k < squads.length; k++) {
+      const it = squads[k];
+      if (it.broken || !ctx.info[k].n || isEnemy(state, it.side, routed[n].side)) continue;
+      if (Math.hypot(ctx.info[k].cx - ctx.info[gone].cx, ctx.info[k].cz - ctx.info[gone].cz) <= MORALE.shockNear) {
+        it.morale = Math.max(0, it.morale - MORALE.shock);
+      }
+    }
+  }
+  routed.length = 0;
+}
+
 function breakSquad(state, squad, info) {
   squad.broken = true;
+  routed.push(squad);
   squad.siegeSince = null;
   squad.order = 'fall_back';
   squad.flag = null;
@@ -139,4 +158,5 @@ export function updateMorale(state, dt) {
     } else if (squad.morale >= MORALE.rallyAt) rally(state, squad, info);
     else if (!squad.flee || squad.flee.off) squad.flee = headFor(state, squad, info);
   }
+  shock(state);
 }
