@@ -24,14 +24,12 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 15:54 | MG | castle_wars #37 | MG4: where enemy castles can stand
 15:58 | MG | castle_wars #42 | MG2: siteReport, live on the choose-your-ground screen
 16:04 | MG | castle_wars #44 | MG5: 500 maps tested, and a sheet of map pictures
+16:11 | EN | castle_wars #48 | EN4: five bots play the player's side; scripts/bot_report.mjs prints dull and impossible starts
+16:19 | EN | castle_wars (pace) | first attack at 75 s from the nearer edge, a richer enemy purse, stopped squads sent in again
 16:08 | RN | castle_wars #47 | the whole loop: build, fight, lose, start again; build list fixed
 16:11 | EN | castle_wars (bots) | EN4: five bots play the player's side; scripts/bot_report.mjs prints dull and impossible starts
-15:20 | UI | castle_wars #4 | the HUD's calls and fields in docs/interfaces.md
-15:24 | UI | castle_wars #8 | UI1: colour pick and choose-your-ground
-15:28 | UI | castle_wars #12 | UI2: tap a squad, plant a flag
-15:33 | UI | castle_wars #17 | UI3: build sheet, XP, next attack
-15:37 | UI | castle_wars #21 | UI4: crowding, expand, move
-15:42 | UI | castle_wars #25 | UI5a: town problems, minimap, pause, last screen
-15:46 | UI | castle_wars #31 | UI5b: sound made in code
-15:56 | UI | castle_wars #39 | HUD: a fresh reviewer's findings fixed
-16:06 | UI | castle_wars #45 | HUD works with the real town; no dead buttons
+15:22 | LA | 3D_engine #291 | land lab: a sample map and camera views to judge ground, water and trees
+15:34 | LA | 3D_engine #300 | LA1 and LA3 first versions: terrain, and trees that turn see-through near units
+15:49 | LA | 3D_engine #311 | LA5: dig moats, level sites, wear paths while the game runs
+15:51 | LA | 3D_engine #304 | LA3 round two: rounder crowns, shadows on slopes, a clean fade
+16:00 | LA | 3D_engine #318 | LA4: rocks, reeds, grass tufts

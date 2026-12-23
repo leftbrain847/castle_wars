@@ -82,10 +82,13 @@ function placeRamps(R, plateaus, lakes) {
     for (let k = 0; k < 30 && p.ramps.length < want; k++) {
       const a = R() * 6.283;
       if (p.ramps.some((q) => Math.cos(q.a - a) > Math.cos(c.apart))) continue;
+      // no gully on the first plateau's water side: that is the building room by water
+      if (p === plateaus[0] && Math.cos(Math.atan2(lakes[0].z - p.z, lakes[0].x - p.x) - a) > Math.cos(c.lakeSide)) continue;
       const ramp = planRamp(R, p.shape, p.x, p.z, a, p.height);
-      const head = ramp.points[0];
       const end = ramp.points[ramp.points.length - 1];
-      if (u && inside(u.shape, head.x, head.z) > -ramp.width) continue;
+      // the gully must not bite into the upper tier, and the foot must clear the cliff
+      if (u && ramp.points.some((q) => inside(u.shape, q.x, q.z) > -ramp.width)) continue;
+      if (inside(p.shape, end.x, end.z) > -c.out) continue;
       if (Math.max(Math.abs(end.x), Math.abs(end.z)) > half - 20) continue;
       if (rampClear(ramp, others, 10) && rampClear(ramp, water, c.dry)) p.ramps.push(ramp);
     }
@@ -109,12 +112,20 @@ function placeDunes(R, seed, plateaus, lakes) {
   return out;
 }
 
-function placeHills(R, seed) {
+// Hills stand in open meadow where they can be seen, clear of plateaus and water.
+function placeHills(R, seed, plateaus, lakes) {
   const c = MAP.hills;
-  return Array.from({ length: whole(R, c.count) }, (_, i) => {
+  const want = whole(R, c.count);
+  const out = [];
+  for (let attempt = 0; attempt < 120 && out.length < want; attempt++) {
     const r = between(R, c.radius);
-    return { ...spot(R, r * 0.6), r, height: between(R, c.height), seed: seed + 801 + i * 3 };
-  });
+    const p = spot(R, r * 0.6);
+    // later tries accept a closer fit
+    const room = attempt < 80 ? 1 : 0.6;
+    if (!far(p, plateaus, r * 0.6 * room) || !far(p, lakes, r * 0.9 * room) || !far(p, out, r * 0.5)) continue;
+    out.push({ ...p, r, height: between(R, c.height), seed: seed + 801 + out.length * 3 });
+  }
+  return out;
 }
 
 // A random plan, or null if the pieces would not fit.
@@ -124,7 +135,7 @@ export function randomPlan(seed) {
   if (!plateaus) return null;
   const lakes = placeLakes(R, seed, plateaus);
   if (!lakes || !placeRamps(R, plateaus, lakes)) return null;
-  return { seed, plateaus, lakes, dunes: placeDunes(R, seed, plateaus, lakes), hills: placeHills(R, seed) };
+  return { seed, plateaus, lakes, dunes: placeDunes(R, seed, plateaus, lakes), hills: placeHills(R, seed, plateaus, lakes) };
 }
 
 // The safe layout: three low plateaus, three ramps each, two lakes. The same for every seed.
@@ -142,5 +153,5 @@ export function gentlePlan() {
     { x, z, r, shape: blob(R, x, z, r, seed + 401 + i, 3, [0.5, 0.75], [0.55, 0.9]) }
   ));
   const dunes = [{ x: 190, z: 90, r: 50, rx: 60, rz: 40, angle: 0.7, height: MAP.dunes.height[0], seed: seed + 701 }];
-  return { seed, plateaus, lakes, dunes, hills: placeHills(R, seed) };
+  return { seed, plateaus, lakes, dunes, hills: placeHills(R, seed, plateaus, lakes) };
 }
