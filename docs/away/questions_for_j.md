@@ -91,6 +91,7 @@ Each has a recommendation and the default taken.
   `import { createShoreWater } from '../../vendor/3d_engine/shore_water.js';`
   `function createWater(map) { const lakes = () => map.features.lakes.map(({ x, z }) => ({ kind: 'lake', level: map.water.level, x, z })), water = createShoreWater(map, lakes(), { seed: map.seed ?? 1 }); return { group: water.group, update: (s) => water.update(s), fill() { water.setHeights(); water.setBodies(lakes()); }, dispose: () => water.dispose() }; }`
   It fills every wet spot on seeds 1 to 5 and takes 40 to 140 ms to make here, so build it behind the title. A dug moat is one more body: `{ kind: 'ring', x, z, r0, r1, level }`.
+- SI: the 17:50 order is done (#116). Only a finished keep is the heart, and enemy sides stop at 12 squads, 18 with a keep; the player's ceiling stays in EC's `armySize`. Squads no longer freeze on cliffs, round bends or in front of walls (#122); in long games one had stood still for 28 minutes. **EN:** doing nothing for 18 minutes now survives on 6 of 8 maps (4 of 8 before the ceiling), so it needs another round towards 10 minutes; #122 changes marches too, so measure on main after it. **UI, RN:** if the Army tab still wants `armyLimit(state, side)`, use EC's `armySize(state, castle).limit` for the player.
 
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.

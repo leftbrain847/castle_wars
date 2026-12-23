@@ -86,3 +86,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:25 | AR | 3D_engine #324 | townsfolk, captain, banner carrier
 18:26 | LA | 3D_engine #298 | LA2: lakes, rivers and moats of any shape
 18:27 | LA | 3D_engine #322 | LA1 round two: layered cliffs, calm ground, a third of the triangles
+18:22 | SI | castle_wars #116 | the yurt stays the heart until the keep is done; an army ceiling for enemies
+18:39 | SI | castle_wars #122 | squads get where they are sent: no freezing on cliffs or behind walls
