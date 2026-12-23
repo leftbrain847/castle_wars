@@ -60,3 +60,4 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:37 | UI | castle_wars #51 | ground words set from real maps
 17:04 | UI | castle_wars #72 | expand and move use what the town knows
 17:14 | UI | castle_wars #81 | HUD: second reviewer's findings fixed
+17:24 | AR | status | AR1 to AR5 built. #313, #321, #324 green on today's main, waiting only for 3D_engine #295
