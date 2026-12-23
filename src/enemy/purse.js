@@ -53,7 +53,7 @@ export function shop(box, { kinds, unlocked, walled, opening, limit }) {
     soldiers -= kinds[kind].squad;
     if (isSiege(kind)) siege += 1;
   };
-  box.style = chooseStyle(box, { kinds, unlocked, walled, opening, money });
+  box.style = chooseStyle(box, { kinds, unlocked, walled, opening, money, each: money / Math.max(1, limit.squads) });
   const style = ENEMY.tastes[box.style];
   if (style) buyLead(style, can, buy);
   for (;;) {
@@ -63,10 +63,13 @@ export function shop(box, { kinds, unlocked, walled, opening, limit }) {
     if (!options.length) return bought;
     // What each place left could cost: a rich side fills them with better soldiers, a poor one with cheap ones.
     const each = money / Math.max(1, limit.squads - bought.length);
-    const liked = (kind) => (kinds[kind].cost <= each ? (kinds[kind].cost / cheapestCost(kinds, unlocked)) ** ENEMY.richLikes : 1);
-    buy(weighted(box, options, (kind) => (style?.mix[kind] ?? 1) * liked(kind)));
+    buy(weighted(box, options, (kind) => (style?.mix[kind] ?? 1) * liked(kinds, unlocked, kind, each)));
   }
 }
+
+// How much more a dear kind is wanted when there is `each` XP for every place left.
+const liked = (kinds, unlocked, kind, each) =>
+  (kinds[kind].cost <= each ? (kinds[kind].cost / cheapestCost(kinds, unlocked)) ** ENEMY.richLikes : 1);
 
 // Siege engines need an escort bought before them.
 function buyLead(style, can, buy) {
@@ -77,7 +80,7 @@ function buyLead(style, can, buy) {
   if (can(style.lead)) buy(style.lead);
 }
 
-function chooseStyle(box, { kinds, unlocked, walled, opening, money }) {
+function chooseStyle(box, { kinds, unlocked, walled, opening, money, each }) {
   const fits = (style) => {
     if (!unlocked.has(style.lead) || !kinds[style.lead]) return false;
     if (!isSiege(style.lead)) return kinds[style.lead].cost <= money;
@@ -87,5 +90,5 @@ function chooseStyle(box, { kinds, unlocked, walled, opening, money }) {
   const names = Object.keys(ENEMY.tastes).filter((name) => fits(ENEMY.tastes[name]));
   const fresh = names.filter((name) => name !== box.style); // not the same attack twice running
   const from = fresh.length ? fresh : names;
-  return from.length ? weighted(box, from, (name) => ENEMY.tastes[name].weight) : null;
+  return from.length ? weighted(box, from, (name) => ENEMY.tastes[name].weight * liked(kinds, unlocked, ENEMY.tastes[name].lead, each)) : null;
 }

@@ -4,6 +4,8 @@ import { townOrder } from '../src/town/index.js';
 import { addPeople } from '../src/town/people.js';
 import { armySize, recruitOptions, refreshUnlocks } from '../src/town/recruit.js';
 import { BUILDINGS, MUSTER, RECRUITS } from '../src/config/town.js';
+import { armyLine } from '../src/ui/build_logic.js';
+import { rules } from '../src/rules.js';
 import { fakeMap, run, townGame } from './town_help.mjs';
 
 const put = (c, kind, dx = 8, dz = 0) => c.buildings.push({ id: 100 + c.buildings.length, kind, x: c.x + dx, z: c.z + dz, ry: 0, done: 1, hp: BUILDINGS[kind].hp });
@@ -99,4 +101,10 @@ test('a town keeps only as many squads as its people can feed, and more people a
   assert.equal(hire(s, 'spear').ok, true);
   addPeople(s, c, 100);
   assert.equal(armySize(s, c).limit, MUSTER.army.most);
+});
+test('the Army tab can say how many squads the town keeps', () => {
+  assert.equal(armyLine(townGame({ at: null }), rules), '');
+  const { s, c } = barracksTown();
+  const { squads, limit } = armySize(s, c);
+  assert.ok(armyLine(s, rules).startsWith(`${squads} of ${limit} squads`), armyLine(s, rules));
 });

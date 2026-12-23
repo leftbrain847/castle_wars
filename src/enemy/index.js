@@ -1,6 +1,7 @@
 // The wave director: decides when the enemy attacks and with what, as the same orders a player gives.
 import { ENEMY } from '../config/enemy.js';
 import { KINDS } from '../config/battle.js';
+import { reach } from './ground.js';
 import { copyUnlocks, earn } from './purse.js';
 import { attackers, command, enlist, muster, sizeOf, warn } from './waves.js';
 import { build, join, raid, settle } from './castles.js';
@@ -54,6 +55,7 @@ export function directorStep(state, dt) {
   if (d.founded === null) {
     d.founded = state.t;
     d.nextAt = state.t + ENEMY.waves.first;
+    reach(state.map, castle); // look over the ground now, not in the middle of play
   }
   earn(state, dt);
   const side = state.sides.find((s) => s.id === d.side);

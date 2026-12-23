@@ -1,6 +1,6 @@
 // Squads and flags: formation places, the anchor's march, and when a squad is fighting.
 import { HOME_GUARD, SQUAD, WALL, ARCHERY, SIEGE, PATHS_PER_STEP, KIND_BY_ID } from '../config/battle.js';
-import { squadById, isAlive } from './state.js';
+import { ACT, squadById, isAlive } from './state.js';
 import { ctx, isEnemy } from './ctx.js';
 import { enemyCastleAt } from './walls.js';
 import { halt } from './move.js';
@@ -127,6 +127,7 @@ function plan(state, squad, info) {
   squad.settled = false;
   squad.wait = 0;
   squad.stuck = 0;
+  squad.closest = SQUAD.far;
   const next = squad.path.find((p) => p.x !== from.x || p.z !== from.z);
   if (next) squad.h = Math.atan2(next.x - from.x, next.z - from.z);
   deal(state, squad);
@@ -172,6 +173,34 @@ function guards(state, squad, foe, slack) {
     if (Math.hypot(foe.cx - castle.x, foe.cz - castle.z) - foe.rad <= r + HOME_GUARD.out + slack) return true;
   }
   return false;
+}
+
+const busy = [];
+const near = [];
+
+/** Which squads have someone moving, striking or being struck, and how many are near their marker? */
+function lookOver(state) {
+  const u = state.units;
+  for (let k = 0; k < state.squads.length; k++) { busy[k] = false; near[k] = 0; }
+  for (let i = 0; i < u.n; i++) {
+    const k = ctx.squadOf[i];
+    if (k < 0 || u.hp[i] <= 0) continue;
+    if (u.speed[i] > 0 || u.act[i] !== ACT.idle) busy[k] = true;
+    const squad = state.squads[k];
+    if (Math.hypot(u.x[i] - squad.x, u.z[i] - squad.z) <= SQUAD.lead) near[k]++;
+  }
+}
+
+/** A fight nobody can get at is no fight: after a few idle seconds the squad goes on with its orders for a while. */
+function outOfReach(state, squad, k, dt) {
+  if (squad.order === 'hold') return false; // it stands where it should already
+  squad.idleS = squad.engaged && !busy[k] ? (squad.idleS ?? 0) + dt : 0;
+  if (squad.idleS >= SQUAD.futileS) {
+    squad.idleS = 0;
+    squad.awayTill = state.t + SQUAD.turnAwayS;
+  }
+  // someone is getting at them after all: fight
+  return state.t < (squad.awayTill ?? 0) && state.t - (squad.lostAt ?? -Infinity) > SQUAD.hurtS;
 }
 
 function isEngaged(state, squad, info) {
@@ -261,14 +290,24 @@ function myTurn(state, squad) {
   return false;
 }
 
-function march(state, squad, info, dt) {
+function march(state, squad, info, k, dt) {
   if (stale(state, squad)) {
     if (!myTurn(state, squad)) return;
     plan(state, squad, info);
   }
-  advance(squad, dt);
-  const behind = Math.hypot(info.cx - squad.x, info.cz - squad.z) > SQUAD.stuckGap;
-  squad.stuck = behind ? squad.stuck + dt : 0;
+  // The way bends round cliffs and walls: the marker waits until half its men are near, so they walk the bends
+  // and not straight at them. (Half, so one lost man cannot hold up the rest.)
+  if (near[k] * 2 >= info.n) {
+    advance(squad, dt);
+    squad.stuck = 0;
+    squad.closest = SQUAD.far;
+    return;
+  }
+  const gap = Math.hypot(info.cx - squad.x, info.cz - squad.z);
+  if (gap < squad.closest - SQUAD.progress) {
+    squad.closest = gap;
+    squad.stuck = 0;
+  } else squad.stuck += dt;
 }
 
 /** One step of every squad's thinking; unit walking happens in fight.js. */
@@ -276,11 +315,12 @@ export function updateSquads(state, dt) {
   const { squads } = state;
   grantPaths(state);
   garrisons(state);
+  lookOver(state);
   for (let k = 0; k < squads.length; k++) {
     const squad = squads[k];
     const info = ctx.info[k];
     if (!info.n) continue;
-    const engaged = isEngaged(state, squad, info);
+    const engaged = !outOfReach(state, squad, k, dt) && isEngaged(state, squad, info);
     const was = squad.engaged === true;
     squad.engaged = engaged;
     squad.siege = null;
@@ -306,7 +346,7 @@ export function updateSquads(state, dt) {
     }
     if (!engaged || squad.post) {
       // a garrison takes its places with the enemy at the wall
-      if (moving && !engaged) march(state, squad, info, dt);
+      if (moving && !engaged) march(state, squad, info, k, dt);
       if (squad.dealt !== undefined && squad.dealt !== info.n) {
         deal(state, squad);
         squad.settled = false;
