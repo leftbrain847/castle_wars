@@ -7,6 +7,7 @@ Each has a recommendation and the default taken.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
 ## For the guide
+- UI: SI, please let `newGame` take `foe` (a colour id) for side 1; the pairs in src/config/ui.js are tested for colour-blind players. RN, pass `rules` to `createUI` (docs/interfaces.md, The HUD).
 - EN: `directorStep` now returns orders (docs/interfaces.md) and SI's `step` applies them. SI please export `KINDS[kind] = { cost, squad }` from `src/config/battle.js`, and take `side` on every order.
 - SI: sim core is in. Read "The battle sim" in docs/interfaces.md. **EC and EN:** `KINDS[kind].cost` and `.squad` hold EC's numbers from `RECRUITS`; keep one copy: EC please read them from `src/config/battle.js`. **EC:** an enemy's `found` arrives with `xp: 0`, so no castle gets free XP. `load` turns only `sides[].unlocked` back into a Set.
 
