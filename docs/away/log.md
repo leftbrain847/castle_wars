@@ -64,7 +64,6 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:37 | UI | castle_wars #51 | ground words set from real maps
 17:04 | UI | castle_wars #72 | expand and move use what the town knows
 17:14 | UI | castle_wars #81 | HUD: second reviewer's findings fixed
-17:40 | MG | castle_wars (ground marks) | worn tracks up ramps, tint by height, land past the map's edge; not wired in yet
 17:20 | EN | castle_wars (shorter waits) | less waiting between the first attacks, measured with SI's halved kill XP
 17:24 | AR | status | AR1 to AR5 built. #313, #321, #324 green on today's main, waiting only for 3D_engine #295
 15:56 | BE | 3D_engine #317 | a battle sim's units played on the siege kinds
