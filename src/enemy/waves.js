@@ -4,7 +4,7 @@ import { KINDS } from '../config/battle.js';
 import { ENEMY } from '../config/enemy.js';
 import { between, pick, random } from './rng.js';
 import { cheapestCost, shop } from './purse.js';
-import { freeSpot, rallySpot, reach } from './ground.js';
+import { freeSpot, nearest, rallySpot, reach } from './ground.js';
 
 const W = ENEMY.waves;
 export const sizeOf = (wave) => (wave % W.largeEvery === 0 ? 'large' : 'small');
@@ -43,12 +43,12 @@ export function warn(state, side, castle, kinds) {
 
 function musterPoints(d, map, castle, wave, size) {
   const { edge } = reach(map, castle);
-  const first = pick(d, edge);
+  const first = pick(d, nearest(edge, W.nearShare));
   const points = [{ x: first.x, z: first.z }];
   const split = size === 'large' && wave >= W.splitFrom && random(d) < W.splitChance;
   const others = split ? edge.filter((s) => s.side !== first.side) : [];
   if (others.length) {
-    const second = pick(d, others);
+    const second = pick(d, nearest(others, W.nearShare));
     points.push({ x: second.x, z: second.z });
   }
   return points;
@@ -129,7 +129,7 @@ export function enlist(state, side, castle, orders) {
 // Twice a second: where each squad is, who is gone, who broke, and whether to charge.
 export function command(state, side, castle, orders) {
   const d = state.director;
-  if (!d.waves.length || d.pending.length || state.t < d.lookAt) return;
+  if (d.pending.length || state.t < d.lookAt) return;
   d.lookAt = state.t + ENEMY.march.lookEvery;
   for (let i = d.waves.length - 1; i >= 0; i--) {
     const wave = d.waves[i];
@@ -141,6 +141,22 @@ export function command(state, side, castle, orders) {
     }
     retreatBroken(state, side, wave, orders);
     charge(state, side, castle, wave, orders);
+  }
+  if (state.t >= (d.pushAt ?? 0)) push(state, side, castle, orders);
+}
+
+// Now and then: anyone in the attack who has stopped is sent in again, and so is
+// whoever is left of an attack that ran out of time. Garrisons stay where they are.
+function push(state, side, castle, orders) {
+  const d = state.director;
+  d.pushAt = state.t + ENEMY.march.pushEvery;
+  const busy = new Set(); // not ours to move: still marching, or guarding a castle
+  for (const wave of d.waves) if (wave.stage === 'march') for (const s of wave.squads) busy.add(s.id);
+  for (const r of d.fort?.list ?? []) for (const id of r.squads) busy.add(id);
+  for (const squad of state.squads) {
+    if (squad.side !== side.id || squad.order !== 'hold' || squad.broken || busy.has(squad.id)) continue;
+    if (Math.hypot(squad.x - castle.x, squad.z - castle.z) < ENEMY.march.atWalls || !headCount(state.units, squad.id)) continue;
+    orders.push({ type: 'flag', side: side.id, squad: squad.id, x: castle.x, z: castle.z, order: 'attack' });
   }
 }
 

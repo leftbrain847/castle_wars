@@ -24,4 +24,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 15:54 | MG | castle_wars #37 | MG4: where enemy castles can stand
 15:58 | MG | castle_wars #42 | MG2: siteReport, live on the choose-your-ground screen
 16:04 | MG | castle_wars #44 | MG5: 500 maps tested, and a sheet of map pictures
-16:11 | EN | castle_wars (bots) | EN4: five bots play the player's side; scripts/bot_report.mjs prints dull and impossible starts
+16:11 | EN | castle_wars #48 | EN4: five bots play the player's side; scripts/bot_report.mjs prints dull and impossible starts
+16:19 | EN | castle_wars (pace) | first attack at 75 s from the nearer edge, a richer enemy purse, stopped squads sent in again

@@ -14,14 +14,14 @@ export const ENEMY = {
 
   purse: {
     start: 60,          // XP in hand on the first day
-    perMinute: 30,      // XP earned each minute once the player has a castle
-    risePerMinute: 2,   // the income itself grows by this much every minute
-    maxPerMinute: 150,  // and stops growing here
+    perMinute: 42,      // XP earned each minute once the player has a castle
+    risePerMinute: 4,   // the income itself grows by this much every minute
+    maxPerMinute: 200,  // and stops growing here
   },
 
   waves: {
-    first: 150,          // first attack, this long after the castle is founded
-    gap: [120, 150],     // then one attack every so often (random in this range)
+    first: 75,           // first attack, this long after the castle is founded
+    gap: [110, 135],     // then one attack every so often (random in this range)
     gapShrink: 3,        // each wave the gap gets this much shorter
     gapFloor: 80,        // but never shorter than this
     largeEvery: 4,       // every 4th wave is a large one
@@ -32,6 +32,7 @@ export const ENEMY = {
     squadsAlive: 18,     // most enemy squads alive at once
     soldiersAlive: 180,  // most enemy soldiers alive at once
     retry: 5,            // when it cannot pay or has no room, it looks again this often
+    nearShare: 0.35,     // they come from this share of the map's edge, the part with the shortest walk
     warn: { small: 25, large: 40 },        // warning before the enemy shows up
     maxTime: 360,        // an attack counts as over after this long
     splitFrom: 8,        // large waves from this wave on may come from two sides
@@ -63,6 +64,8 @@ export const ENEMY = {
     arrive: 20,          // a squad this close to its spot has arrived
     arrivedShare: 0.7,   // they charge when this share has arrived
     timeout: 180,        // or after this long, whatever has arrived
+    pushEvery: 12,       // how often attackers who have stopped are sent in again
+    atWalls: 12,         // this close to the keep they have arrived
     lookEvery: 0.5,      // how often squad positions are checked
   },
 
