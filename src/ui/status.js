@@ -31,8 +31,8 @@ export function statusBar({ root, rules, view, order, onPeople, onTrouble }) {
       const castle = playerCastle(state), c = castle && rules.crowding ? rules.crowding(castle) : null;
       show(people, hasTown(c));
       if (hasTown(c)) {
-        const m = moodOf(c), bad = UI.grow.nudgeAt.indexOf(m) + 1;
-        text(folk, peopleText(c)); show(mood, bad); text(mood, UI.grow.moods[m][0]);
+        const m = moodOf(c), bad = state.caravan ? 0 : UI.grow.nudgeAt.indexOf(m) + 1; // on carts nobody is crowded, and homes mean nothing
+        text(folk, state.caravan ? c.people : peopleText(c)); show(mood, bad); text(mood, UI.grow.moods[m][0]);
         people.setAttribute('aria-label', `${c.people} people, ${UI.grow.moods[m][0].toLowerCase()}. Expand or move`);
         flag(people, 'soon', bad);
         if (bad > worst && !state.caravan) this.say(UI.grow.nudge[m]);

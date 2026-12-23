@@ -37,5 +37,9 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 15:44 | SI | castle_wars #27, #32 | the real map and path finder in the game
 16:36 | SI | castle_wars #53 | SI4, first half: trebuchets, charges, elephants, rams
 16:47 | SI | castle_wars #63 | every squad its own place; idle squads guard the castle
+15:43 | AR | 3D_engine #302 | army renderer: hundreds of men, few draws
+16:38 | AR | 3D_engine #323 | army drive: the sim's units, blows on the beat
+16:51 | AR | 3D_engine #326 | men standing about vary what they do
 16:50 | MG | castle_wars #62 | woods in real groups, slightly taller hills
 16:58 | MG | castle_wars (paths) | re-planning after a wall falls takes about half the time
+16:55 | LA | 3D_engine #327 | trees and rocks round two after a fresh review
