@@ -48,3 +48,15 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:53 | RN | castle_wars #66 | engine battle effects
 16:56 | RN | castle_wars #70 | licence text in the page; a save that can't be played is dropped
 17:10 | LA | 3D_engine #328 | no floating contact shadows at cliff edges
+15:20 | UI | castle_wars #4 | the HUD's calls and fields
+15:24 | UI | castle_wars #8 | UI1: colour pick and choose-your-ground
+15:28 | UI | castle_wars #12 | UI2: tap a squad, plant a flag
+15:33 | UI | castle_wars #17 | UI3: build sheet, XP, next attack
+15:37 | UI | castle_wars #21 | UI4: crowding, expand, move
+15:42 | UI | castle_wars #25 | UI5a: town problems, minimap, pause, last screen
+15:46 | UI | castle_wars #31 | UI5b: sound made in code
+15:56 | UI | castle_wars #39 | HUD: first reviewer's findings fixed
+16:06 | UI | castle_wars #45 | HUD works with the real town; no dead buttons
+16:37 | UI | castle_wars #51 | ground words set from real maps
+17:04 | UI | castle_wars #72 | expand and move use what the town knows
+17:14 | UI | castle_wars #81 | HUD: second reviewer's findings fixed
