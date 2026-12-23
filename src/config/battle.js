@@ -63,6 +63,9 @@ export const SQUAD = Object.freeze({
   // an enemy squad this close makes a marching squad fight
   engage: 14,
   engageByKind: Object.freeze({ archer: 50, cavalry: 22, worker: 0 }),
+  futileS: 4,    // nobody in a fight moves or strikes for this long: the enemy is out of reach (behind a wall, say)
+  turnAwayS: 20, // then the squad follows its orders for this long, unless an enemy comes within turnAwayGap
+  turnAwayGap: 4,
   leash: 16, // holding squads chase no further than this from their post
   chaseSlack: 6, // a fight goes on this far past the engage distance
   catchUp: 8, // a unit this far from its place runs
@@ -76,6 +79,8 @@ export const PATHS_PER_STEP = 1;
 
 export const MOVE = Object.freeze({
   maxSlope: MAP.maxWalkSlope, // rise over run; steeper is not walkable
+  cliff: MAP.maxWalkSlope * 1.15, // ground steeper than this cannot be stood on; paths keep below maxSlope
+  scramble: MAP.maxWalkSlope * 1.5, // a single step may be this steep, so ground that can be stood on can be left
   climbSlow: 0.6, // share of speed lost at maxSlope
   runIn: 12, // melee units run the last metres
   push: 1, // share of an overlap removed per pass

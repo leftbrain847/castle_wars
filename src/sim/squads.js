@@ -1,6 +1,6 @@
 // Squads and flags: formation places, the anchor's march, and when a squad is fighting.
 import { HOME_GUARD, SQUAD, WALL, ARCHERY, SIEGE, PATHS_PER_STEP, KIND_BY_ID } from '../config/battle.js';
-import { squadById, isAlive } from './state.js';
+import { ACT, squadById, isAlive } from './state.js';
 import { ctx, isEnemy } from './ctx.js';
 import { enemyCastleAt } from './walls.js';
 import { halt } from './move.js';
@@ -174,6 +174,29 @@ function guards(state, squad, foe, slack) {
   return false;
 }
 
+const busy = [];
+
+/** Which squads have someone moving, striking or being struck? */
+function findBusy(state) {
+  const u = state.units;
+  for (let k = 0; k < state.squads.length; k++) busy[k] = false;
+  for (let i = 0; i < u.n; i++) {
+    const k = ctx.squadOf[i];
+    if (k >= 0 && u.hp[i] > 0 && (u.speed[i] > 0 || u.act[i] !== ACT.idle)) busy[k] = true;
+  }
+}
+
+/** A fight nobody can get at is no fight: after a few idle seconds the squad goes on with its orders for a while. */
+function outOfReach(state, squad, info, k, dt) {
+  if (squad.order === 'hold') return false; // it stands where it should already
+  squad.idleS = squad.engaged && !busy[k] ? (squad.idleS ?? 0) + dt : 0;
+  if (squad.idleS >= SQUAD.futileS) {
+    squad.idleS = 0;
+    squad.awayTill = state.t + SQUAD.turnAwayS;
+  }
+  return state.t < (squad.awayTill ?? 0) && info.gap > SQUAD.turnAwayGap;
+}
+
 function isEngaged(state, squad, info) {
   const kind = KIND_BY_ID[squad.kind];
   if (squad.broken || squad.order === 'fall_back' || info.foe < 0 || kind.reach <= 0) return false;
@@ -276,11 +299,12 @@ export function updateSquads(state, dt) {
   const { squads } = state;
   grantPaths(state);
   garrisons(state);
+  findBusy(state);
   for (let k = 0; k < squads.length; k++) {
     const squad = squads[k];
     const info = ctx.info[k];
     if (!info.n) continue;
-    const engaged = isEngaged(state, squad, info);
+    const engaged = !outOfReach(state, squad, info, k, dt) && isEngaged(state, squad, info);
     const was = squad.engaged === true;
     squad.engaged = engaged;
     squad.siege = null;
