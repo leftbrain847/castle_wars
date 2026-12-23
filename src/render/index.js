@@ -12,6 +12,7 @@ import { createEffects } from './effects.js';
 import { createCountry, createWoods } from './country.js';
 import { waterLevelOf } from './land_mesh.js';
 import { createCastles } from './castles.js';
+import { createRubble } from './rubble.js';
 import { createGroundRings } from './ground_rings.js';
 import { BUILDINGS } from '../config/town.js';
 import { createLight } from './light.js';
@@ -37,7 +38,7 @@ export function pictureSteps({ canvas, state, names, from = null, phone = isPhon
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
       add('units', createUnits({ kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK) }));
-      add('rings', createGroundRings({ map: state.map, sides: state.sides })); add('effects', createEffects({ map: state.map, sides: state.sides })); P.blend.take(state.units);
+      add('rubble', createRubble({ map: state.map })); P.rubble.update(state.director?.ruins); add('rings', createGroundRings({ map: state.map, sides: state.sides })); add('effects', createEffects({ map: state.map, sides: state.sides })); P.blend.take(state.units);
       P.folk = createFolk(FOLK.cap); P.folkBlend = createBlend(FOLK.cap); P.folkBlend.take(P.folk.take(state));
       add('folkUnits', createUnits({ kindNames: FOLK_KINDS, actNames: FOLK_ACTS, sides: state.sides, C: { ...UNITS_LOOK, cap: FOLK.cap }, plastic: PLASTIC, shadow: SHADOW }));
     }],
@@ -60,7 +61,7 @@ export function createPicture({ P, scene }) {
       camera.aspect = w / h; camera.fov = view.fovFor ? view.fovFor(w, h) : VIEW.fov; camera.updateProjectionMatrix();
     },
     stepped(state) {
-      P.blend.take(state.units); P.folkBlend.take(P.folk.take(state)); P.castles.update(state); P.trees.clear(state.castles);
+      P.blend.take(state.units); P.folkBlend.take(P.folk.take(state)); P.castles.update(state); P.trees.clear(state.castles); P.rubble.update(state.director?.ruins);
       for (const e of state.events ?? []) P.effects.event(e);
     },
     draw(state, alpha, dt, marks = null) {
@@ -75,7 +76,7 @@ export function createPicture({ P, scene }) {
 /** next: the state the following picture will show; the ground is kept when it is the same map. The renderer always is. */
     dispose(next) {
       const keep = next && next.map.seed === P.map.seed;
-      for (const k of ['castles', 'units', 'folkUnits', 'effects', 'rings', ...(keep ? [] : ['land', 'trees', 'light'])]) { P[k]?.dispose?.(); P[k]?.group?.removeFromParent(); }
+      for (const k of ['castles', 'units', 'folkUnits', 'effects', 'rings', 'rubble', ...(keep ? [] : ['land', 'trees', 'light'])]) { P[k]?.dispose?.(); P[k]?.group?.removeFromParent(); }
     },
   };
 }
