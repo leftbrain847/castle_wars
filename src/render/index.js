@@ -6,12 +6,13 @@ import { LAND_LOOK, PLASTIC, SHADOW, UNITS_LOOK, FOLK, PICTURE } from '../config
 import { VIEW } from '../config/view.js';
 import { createView, rayGround } from './view_math.js';
 import { createBlend } from './blend.js';
-import { createUnits } from './units.js';
-import { createFolk, FOLK_KINDS, FOLK_ACTS } from './folk.js';
+import { createArmies } from './armies.js';
+import { SOLDIER_DATA } from './soldier_files.js';
+import { createFolk } from './folk.js';
 import { createEffects } from './effects.js';
 import { createCountry, createWoods } from './country.js';
 import { waterLevelOf } from './land_mesh.js';
-import { createCastles } from './castles.js';
+import { createStrongholds } from './strongholds.js';
 import { createLight } from './light.js';
 
 const isPhone = () => { try { return matchMedia('(max-width: 940px)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent); } catch { return false; } };
@@ -31,13 +32,12 @@ export function pictureSteps({ canvas, state, names, from = null, phone = isPhon
     }],
     ['Raising the hills', () => { if (!same) add('land', createCountry(state.map)); }],
     ['Planting the forest', () => { if (!same) add('trees', createWoods(state.map)); P.trees.clear(state.castles); }],
-    ['Building walls', () => { add('castles', createCastles({ map: state.map, sides: state.sides })); P.castles.update(state); }],
+    ['Building walls', () => { add('castles', createStrongholds({ map: state.map, sides: state.sides })); P.castles.update(state); }],
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
-      add('units', createUnits({ kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK) }));
+      add('units', createArmies({ files: SOLDIER_DATA, kinds: names.kindList, acts: names.acts, blows: names.blows, sides: state.sides, waterLevel: waterLevelOf(state.map, LAND_LOOK) }));
       add('effects', createEffects({ map: state.map, sides: state.sides })); P.blend.take(state.units);
       P.folk = createFolk(FOLK.cap); P.folkBlend = createBlend(FOLK.cap); P.folkBlend.take(P.folk.take(state));
-      add('folkUnits', createUnits({ kindNames: FOLK_KINDS, actNames: FOLK_ACTS, sides: state.sides, C: { ...UNITS_LOOK, cap: FOLK.cap }, plastic: PLASTIC, shadow: SHADOW }));
     }],
   ] };
 }
@@ -46,7 +46,7 @@ export function createPicture({ P, scene }) {
   const { renderer, camera, view } = P, eye = { ex: 0, ey: 0, ez: 0, tx: 0, ty: 0, tz: 0 }, focus = { x: 0, y: 0, z: 0 };
   const n = P.blend.cap, out = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), h: new Float32Array(n) };
   const near = { x: new Float32Array(FOLK.cap), y: new Float32Array(FOLK.cap), z: new Float32Array(FOLK.cap), h: new Float32Array(FOLK.cap) };
-  let w = 1, h = 1, t = 0;
+  let w = 1, h = 1, t = 0, first = true;
   const place = () => {
     view.eye(eye); camera.position.set(eye.ex, eye.ey, eye.ez); camera.lookAt(eye.tx, eye.ty, eye.tz); camera.updateMatrixWorld();
     focus.x = eye.tx; focus.y = eye.ty; focus.z = eye.tz;
@@ -65,14 +65,15 @@ export function createPicture({ P, scene }) {
       t += dt; view.step(dt); place();
       P.blend.at(alpha, dt, out);
       P.land.update(camera, t); P.trees.update(focus, camera, dt, state.squads); P.light.update(focus, view.dist);
-      P.units.update(out, state.units.n, state.units, t, camera); P.folkBlend.at(alpha, dt, near); P.folkUnits.update(near, P.folk.slots.n, P.folk.slots, t, camera); P.effects.update(state.shots, alpha, dt, state.units);
+      P.folkBlend.at(alpha, dt, near); P.units.draw(out, state.units.n, state.units, near, P.folk.slots, dt, camera, h);
+      P.castles.draw(dt, camera, state.caravan, state.castles.find((c) => c.id === state.caravan?.castle)?.side ?? 0, first); first = false; P.effects.update(state.shots, alpha, dt, state.units);
       renderer.render(scene, camera);
     },
     pick: (px, py) => rayGround(px, py, w, h, P.map, {}, view),
 /** next: the state the following picture will show; the ground is kept when it is the same map. The renderer always is. */
     dispose(next) {
       const keep = next && next.map.seed === P.map.seed;
-      for (const k of ['castles', 'units', 'folkUnits', 'effects', ...(keep ? [] : ['land', 'trees', 'light'])]) { P[k]?.dispose?.(); P[k]?.group?.removeFromParent(); }
+      for (const k of ['castles', 'units', 'effects', ...(keep ? [] : ['land', 'trees', 'light'])]) { P[k]?.dispose?.(); P[k]?.group?.removeFromParent(); }
     },
   };
 }

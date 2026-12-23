@@ -94,3 +94,6 @@ export const EFFECTS = {
   stone: 0.62, trail: 1.3, trailsPerS: 26, // metres; puffs behind each flying stone, per second
   feet: { everyS: 0.12, tries: 5, fromSpeed: 2.2, size: 0.5, amount: 0.25 }, // dust from running feet and hooves
 };
+
+export const ARMIES = { scale: 1.25, foot: 1200, riders: 200, people: 400, tris: { foot: 130000, riders: 50000, people: 50000 } }; // most at once, and the triangles each may use before the farthest get simpler
+export const CASTLES = { workMs: 3, towers: 2, cartHp: 160, heartHp: 700, gateShutsAt: 30 }; // ms a frame for new pieces; a round tower on every second corner of a stone ring; metres outside the wall at which an enemy shuts the gates

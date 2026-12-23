@@ -8,8 +8,9 @@
 // One vertex list per detail level is shared by every shape; the shapes (position, normal, colour) sit in one small float
 // texture and each instance says which row it wants. So 4 kinds x 3 shapes x 3 levels cost 3 draws (and 3 in the shadow
 // pass). Each crown is one skin: a smooth union of a few blobs with small lumps on it (pines: one skin with tiers).
-// The fade: each tree eases its own amount on the CPU (a per-instance attribute); only the crown turns see-through and
-// the shadow stays whole. It is real blending with depth written, drawn after the ground and the units and from far to
+// The fade: each tree eases its own amount on the CPU (a per-instance attribute); the crown and the wood inside it turn
+// see-through (keeping a darker rim), a tree close to the camera nearly vanishes down to its trunk, and the shadow stays
+// whole. It is real blending with depth written, drawn after the ground and the units and from far to
 // near, so there is no dither pattern. As a crown fades it also smooths to a plain egg or cone, so only one layer of it
 // shows. The soft contact patch under a tree is part of the same draw, laid on the ground's slope.
 import * as THREE from 'three';
@@ -18,8 +19,12 @@ export const TREE_KINDS = ['round', 'pine', 'tall', 'bush'];
 
 export const TOY_TREES = {
   variants: 3, // different shapes per kind
-  crown: '#66785a', pine: '#5b7258', bush: '#6c7d57', sunTint: '#87975f', wood: '#6b5440',
+  crown: '#4e6145', pine: '#3a5143', bush: '#566845', sunTint: '#8d9c5c', wood: '#5f4a39',
   drift: 0.13, // colour drift from tree to tree
+  clumpDrift: 0.17, // and from clump to clump of a wood
+  // Crowns drawn broader and lower, so that from high up a wood reads as a wood, not balls on sticks. Per kind:
+  // [times wider, times as tall]; trunk: times as high up to the crown. `share` is how much of that each level takes.
+  squat: { round: [1.2, 0.84], pine: [1.1, 0.98], tall: [1.32, 0.74], bush: [1.08, 0.95], trunk: 0.72, share: [0.5, 1, 1] },
   // the crown's segments around and bands top to bottom; trunk/branch sides and lengthwise pieces
   levels: [
     { seg: 30, band: 14, sides: 8, pieces: 4, limbs: 3, limbSides: 5, limbPieces: 2, patch: 10 }, // about 900 triangles
@@ -31,9 +36,12 @@ export const TOY_TREES = {
   triBudget: 130000, // over this the level distances pull in
   cell: 32, cullPad: 14, moveStep: 2.5, turnStep: 0.035, // culling by cell; rebuild after this much camera movement (m, radians)
   maxNear: 24, minKeep: 0.4, // at least this share of a faded crown stays
+  // a tree this close to the camera fades almost wholly: fully within `from` m (to the middle of its crown), not at all past `to`
+  eye: { from: 14, to: 15.5, fade: 0.94 },
+  rim: 0.45, // how much of its outline a crown faded for a unit keeps (seen edge on)
   soft: 2.5, lean: 9, // fade edge width (m); how far in front of a unit (toward the camera) trees also fade
   fadeRate: 5, // per second
-  leaf: { px: 128, metres: 1.4, depth: 0.12 }, // the leaf-clump mottle on the crowns: texture size, size of one tile, strength
+  leaf: { px: 128, metres: 1.4, depth: 0.16 }, // the leaf-clump mottle on the crowns: texture size, size of one tile, strength
   sway: 0.09, swaySpeed: 1.3, // metres at the top of the crown; radians per second
   patch: { color: '#1c2112', alpha: 0.42, radius: 1.05, lift: 0.1, bias: 0.15 }, // bias: metres toward the camera in depth only
 };
@@ -76,9 +84,12 @@ function hullRadius(pts, y) {
 function treePlan(kind, seed) {
   const R = rand(seed * 977 + 13), j = (a) => (R() - 0.5) * a, a0 = R() * 6.28, parts = [];
   const blob = (x, y, z, rx, ry) => parts.push({ x, y, z, rx, ry, seed: R() * 40 });
-  if (kind === 'round') { // a broad dome with six smaller lumps evenly round it, high and low by turns
-    const cy = 4.05 + j(0.4), turn = Math.floor(R() * 12) * 0.5236; blob(j(0.2), cy + 0.45, j(0.2), 1.75 + j(0.15), 1.75 + j(0.2));
-    for (let i = 0; i < 6; i++) { const a = turn + i * 1.0472 + j(0.35), low = i % 2 === 0, d = (low ? 1.32 : 0.95) + j(0.25), r = (low ? 1.2 : 1.02) + j(0.22); blob(Math.cos(a) * d, cy + (low ? -0.1 : 1.05) + j(0.3), Math.sin(a) * d, r, r * 0.92); } // low ones out, high ones in: a heap, not a star
+  if (kind === 'round') { // a round dome with nine lumps over it, so the outline stays round and the lumps read
+    const cy = 4.1 + j(0.4), turn = R() * 6.28; blob(j(0.2), cy + 0.4, j(0.2), 1.82 + j(0.12), 1.8 + j(0.15));
+    for (let i = 0; i < 9; i++) { // odd parts (the low ones, 144 degrees apart) carry the limbs
+      const low = i % 2 === 0, a = turn + (low ? (i / 2) * 2.5133 : ((i - 1) / 2) * 1.5708 + 0.6) + j(0.3), d = (low ? 1.34 : 1.0) + j(0.16), r = (low ? 0.98 : 0.92) + j(0.18);
+      blob(Math.cos(a) * d, cy + (low ? -0.05 : 1.25) + j(0.3), Math.sin(a) * d, r, r * 0.94);
+    }
   } else if (kind === 'tall') { // an upright egg with soft lumps winding up it
     const cy = 4.55 + j(0.3), rx = 1.5 + j(0.12), ry = 2.55 + j(0.25); blob(0, cy, 0, rx, ry);
     for (let i = 0; i < 6; i++) { const a = a0 + i * 2.4, t = -0.58 + i * 0.25, d = rx * Math.sqrt(1 - t * t) - 0.24, r = 0.66 + j(0.08); blob(Math.cos(a) * d, cy + ry * t, Math.sin(a) * d, r, r); }
@@ -127,7 +138,7 @@ function topology(L) {
 }
 
 /** Positions, normals, colours (linear) for one plan on one level's vertex list, written into out at the given row. */
-function shapeInto(plan, L, top, out, width, row, C) {
+function shapeInto(plan, L, top, out, width, row, C, share) {
   const n = top.verts.length, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), pine = plan.kind === 'pine';
   const knobAt = new Float32Array(n), seam = new Float32Array(n).fill(1), calm = new Float32Array(n * 3), far = L.band <= 4, near = L.seg > 24, melt = near ? 0.16 : 0.42; // fewer vertices: shallower seams, or lumps turn into star points
   const ps = plan.parts, lo = [0, 1, 2].map((a) => Math.min(...ps.map((p) => [p.x - p.rx, p.y - p.ry, p.z - p.rx][a]))), hi = [0, 1, 2].map((a) => Math.max(...ps.map((p) => [p.x + p.rx, p.y + p.ry, p.z + p.rx][a])));
@@ -159,7 +170,7 @@ function shapeInto(plan, L, top, out, width, row, C) {
         for (let i = 0; i < 8; i++) { const t = (a + b) / 2; if (unionDist(ps, mid[0] + dx * t, mid[1] + dy * t, mid[2] + dz * t, melt) < 0) a = t; else b = t; }
         let knob = 0;
         for (let i = 0; i < 26; i++) { const ky = 1 - (2 * i + 1) / 26, kr = Math.sqrt(1 - ky * ky), ka = i * 2.39996 + seed; knob = Math.max(knob, ss(0.8, 0.99, ux * Math.cos(ka) * kr + uy * ky + uz * Math.sin(ka) * kr)); }
-        const r = a + (near ? 0.2 : 0.1) * (knob - 0.5) + 0.1 * (noise3(ux * 2.2 + seed, uy * 2.2, uz * 2.2) - 0.5);
+        const r = a + (near ? 0.24 : 0.12) * (knob - 0.5) + 0.1 * (noise3(ux * 2.2 + seed, uy * 2.2, uz * 2.2) - 0.5);
         x = mid[0] + dx * r; y = floor(mid[1] + dy * r); z = mid[2] + dz * r; knobAt[k] = far ? 0.55 : knob;
         if (far) { x = egg[0]; y = egg[1]; z = egg[2]; } // too few vertices for lumps: a plain even crown
         const d = ps.map((P) => blobDist(P, mid[0] + dx * a, mid[1] + dy * a, mid[2] + dz * a)).sort((p, q) => p - q); seam[k] = ss(0, 0.45, d[1]); // 0 where two blobs meet
@@ -179,6 +190,18 @@ function shapeInto(plan, L, top, out, width, row, C) {
     }
     pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z; calm.set(q ?? [x, y, z], k * 3);
   });
+  // broader and lower: heights below the crown shrink with the trunk, the crown above them is pressed and widened
+  const [wk, hk] = C.squat[plan.kind], wide = lerp(1, wk, share), tall = lerp(1, hk, share), stem = plan.kind === 'bush' ? 1 : lerp(1, C.squat.trunk, share);
+  const under = plan.kind === 'bush' ? 0 : pine ? ps[0].y : Math.max(lo[1], plan.floor);
+  const lift = (y) => (y <= under ? y * stem : under * stem + (y - under) * tall);
+  top.verts.forEach((v, k) => {
+    if (v.part === 'patch') { pos[k * 3] *= wide; pos[k * 3 + 2] *= wide; return; }
+    for (const at of [pos, calm]) {
+      const out_ = v.part === 'crown' ? wide : v.part === 'limb' ? lerp(1, wide, v.b) : 1;
+      at[k * 3] *= out_; at[k * 3 + 2] *= out_; at[k * 3 + 1] = lift(at[k * 3 + 1]);
+    }
+  });
+  const crownTop = lift(plan.top), crownLow = lift(under);
   // smooth normals from the faces
   for (let i = 0; i < top.index.length; i += 3) {
     const [a, b, c] = [top.index[i] * 3, top.index[i + 1] * 3, top.index[i + 2] * 3];
@@ -186,7 +209,7 @@ function shapeInto(plan, L, top, out, width, row, C) {
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     for (const q of [a, b, c]) { nor[q] += nx; nor[q + 1] += ny; nor[q + 2] += nz; }
   }
-  const y0 = pine ? ps[0].y - 0.2 : lo[1];
+  const y0 = lift(pine ? ps[0].y - 0.2 : lo[1]);
   const leaf = new THREE.Color(pine ? C.pine : plan.kind === 'bush' ? C.bush : C.crown), sun = new THREE.Color(C.sunTint), wood = new THREE.Color(C.wood), col = new THREE.Color();
   top.verts.forEach((v, k) => {
     const x = pos[k * 3], y = pos[k * 3 + 1], z = pos[k * 3 + 2];
@@ -194,17 +217,18 @@ function shapeInto(plan, L, top, out, width, row, C) {
     let part = 0, sway = 0;
     if (v.part === 'crown') {
       // lean the normals toward "out of the whole crown" and a little up: one soft mass, no black undersides
-      let ox = x - mid[0], oy = (y - mid[1]) * (pine ? 0.3 : 1), oz = z - mid[2]; const ol = Math.hypot(ox, oy, oz) || 1, m = pine ? 0.4 : 0.25;
+      let ox = x - mid[0], oy = (y - lift(mid[1])) * (pine ? 0.3 : 1), oz = z - mid[2]; const ol = Math.hypot(ox, oy, oz) || 1, m = pine ? 0.4 : 0.25;
       ox /= ol; oy = oy / ol + (pine ? 0.6 : 0); oz /= ol;
       nx = lerp(nx, ox, m); ny = lerp(ny, oy, m) + 0.22; nz = lerp(nz, oz, m); const l2 = Math.hypot(nx, ny, nz) || 1; nx /= l2; ny /= l2; nz /= l2;
-      const h = clamp((y - y0) / (plan.top - y0), 0, 1);
-      const shade = lerp(0.84, 1.06, ss(-0.6, 0.8, ny)) * lerp(0.9, 1.1, h) * lerp(0.86, 1.1, knobAt[k]) * lerp(near ? 0.72 : 0.82, 1, seam[k]);
-      col.copy(leaf).lerp(sun, ss(0.5, 1, ny) * ss(0.35, 1, h) * 0.45).multiplyScalar(shade);
-      part = 1; sway = clamp((y - 0.4) / (plan.top - 0.4), 0, 1);
+      const h = clamp((y - y0) / (crownTop - y0), 0, 1);
+      // dark underneath, light on top
+      const shade = lerp(0.6, 1.04, ss(-0.5, 0.7, ny)) * lerp(pine ? 0.8 : 0.66, pine ? 1.1 : 1.2, ss(0.05, 0.95, h)) * lerp(0.84, 1.14, knobAt[k]) * lerp(near ? 0.66 : 0.8, 1, seam[k]);
+      col.copy(leaf).lerp(sun, ss(0.45, 1, ny) * ss(0.4, 1, h) * (pine ? 0.3 : 0.7)).multiplyScalar(shade);
+      part = 1; sway = clamp((y - 0.4) / (crownTop - 0.4), 0, 1);
     } else if (v.part === 'patch') { col.setRGB(0, 0, 0); part = -1; nx = 0; ny = 1; nz = 0; sway = v.b; /* w of the position: 0 middle, 1 rim */ }
-    else { col.copy(wood).multiplyScalar(v.part === 'limb' ? 0.7 : lerp(0.58, 0.95, ss(0, 1.6, y)) * (y > y0 ? 0.7 : 1)); if (v.part === 'limb') sway = clamp((y - 0.4) / plan.top, 0, 1) * v.b; }
+    else { col.copy(wood).multiplyScalar(v.part === 'limb' ? 0.7 : lerp(0.58, 0.95, ss(0, 1.6, y)) * (y > y0 ? 0.7 : 1)); if (v.part === 'limb') sway = clamp((y - 0.4) / crownTop, 0, 1) * v.b; }
     const at = (r) => (r * width + k) * 4;
-    out.set([x, y, z, sway], at(row)); out.set([nx, ny, nz, 0], at(row + 1)); out.set([col.r, col.g, col.b, part], at(row + 2)); out.set([calm[k * 3], calm[k * 3 + 1], calm[k * 3 + 2], 0], at(row + 3));
+    out.set([x, y, z, sway], at(row)); out.set([nx, ny, nz, v.part === 'trunk' || v.part === 'limb' ? crownLow : 0], at(row + 1)); out.set([col.r, col.g, col.b, part], at(row + 2)); out.set([calm[k * 3], calm[k * 3 + 1], calm[k * 3 + 2], 0], at(row + 3));
   });
 }
 
@@ -226,7 +250,7 @@ function leafTexture(px, seed) {
 const VERT_HEAD = /* glsl */`
 uniform highp sampler2D uShape; uniform float uTime; uniform vec2 uSway;
 attribute vec4 aTree; // row (+ how far the ground bulges, as the fraction), faded share, ground slope x, z
-varying vec4 vTree; varying float vFade; varying vec2 vPatch;
+varying vec4 vTree; varying float vFade; varying vec2 vPatch; varying vec3 vGhost; // view-space normal
 `;
 
 // transformed = this vertex of this instance's shape, swaying by where it stands
@@ -269,7 +293,11 @@ float ttSeed = fract( sin( dot( ttAt.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.545
 vec3 ttTint = vec3( 1.0 );
 if ( ttC.w > 0.5 ) ttTint = ( 1.0 + uDrift * ( ttSeed * 2.0 - 1.0 ) ) * vec3( 1.0 + uDrift * ( fract( ttSeed * 7.3 ) - 0.5 ), 1.0, 1.0 - uDrift * ( fract( ttSeed * 13.1 ) - 0.5 ) );
 vTree = vec4( ttC.rgb * ttTint, ttC.w );
-vFade = ttC.w > 0.5 ? aTree.y : 0.0;
+float ttClump = sin( ttAt.x * 0.23 + 2.0 * sin( ttAt.z * 0.11 ) ) * sin( ttAt.z * 0.19 + 2.0 * sin( ttAt.x * 0.07 ) );
+if ( ttC.w > 0.5 ) vTree.rgb *= ( 1.0 + uClump * ttClump ) * vec3( 1.0 + uClump * 0.6 * ttClump, 1.0, 1.0 - uClump * 0.6 * ttClump );
+vec4 ttN = texelFetch( uShape, ivec2( gl_VertexID, ttRow + 1 ), 0 );
+vFade = ttC.w > 0.5 ? aTree.y : ttC.w > -0.5 ? aTree.y * smoothstep( -0.9, -0.2, ttP.y - ttN.w ) : 0.0; // wood fades with the crown round it; the trunk below stays
+vGhost = normalize( normalMatrix * ( mat3( instanceMatrix ) * ttN.xyz ) );
 vLeaf = ttP.xyz * uLeafScale + ttSeed; vLeafN = objectNormal * objectNormal; // laid on the still shape, so it never crawls
 if ( ttC.w < -0.5 ) { // the contact patch lies along the ground
   vPatch = transformed.xz / max( length( transformed.xz ), 0.001 ) * ttP.w;
@@ -281,9 +309,9 @@ if ( ttC.w < -0.5 ) { // the contact patch lies along the ground
 if ( ttC.w < -0.5 ) { // nearer in depth only, so small rises in the ground don't cut the patch
   mvPosition.xyz *= 1.0 - uBias / length( mvPosition.xyz );
   gl_Position = projectionMatrix * mvPosition;
-}`).replace('#include <common>', '#include <common>\nuniform float uBias; uniform float uDrift; uniform float uLeafScale; varying vec3 vLeaf; varying vec3 vLeafN;');
+}`).replace('#include <common>', '#include <common>\nuniform float uBias; uniform float uDrift; uniform float uClump; uniform float uLeafScale; varying vec3 vLeaf; varying vec3 vLeafN;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\nuniform vec4 uPatch; uniform sampler2D uLeaf; uniform float uLeafDepth; varying vec3 vLeaf; varying vec3 vLeafN;\nvarying vec4 vTree; varying float vFade; varying vec2 vPatch;`)
+    .replace('#include <common>', `#include <common>\nuniform vec4 uPatch; uniform sampler2D uLeaf; uniform float uLeafDepth; varying vec3 vLeaf; varying vec3 vLeafN;\nuniform float uRim; varying vec4 vTree; varying float vFade; varying vec2 vPatch; varying vec3 vGhost;`)
     .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb *= vTree.rgb;
 if ( vTree.w > 0.5 ) { // leaf clumps laid from three sides
@@ -292,6 +320,12 @@ if ( vTree.w > 0.5 ) { // leaf clumps laid from three sides
 }`)
     .replace('#include <opaque_fragment>', `#include <opaque_fragment>
 gl_FragColor.a = 1.0 - vFade;
+if ( vTree.w > 0.5 && vFade > 0.0 ) { // a crown faded for a unit keeps a darker rim; one faded for the camera does not
+  float ttEdge = 1.0 - abs( dot( normalize( vGhost ), normalize( vViewPosition ) ) );
+  float ttRim = uRim * ttEdge * ttEdge * ( 1.0 - smoothstep( 0.65, 0.85, vFade ) ) * min( 1.0, vFade * 3.0 );
+  gl_FragColor.rgb *= 1.0 - 0.6 * ttRim;
+  gl_FragColor.a += vFade * ttRim;
+}
 if ( vTree.w < -0.5 ) gl_FragColor = vec4( uPatch.rgb, uPatch.a * vTree.r * ( 1.0 - smoothstep( 0.15, 1.0, length( vPatch ) ) ) );`);
   return shader;
 }
@@ -351,21 +385,21 @@ export function plantForest(grid, forest, { seed = 1, spacing = 3.6, keepOut = [
 
 // ---------------------------------------------------------------- the trees
 export function createToyTrees(list = [], { seed = 1, config, cap = Math.max(2048, Math.ceil(list.length * 1.5)) } = {}) {
-  const C = { ...TOY_TREES, ...config, patch: { ...TOY_TREES.patch, ...config?.patch }, leaf: { ...TOY_TREES.leaf, ...config?.leaf } }, V = C.variants, shapes = TREE_KINDS.length * V;
+  const C = { ...TOY_TREES, ...config, eye: { ...TOY_TREES.eye, ...config?.eye }, squat: { ...TOY_TREES.squat, ...config?.squat }, patch: { ...TOY_TREES.patch, ...config?.patch }, leaf: { ...TOY_TREES.leaf, ...config?.leaf } }, V = C.variants, shapes = TREE_KINDS.length * V;
   const tops = C.levels.map(topology), width = Math.max(...tops.map((t) => t.verts.length)), rows = C.levels.length * shapes * 4;
   const data = new Float32Array(width * rows * 4), wide = new Float32Array(shapes), tall = new Float32Array(shapes);
-  const plans = []; TREE_KINDS.forEach((kind, k) => { for (let v = 0; v < V; v++) { const p = treePlan(kind, seed * 31 + k * 101 + v * 7); plans.push(p); wide[k * V + v] = p.wide; tall[k * V + v] = p.top; } });
-  C.levels.forEach((L, l) => plans.forEach((p, i) => shapeInto(p, L, tops[l], data, width, (l * shapes + i) * 4, C)));
+  const plans = []; TREE_KINDS.forEach((kind, k) => { for (let v = 0; v < V; v++) { const p = treePlan(kind, seed * 31 + k * 101 + v * 7); plans.push(p); wide[k * V + v] = p.wide * C.squat[kind][0]; tall[k * V + v] = p.top; } });
+  C.levels.forEach((L, l) => plans.forEach((p, i) => shapeInto(p, L, tops[l], data, width, (l * shapes + i) * 4, C, C.squat.share[l])));
   const texture = new THREE.DataTexture(data, width, rows, THREE.RGBAFormat, THREE.FloatType); texture.needsUpdate = true;
 
-  const uniforms = { uShape: { value: texture }, uTime: { value: 0 }, uSway: { value: new THREE.Vector2(C.sway, C.swaySpeed) }, uDrift: { value: C.drift }, uPatch: { value: new THREE.Vector4() }, uBias: { value: C.patch.bias }, uLeaf: { value: leafTexture(C.leaf.px, seed) }, uLeafScale: { value: 1 / C.leaf.metres }, uLeafDepth: { value: C.leaf.depth } };
+  const uniforms = { uShape: { value: texture }, uTime: { value: 0 }, uSway: { value: new THREE.Vector2(C.sway, C.swaySpeed) }, uDrift: { value: C.drift }, uClump: { value: C.clumpDrift }, uRim: { value: C.rim }, uPatch: { value: new THREE.Vector4() }, uBias: { value: C.patch.bias }, uLeaf: { value: leafTexture(C.leaf.px, seed) }, uLeafScale: { value: 1 / C.leaf.metres }, uLeafDepth: { value: C.leaf.depth } };
   const pc = new THREE.Color(C.patch.color); uniforms.uPatch.value.set(pc.r, pc.g, pc.b, C.patch.alpha);
   // Blended but kept in the opaque pass, after the ground and the units (renderOrder): see-through crowns and the soft
   // contact patch mix into what is already there.
   const material = new THREE.MeshStandardMaterial({ roughness: 0.94, metalness: 0, envMapIntensity: 0.55, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
-  material.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms); material.customProgramCacheKey = () => 'toy_trees_1';
+  material.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms); material.customProgramCacheKey = () => 'toy_trees_2';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  depth.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms, true); depth.customProgramCacheKey = () => 'toy_trees_depth_1';
+  depth.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms, true); depth.customProgramCacheKey = () => 'toy_trees_depth_2';
 
   const group = new THREE.Group(); group.name = 'toy_trees';
   const meshes = C.levels.map((L, l) => {
@@ -497,6 +531,8 @@ export function createToyTrees(list = [], { seed = 1, config, cap = Math.max(204
       let want = focus ? cover(id, focus.x, focus.z, focus.r, tx, tz) : 0;
       for (let i = 0; i < n && want < 1; i++) { const w = cover(id, near[i * 3], near[i * 3 + 1], near[i * 3 + 2], tx, tz); if (w > want) want = w; }
       want = ss(0.35, 0.65, want) * most; // nearly all or nothing: a tree left half way has a few stray holes and looks speckled
+      const ux = px[id] - e[12], uy = py[id] + high[id] * 0.6 - e[13], uz = pz[id] - e[14], u2 = ux * ux + uy * uy + uz * uz;
+      if (u2 < C.eye.to * C.eye.to) { const w = (1 - ss(C.eye.from, C.eye.to, Math.sqrt(u2))) * C.eye.fade; if (w > want) want = w; }
       const was = fade[id]; if (was === want) continue;
       let f = was + (want - was) * k; if (Math.abs(f - want) < 0.004) f = want;
       fade[id] = f;

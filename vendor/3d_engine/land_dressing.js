@@ -13,7 +13,10 @@
 import * as THREE from 'three';
 
 export const DRESSING = {
-  colors: { rock: '#8f8a80', moss: '#6b7648', low: '#77806a', grass: '#8b9174', high: '#9a9a80', dry: '#b3a477', reed: '#707a52', seed: '#6a533c', speck: '#e4dfc2' },
+  colors: { rock: '#83827e', moss: '#6a7052', low: '#6a7250', grass: '#848a63', high: '#929170', dry: '#aa9b70', reed: '#66704a', seed: '#5e4834', speck: '#c9c4a2' },
+  mossShare: 0.65,                  // how green the top of the mossiest stone gets (0..1)
+  speckSize: 0.014,                 // flower specks in some tufts (m)
+  bladeBase: 0.5,                   // how dark a blade is at the root (the tip is 1.14)
   highFrom: 7, highTo: 15,          // grass tufts turn to the high tone between these heights (m), as the ground does
   // scattering
   family: { foot: 11, rim: 14, open: 40, chance: 0.85 }, // metres between family centres: cliff foot, plateau rim, open grass
@@ -31,7 +34,7 @@ export const DRESSING = {
   shadowFrom: 1.0,                  // boulders this big (m) cast shadows
   hold: 0.1, cell: 32, cullPad: 10, moveStep: 2.5, turnStep: 0.035,
   sway: 0.13, swaySpeed: 1.7,
-  patch: { color: '#20231a', alpha: 0.48, radius: 1.5, lift: 0.07 },
+  patch: { color: '#20231a', alpha: 0.48, radius: 1.45, lift: 0.07, from: 0.5 }, // from: smaller stones (m) have no contact patch
   grain: { px: 128, metres: 1.7, depth: 0.55 },
 };
 
@@ -164,10 +167,10 @@ function icosphere(freq) {
 
 /** One worn boulder of radius about 1, on any level's ball: lumps, a few soft flat faces, chips on the edges. */
 function boulderShape(seed, freq, sides, C) {
-  const R = rand(seed * 977 + 41), ball = icosphere(freq), squash = 0.76 + 0.24 * R(), long = 1 + 0.35 * R(), planes = [];
-  for (let i = 0; i < 9; i++) {
-    const y = i === 0 ? 1 : -0.3 + 1.1 * R(), a = i * 2.39996 + R() * 1.2, r = Math.sqrt(Math.max(0, 1 - y * y));
-    planes.push([Math.cos(a) * r, y, Math.sin(a) * r, i === 0 ? 0.6 + 0.16 * R() : 0.54 + 0.26 * R()]);
+  const R = rand(seed * 977 + 41), ball = icosphere(freq), squash = 0.54 + 0.18 * R(), long = 1.05 + 0.35 * R(), planes = [];
+  for (let i = 0; i < 7; i++) {
+    const y = i === 0 ? 1 : -0.15 + 0.85 * R(), a = i * 2.39996 + R() * 1.2, r = Math.sqrt(Math.max(0, 1 - y * y));
+    planes.push([Math.cos(a) * r + (i === 0 ? 0.3 * (R() - 0.5) : 0), y, Math.sin(a) * r, i === 0 ? 0.56 + 0.14 * R() : 0.48 + 0.26 * R()]);
   }
   const cut = new Float32Array(ball.verts.length);
   const pos = ball.verts.map(([x, y, z], k) => {
@@ -175,9 +178,9 @@ function boulderShape(seed, freq, sides, C) {
     let px = x * r, py = y * r, pz = z * r, faces = 0;
     for (const [nx, ny, nz, o] of planes) { const over = px * nx + py * ny + pz * nz - o; if (over > 0) { px -= nx * over * 0.95; py -= ny * over * 0.95; pz -= nz * over * 0.95; } if (over > -0.09) faces++; }
     cut[k] = faces > 1 ? 1 : 0; // on an edge between two faces
-    if (cut[k]) { const chip = 1 - 0.12 * ss(0.5, 0.8, noise3(x * 5.1, y * 5.1, z * 5.1 + seed)); px *= chip; py *= chip; pz *= chip; }
+    if (cut[k]) { const chip = 1 - 0.22 * ss(0.48, 0.72, noise3(x * 5.1, y * 5.1, z * 5.1 + seed)); px *= chip; py *= chip; pz *= chip; }
     py *= squash; if (py < -0.22) py = -0.22 + (py + 0.22) * 0.3;
-    return [px * long * 1.12, py * 1.1 + 0.36, (pz * (2 - long * 0.9) * 1.12)];
+    return [px * long * 1.14, py * 1.1 + 0.24, (pz * (2 - long * 0.9) * 1.14)];
   });
   const nor = pos.map(() => [0, 0, 0]);
   for (let i = 0; i < ball.index.length; i += 3) {
@@ -193,19 +196,19 @@ function boulderShape(seed, freq, sides, C) {
   }
   for (const k of ball.index) {
     const [x, y, z] = pos[k], [nx, ny, nz] = nor[k], l = Math.hypot(nx, ny, nz) || 1;
-    const shade = lerp(0.52, 1.16, ss(-0.05, 0.95, y)) * (0.9 + 0.2 * noise3(x * 2.3 + seed, y * 2.3, z * 2.3)) * (cut[k] && ny > 0 ? 1.13 : 1);
+    const shade = lerp(0.54, 1.12, ss(-0.05, 0.65, y)) * (0.88 + 0.24 * noise3(x * 2.3 + seed, y * 2.3, z * 2.3)) * (cut[k] && ny > 0 ? 1.18 : 1);
     corners.push([x, y, z, 0, nx / l, ny / l, nz / l, shade, ROCK, 0]);
   }
   return corners;
 }
 
 /** A bent blade from the root, leaning toward angle a: segments quads' worth of triangles ending in a point. */
-function blade(out, R, { x, z, a, lean, high, wide, segs, shade }) {
+function blade(out, R, { x, z, a, lean, high, wide, segs, shade, base }) {
   const dx = Math.cos(a), dz = Math.sin(a), sx = -dz, sz = dx;
   const at = (t, side) => {
     const w = (wide / 2) * (1 - t * t * 0.9) * side, run = lean * high * t * t, up = high * (t - 0.3 * lean * t * t);
     const nx = dx * (0.15 + 0.25 * t), nz = dz * (0.15 + 0.25 * t), ny = 0.94 - 0.2 * t * lean, l = Math.hypot(nx, ny, nz);
-    return [x + dx * run + sx * w, up - 0.02, z + dz * run + sz * w, t * t, nx / l, ny / l, nz / l, shade * lerp(0.74, 1.14, ss(0, 0.9, t)), BLADE, 0];
+    return [x + dx * run + sx * w, up - 0.02, z + dz * run + sz * w, t * t, nx / l, ny / l, nz / l, shade * lerp(base, 1.14, ss(0, 0.9, t)), BLADE, 0];
   };
   for (let s = 0; s < segs; s++) {
     const t0 = s / segs, t1 = (s + 1) / segs;
@@ -214,30 +217,31 @@ function blade(out, R, { x, z, a, lean, high, wide, segs, shade }) {
   }
 }
 
-function tuftShape(seed, far, speck) {
-  const R = rand(seed * 613 + 7), out = [], n = far ? 5 : speck ? 7 : 9;
+// thin blades: a few bent ones (3 triangles each) among single straight ones, 27 triangles at most
+function tuftShape(seed, far, speck, C) {
+  const R = rand(seed * 613 + 7), out = [], bent = far ? 0 : speck ? 3 : 5, n = far ? 9 : speck ? 13 : 17;
   for (let i = 0; i < n; i++) {
-    const a = i * 2.39996 + R(), d = 0.04 + 0.17 * R();
-    blade(out, R, { x: Math.cos(a) * d, z: Math.sin(a) * d, a: a + (R() - 0.5), lean: 0.3 + 0.55 * R(), high: (0.3 + 0.3 * R()) * (far ? 0.92 : 1), wide: far ? 0.21 : 0.11, segs: far ? 1 : 2, shade: 0.9 + 0.2 * R() });
+    const a = i * 2.39996 + R(), d = 0.03 + 0.22 * R(), two = i < bent;
+    blade(out, R, { x: Math.cos(a) * d, z: Math.sin(a) * d, a: a + (R() - 0.5), lean: two ? 0.3 + 0.5 * R() : 0.2 + 0.7 * R(), high: (two ? 0.34 + 0.3 * R() : 0.22 + 0.3 * R()) * (far ? 0.95 : 1), wide: far ? 0.12 : two ? 0.08 : 0.065, segs: two ? 2 : 1, shade: 0.88 + 0.24 * R(), base: C.bladeBase });
   }
   if (speck) for (let i = 0; i < 5; i++) {
-    const a = i * 2.39996 + R() * 2, d = 0.12 + 0.3 * R(), x = Math.cos(a) * d, z = Math.sin(a) * d, y = 0.2 + 0.18 * R(), r = 0.032;
+    const a = i * 2.39996 + R() * 2, d = 0.12 + 0.25 * R(), x = Math.cos(a) * d, z = Math.sin(a) * d, y = 0.2 + 0.18 * R(), r = C.speckSize;
     for (const [px, pz] of [[r, 0], [-r * 0.5, -r * 0.87], [-r * 0.5, r * 0.87]]) out.push([x + px, y, z + pz, 0.4, 0, 1, 0, 1, SPECK, 0]);
   }
   return out;
 }
 
-function reedShape(seed, far) {
+function reedShape(seed, far, C) {
   const R = rand(seed * 389 + 19), out = [], n = far ? 8 : 10, heads = 3;
   for (let i = 0; i < n; i++) {
     const a = i * 2.39996 + R(), d = 0.08 + 0.42 * R();
-    blade(out, R, { x: Math.cos(a) * d, z: Math.sin(a) * d, a: a + (R() - 0.5), lean: i < heads ? 0.08 : 0.12 + 0.5 * R(), high: 1.05 + 0.75 * R(), wide: far ? 0.19 : 0.11, segs: far ? 2 : 3, shade: 0.88 + 0.24 * R() });
+    blade(out, R, { x: Math.cos(a) * d, z: Math.sin(a) * d, a: a + (R() - 0.5), lean: i < heads ? 0.08 : 0.12 + 0.5 * R(), high: 1.05 + 0.75 * R(), wide: far ? 0.19 : 0.11, segs: far ? 2 : 3, shade: 0.88 + 0.24 * R(), base: C.bladeBase });
   }
   for (let i = 0; i < heads; i++) {
     const a = i * 2.3 + R(), d = 0.1 + 0.2 * R(), x = Math.cos(a) * d, z = Math.sin(a) * d, high = 1.5 + 0.55 * R(), lo = high - 0.27, r = far ? 0.07 : 0.05;
     const p = (px, py, pz, nx, ny, nz) => [x + px, py, z + pz, (py / high) ** 2, nx, ny, nz, py > high - 0.1 ? 1.15 : 0.95, SEED, 0];
     if (far) { out.push(p(-r, lo, 0, 0, 0.5, 0.86), p(r, lo, 0, 0, 0.5, 0.86), p(0, high + 0.05, 0, 0, 0.8, 0.6)); continue; }
-    blade(out, R, { x, z, a, lean: 0, high: lo + 0.17, wide: 0.075, segs: 2, shade: 0.9 });
+    blade(out, R, { x, z, a, lean: 0, high: lo + 0.17, wide: 0.075, segs: 2, shade: 0.9, base: C.bladeBase });
     for (let s = 0; s < 4; s++) {
       const u = (s * Math.PI) / 2, v = ((s + 1) * Math.PI) / 2, m = (lo + high) / 2;
       const P = (w) => p(Math.cos(w) * r, m, Math.sin(w) * r, Math.cos(w), 0.3, Math.sin(w));
@@ -252,9 +256,9 @@ function makeShapes(seed, C) {
   const slots = [[], [], []], rows = [{}, {}, {}], V = C.variants;
   const add = (slot, name, fn) => { rows[slot][name] = slots[slot].length; for (let v = 0; v < V; v++) slots[slot].push(fn(seed * 31 + v * 7 + 1)); };
   add(0, 'rock', (s) => boulderShape(s, 4, 8, C));
-  add(1, 'rock', (s) => boulderShape(s, 2, 8, C)); add(1, 'reed', (s) => reedShape(s, false));
-  add(2, 'rock', (s) => boulderShape(s, 1, 6, C)); add(2, 'reedFar', (s) => reedShape(s, true));
-  add(2, 'tuft', (s) => tuftShape(s, false, false)); add(2, 'tuftFar', (s) => tuftShape(s, true, false)); add(2, 'speck', (s) => tuftShape(s, false, true));
+  add(1, 'rock', (s) => boulderShape(s, 2, 8, C)); add(1, 'reed', (s) => reedShape(s, false, C));
+  add(2, 'rock', (s) => boulderShape(s, 1, 6, C)); add(2, 'reedFar', (s) => reedShape(s, true, C));
+  add(2, 'tuft', (s) => tuftShape(s, false, false, C)); add(2, 'tuftFar', (s) => tuftShape(s, true, false, C)); add(2, 'speck', (s) => tuftShape(s, false, true, C));
   const size = slots.map((list) => Math.max(...list.map((c) => c.length)));
   return { slots, rows, size };
 }
@@ -274,7 +278,7 @@ function grainTexture(px, seed) {
 }
 
 const VERT_HEAD = /* glsl */`
-uniform highp sampler2D uShape; uniform float uTime; uniform vec2 uSway; uniform float uReach; uniform float uSoft;
+uniform highp sampler2D uShape; uniform float uTime; uniform vec2 uSway; uniform float uReach; uniform float uSoft; uniform float uPatchFrom;
 attribute vec4 aData; // row, gone beyond (m), ground slope x, z
 attribute vec4 aLook; // colour; w: moss (the fraction) and, in whole hundredths, how far the stone is sunk
 `;
@@ -288,7 +292,8 @@ vec3 ldAt = instanceMatrix[ 3 ].xyz;
 float ldScale2 = dot( instanceMatrix[ 1 ].xyz, instanceMatrix[ 1 ].xyz );
 if ( ldK.y > 3.5 ) { // the contact patch lies along the ground, above the sunk stone's base
   vec2 ldW = mat2( instanceMatrix[ 0 ].x, instanceMatrix[ 0 ].z, instanceMatrix[ 2 ].x, instanceMatrix[ 2 ].z ) * transformed.xz;
-  transformed.y += dot( ldW, aData.zw ) / ldScale2 + floor( aLook.w ) * 0.01;
+  transformed.y += dot( ldW, aData.zw ) / sqrt( ldScale2 ) + floor( aLook.w ) * 0.01;
+  if ( ldScale2 < uPatchFrom * uPatchFrom ) transformed = vec3( 0.0 );
 }
 if ( ldP.w > 0.0 ) {
   float ldPh = uTime * uSway.y + ldAt.x * 0.21 + ldAt.z * 0.17;
@@ -314,13 +319,13 @@ export function patchDressingShader(shader, uniforms, depth = false) {
     return shader;
   }
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', `#include <common>\n${eye}${VERT_HEAD}\nuniform vec3 uMoss; uniform vec3 uSeedTone; uniform vec3 uSpeck; uniform float uGrainScale;\nvarying vec4 vLook; varying vec3 vStone; varying vec2 vPatch;`)
+    .replace('#include <common>', `#include <common>\n${eye}${VERT_HEAD}\nuniform vec3 uMoss; uniform float uMossShare; uniform vec3 uSeedTone; uniform vec3 uSpeck; uniform float uGrainScale;\nvarying vec4 vLook; varying vec3 vStone; varying vec2 vPatch;`)
     .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = texelFetch( uShape, ivec2( gl_VertexID, int( aData.x + 0.5 ) + 1 ), 0 ).xyz;')
     .replace('#include <begin_vertex>', `${VERT_MOVE}
 vec3 ldCol = aLook.rgb;
 if ( ldK.y < 0.5 ) { // stone: moss on what faces up
   float ldUp = objectNormal.y + 0.35 * sin( ldP.x * 5.0 + ldP.z * 3.0 ) * sin( ldP.z * 6.0 + ldAt.x );
-  ldCol = mix( ldCol, uMoss, fract( aLook.w ) * smoothstep( 0.25, 0.85, ldUp ) );
+  ldCol = mix( ldCol, uMoss, fract( aLook.w ) * uMossShare * smoothstep( 0.55, 1.0, ldUp ) );
 } else if ( ldK.y > 1.5 && ldK.y < 2.5 ) ldCol = uSeedTone;
 else if ( ldK.y > 2.5 ) ldCol = uSpeck;
 vLook = vec4( ldCol * ldK.x, ldK.y );
@@ -358,16 +363,16 @@ export function createDressing(list = [], { seed = 1, config, cap = Math.max(256
   const colour = (hex) => new THREE.Color(hex);
   const uniforms = {
     uShape: { value: texture }, uTime: { value: 0 }, uSway: { value: new THREE.Vector2(C.sway, C.swaySpeed) }, uReach: { value: 1 }, uSoft: { value: C.fade.soft }, uEye: { value: new THREE.Vector3() },
-    uMoss: { value: colour(C.colors.moss) }, uSeedTone: { value: colour(C.colors.seed) }, uSpeck: { value: colour(C.colors.speck) },
+    uMoss: { value: colour(C.colors.moss) }, uMossShare: { value: C.mossShare }, uPatchFrom: { value: C.patch.from }, uSeedTone: { value: colour(C.colors.seed) }, uSpeck: { value: colour(C.colors.speck) },
     uGrain: { value: grainTexture(C.grain.px, seed) }, uGrainScale: { value: 1 / C.grain.metres }, uGrainDepth: { value: C.grain.depth }, uPatch: { value: new THREE.Vector4() },
   };
   const pc = colour(C.patch.color); uniforms.uPatch.value.set(pc.r, pc.g, pc.b, C.patch.alpha);
   // blended in the opaque pass, after the ground: the soft patch mixes into it, everything else writes alpha 1
   const material = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
-  material.onBeforeCompile = (s) => patchDressingShader(s, uniforms); material.customProgramCacheKey = () => 'land_dressing_1';
+  material.onBeforeCompile = (s) => patchDressingShader(s, uniforms); material.customProgramCacheKey = () => 'land_dressing_2';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  depth.onBeforeCompile = (s) => patchDressingShader(s, uniforms, true); depth.customProgramCacheKey = () => 'land_dressing_depth_1';
+  depth.onBeforeCompile = (s) => patchDressingShader(s, uniforms, true); depth.customProgramCacheKey = () => 'land_dressing_depth_2';
 
   // ---- the items, in typed arrays
   const N = Math.min(cap, list.length), px = new Float32Array(N), pz = new Float32Array(N), py = new Float32Array(N), size = new Float32Array(N), gone = new Float32Array(N);

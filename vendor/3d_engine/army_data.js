@@ -31,6 +31,8 @@ export const ARMY = {
   rate: [0.6, 1.6],
   /** Actions that start again when their clip ends, with the next variant (the rest hold the last frame). */
   repeat: ['attack', 'shoot', 'ride_attack', 'hammer', 'cheer'],
+  /** Standing about: with more than one clip to choose from, a man takes another each time round, so nobody scratches for ever. */
+  restless: ['hold', 'idle'],
   /** Actions that keep step: one clock per kind. */
   inStep: ['march'],
   /** Men differ a little: height and shade, +/- this share. */
@@ -194,7 +196,7 @@ export function createArmyClips(data, max = ARMY.max, cfg = ARMY) {
   const frameA = f32(), frameB = f32(), mix = f32(), clock = new Float64Array(max), lastT = new Float64Array(max), blend = f32();
   const prev = new Int32Array(max), clip = new Int16Array(max), loops = new Int32Array(max), seen = new Int32Array(max).fill(-2);
   const act = new Uint8Array(max), kindOf = new Uint8Array(max);
-  const repeats = ARMY_ACTIONS.map((a) => cfg.repeat.includes(a)), steps = ARMY_ACTIONS.map((a) => cfg.inStep.includes(a));
+  const repeats = ARMY_ACTIONS.map((a) => cfg.repeat.includes(a)), steps = ARMY_ACTIONS.map((a) => cfg.inStep.includes(a)), restless = ARMY_ACTIONS.map((a) => cfg.restless.includes(a));
   const nK = data.kinds.length, stepClock = new Float64Array(nK), stepSum = new Float64Array(nK), stepN = new Int32Array(nK);
   const given = new Float64Array(5);
   const now = new Float64Array(1); // this frame's dt (a plain `let` of a fraction would be boxed anew each frame)
@@ -236,7 +238,7 @@ export function createArmyClips(data, max = ARMY.max, cfg = ARMY) {
       else if (steps[action]) { stepSum[kind] += rate; stepN[kind]++; t = stepClock[kind]; }
       else t = changed ? clock[slot] : clock[slot] + now[0] * rate;
       let dur = c.frames / data.fps;
-      if (actT < 0 && repeats[action] && t >= dur) { // the next swing, maybe another variant
+      if (actT < 0 && t >= dur && (repeats[action] || (restless[action] && list.length > 1))) { // the next swing, or the next way to stand about
         t -= dur; loops[slot]++; freeze(slot); clip[slot] = variant(slot, list); c = data.clips[clip[slot]]; dur = c.frames / data.fps;
         t = Math.min(t, dur);
       }

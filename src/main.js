@@ -1,7 +1,7 @@
 // The page: title, pick a side, then the frame loop that joins the sim, the picture and the HUD.
 import { newGame, step, save, load } from './sim/game.js';
 import { ACT } from './sim/state.js';
-import { KIND_BY_ID, STEP } from './config/battle.js';
+import { KIND_BY_ID, STEP, FIGHT, ARCHERY } from './config/battle.js';
 import { createUI, describeSave } from './ui/index.js';
 import { pictureSteps, createPicture } from './render/index.js';
 import { attachGestures } from './render/gestures.js';
@@ -15,7 +15,7 @@ import { teamColor } from './config/render.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view'), title = $('title'), said = $('said'), bar = title.querySelector('#bar i');
-const names = { kinds: KIND_BY_ID.map((k) => k.name), acts: Object.keys(ACT).sort((a, b) => ACT[a] - ACT[b]) };
+const names = { kindList: KIND_BY_ID, blows: { attack: FIGHT.blowAt, shoot: ARCHERY.looseAt }, acts: Object.keys(ACT).sort((a, b) => ACT[a] - ACT[b]) };
 // the map and town the page plays with; game.js joins the rest (tests/page.test.mjs checks these four)
 const systems = { makeMap: ground.makeMap, findPath: ground.findPath, townOrder: town.townOrder, townStep: town.townStep };
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
