@@ -144,7 +144,7 @@ export function command(state, side, castle, orders) {
   for (let i = d.waves.length - 1; i >= 0; i--) {
     const wave = d.waves[i];
     look(state, wave);
-    if (!wave.squads.length || state.t - wave.began >= W.maxTime) {
+    if (beaten(state, wave) || state.t - wave.began >= W.maxTime) {
       d.waves.splice(i, 1);
       state.events.push({ type: 'attack_over', x: wave.x, z: wave.z, wave: wave.wave, size: wave.size });
       continue;
@@ -169,6 +169,9 @@ function push(state, side, castle, orders) {
     orders.push({ type: 'flag', side: side.id, squad: squad.id, x: castle.x, z: castle.z, order: 'attack' });
   }
 }
+
+// Nobody left, or only men on the run: a lone survivor must not hold up the next attack.
+const beaten = (state, wave) => wave.squads.every((s) => s.fell && state.squads.find((q) => q.id === s.id)?.broken);
 
 // Drops dead squads and updates each survivor's average position.
 function look(state, wave) {

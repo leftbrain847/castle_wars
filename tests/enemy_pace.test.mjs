@@ -49,3 +49,19 @@ test('the next attack waits for the last to be beaten, but not for ever', () => 
   assert.ok(slow[1] - slow[0] >= ENEMY.waves.waitForLast);
   assert.ok(slow[1] - slow[0] < ENEMY.waves.waitForLast + ENEMY.waves.warn.large + ENEMY.waves.retry + 1, 'and it does come');
 });
+
+test('an attack is over when all that is left of it is on the run', () => {
+  const state = newState();
+  run(state, (ENEMY.waves.first + 5) / 60, { life: 1e9 });
+  assert.equal(state.director.waves.length, 1);
+  const squads = state.squads.filter((q) => q.side !== 0);
+  squads[0].broken = true;
+  if (squads.length > 1) {
+    run(state, 2 / 60, { life: 1e9 });
+    assert.equal(state.director.waves.length, 1, 'the others still fight');
+  }
+  for (const q of squads) q.broken = true;
+  const log = run(state, 2 / 60, { life: 1e9 });
+  assert.equal(state.director.waves.length, 0);
+  assert.equal(log.flatMap((s) => s.events).filter((e) => e.type === 'attack_over').length, 1);
+});

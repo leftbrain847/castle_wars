@@ -2,13 +2,13 @@
 import { UI } from '../config/ui.js';
 import { h, text, show, flag, setVar } from './dom.js';
 import { icon } from './icons.js';
-import { playerCastle, sheetRows } from './build_logic.js';
+import { cancelOrder, jobInfo, playerCastle, sheetRows } from './build_logic.js';
 import { groundRing } from './ring.js';
 import { outerRing } from './grow_logic.js';
 import { reason } from './words.js';
 
 export function buildLayer({ root, view, rules, marks, order, onOpen }) {
-  let state = null, tab = 'town', open = false, stocked = false, look = 0, slow = 0, placing = null, spot = null;
+  let state = null, tab = 'town', open = false, stocked = false, look = 0, slow = 0, placing = null, spot = null, job = null;
   const rows = new Map(), works = new Map();
   const tabs = UI.build.tabs.map(([id, name]) => h('button', { type: 'button', role: 'tab', onclick: () => { tab = id; list.scrollTop = 0; refresh(); } }, name));
   const list = h('div', { class: 'cw-list', role: 'tabpanel' }), empty = h('p', { class: 'cw-dim cw-empty' }, 'Nothing here yet.');
@@ -17,14 +17,27 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
   const button = h('button', { class: 'cw-go cw-build', type: 'button', onclick: toggle }, icon('hammer'), 'Build');
   const line = h('p', { 'aria-live': 'polite' }), yes = h('button', { class: 'cw-go', type: 'button', onclick: confirm });
   const bar = h('div', { class: 'cw-card cw-orders cw-placing' }, line, yes, h('button', { class: 'cw-soft cw-x', type: 'button', 'aria-label': 'Cancel', onclick: stopPlacing }, icon('close')));
+  const jobLine = h('p', { 'aria-live': 'polite' }), jobStop = h('button', { class: 'cw-soft', type: 'button', onclick: () => { const o = job && cancelOrder(playerCastle(state), job); if (o) order(o); closeJob(); } });
+  const jobBar = h('div', { class: 'cw-card cw-orders cw-placing' }, jobLine, jobStop, h('button', { class: 'cw-soft cw-x', type: 'button', 'aria-label': 'Close', onclick: closeJob }, icon('close')));
   const ghost = h('div', { class: 'cw-pin cw-ghost' }), inside = groundRing(view, 'cw-inside'), field = h('div', { class: 'cw-field' }, inside.el, ghost);
   root.prepend(field);
-  root.append(button, bar, sheet);
+  root.append(button, bar, jobBar, sheet);
+  show(jobBar, false);
   show(sheet, false); show(bar, false); show(ghost, false);
 
   function toggle() { if (open) close(); else { stopPlacing(); onOpen(); open = true; show(sheet, true); show(button, false); refresh(); } }
   function close() { open = false; show(sheet, false); stopPlacing(); }
   function stopPlacing() { placing = spot = null; inside.hide(); marks.ghost = null; show(bar, false); show(ghost, false); show(button, !open && stocked); }
+
+  /** The pin over a job was tapped: offer to stop it. */
+  function openJob(j) { if (open || placing) close(); onOpen(); job = j; show(button, false); jobTexts(); }
+  function closeJob() { job = null; show(jobBar, false); show(button, !open && !placing && stocked); }
+  function jobTexts() {
+    const i = jobInfo(job);
+    if (!i) { closeJob(); return; }
+    show(jobBar, true); text(jobLine, `${i.name}: ${100 - i.left}% built`); text(jobStop, i.back ? `Stop, ${i.back} XP back` : 'Stop');
+  }
+  const workPin = (kind, j) => { const w = h('button', { class: 'cw-pin cw-work', type: 'button', 'aria-label': 'Being built. Stop it?', onclick: () => openJob(w.job) }, icon(kind)); w.job = j; field.append(w); return w; };
 
   function choose(r) {
     if (!r.ok) return;
@@ -82,12 +95,13 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
   return {
     get placing() { return !!placing; },
     tap(t) { at(t.x, t.z); },
-    close() { if (open || placing) close(); },
+    close() { if (open || placing) close(); if (job) closeJob(); },
     update(st, dt) {
-      if (state !== st) { state = st; close(); }
+      if (state !== st) { state = st; close(); closeJob(); }
+      if (job) jobTexts();
       if (!open && (look -= dt) <= 0) { // no button while there is nothing to build
         look = 1; stocked = Object.values(sheetRows(st, rules)).some((r) => r.length);
-        show(button, stocked && !placing);
+        show(button, stocked && !placing && !job);
       }
       if (open && (slow -= dt) <= 0) { slow = 1 / UI.update.slowHz; refresh(); }
       const own = playerCastle(st), bare = own && own.rings.length > 1 && own.rings.at(-1).wall === 'none' && !st.caravan; // a marked line with no wall yet stays in sight
@@ -98,22 +112,23 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
         if (!(b.done < 1)) continue;
         live.add(b.id);
         let w = works.get(b.id);
-        if (!w) { works.set(b.id, (w = h('div', { class: 'cw-pin cw-work' }, icon('hammer')))); field.append(w); }
+        if (!w) { works.set(b.id, (w = workPin('hammer', b))); }
         setVar(w, '--v', b.done.toFixed(2));
         place(w, b.x, st.map.height(b.x, b.z) + 4, b.z);
       }
       // walls, moats and the like go up all round: one pin where the ring faces you
       const home = playerCastle(st);
-      for (const [i, job] of (home?.town?.work ?? []).entries()) {
-        const id = `job${i}${job.to ?? job.kind}`, r = home.rings[job.ring]?.r ?? outerRing(home), px = home.x + (i - (home.town.work.length - 1) / 2) * 7, pz = home.z + r;
+      for (const [i, j] of (home?.town?.work ?? []).entries()) {
+        const id = `job${i}${j.to ?? j.kind}`, r = home.rings[j.ring]?.r ?? outerRing(home), px = home.x + (i - (home.town.work.length - 1) / 2) * 7, pz = home.z + r;
         live.add(id);
         let w = works.get(id);
-        if (!w) { works.set(id, (w = h('div', { class: 'cw-pin cw-work' }, icon(job.to ?? job.kind)))); field.append(w); }
-        setVar(w, '--v', (job.done ?? 0).toFixed(2));
+        if (!w) { works.set(id, (w = workPin(j.to ?? j.kind, j))); }
+        w.job = j;
+        setVar(w, '--v', (j.done ?? 0).toFixed(2));
         place(w, px, st.map.height(px, pz) + 4, pz);
       }
       for (const [id, w] of works) if (!live.has(id)) { w.remove(); works.delete(id); }
     },
-    destroy() { stopPlacing(); for (const e of [field, button, bar, sheet]) e.remove(); },
+    destroy() { stopPlacing(); for (const e of [field, button, bar, jobBar, sheet]) e.remove(); },
   };
 }
