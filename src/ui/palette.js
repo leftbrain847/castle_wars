@@ -23,7 +23,8 @@ export function apart(a, b) {
   return Math.min(dist(lab(p), lab(q)), dist(lab(deutan(p)), lab(deutan(q))));
 }
 
-export const colorById = (id) => UI.colors.find((c) => c.id === id) ?? UI.colors[0];
+/** A colour id, or a plain '#rrggbb' (the enemy side may carry one). */
+export const colorById = (id) => UI.colors.find((c) => c.id === id) ?? (/^#[0-9a-f]{6}$/i.test(id) ? { id, name: 'Raiders', hex: id } : UI.colors[0]);
 export const foeOf = (color) => colorById(color.foe);
 
 /** CSS variables for one team colour: panels are a deep version of your own plastic. */

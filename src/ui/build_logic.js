@@ -37,7 +37,7 @@ export function foesLeft(units) {
 export function attackLine(state, foes = foesLeft(state.units)) {
   if (foes) return { kind: 'now', text: `${foes} attacking` };
   const at = state.director?.nextAt;
-  if (!Number.isFinite(at) || at < state.t) return { kind: 'none', text: '' };
+  if (!Number.isFinite(at) || at <= state.t) return { kind: 'none', text: '' };
   const size = UI.status.sizes[state.director.size], left = at - state.t;
   return { kind: left <= UI.status.soonS ? 'soon' : 'next', text: `${size ? size[0].toUpperCase() + size.slice(1) + ' attack' : 'Attack'} ${clock(left)}` };
 }
