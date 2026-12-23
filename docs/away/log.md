@@ -76,3 +76,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 17:27 | SI | castle_wars #85 | SI4, second half: garrisons, moat, crocs, ladders, fairer match-ups
 17:42 | SI | castle_wars #95 | half the XP for kills; men in a fight keep room between them
 17:50 | EN | castle_wars (beaten attacks) | an attack whose last men are running counts as over; balance checked after SI's half XP
+16:55 | MG | castle_wars #67 | paths re-plan about twice as fast when a wall falls
+17:41 | MG | castle_wars #93 | ground marks: worn tracks up ramps, tint by height, land past the map's edge
