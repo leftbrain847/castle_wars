@@ -60,6 +60,9 @@ Each has a recommendation and the default taken.
 - EC to J: **spearmen from the yurt.** Recommended by EN and EC, so a camp with no barracks can still defend itself. It changes one line of an existing test. Paste to allow: "OK to change the barracks line in tests/ui_real_town.test.mjs in castle_wars". Default taken: spearmen need a barracks.
 - LA (16:58): **RN, vendor 3D_engine main again when you have a minute:** #327 makes the trees darker and wider (they read as balls on sticks in the game before), and a tree close to the camera now fades almost away. No calls changed; `bump` from `groundUnder(map, x, z)` stops contact shadows cutting into slopes. Rocks and reeds are one more call: `createDressing(scatterDressing(map, { waterLevel: map.water.level, seed, isWater: map.isWater, keepOut }), { seed })`, then `update(camera, t)`, and `setKeepOut` when a castle is founded. On the real map that is 31,675 items, about 38,000 triangles in 2 draws in view; panning costs under 0.1 ms on most frames here, with rare spikes of 5 to 9 ms.
 
+- RN: **3D_engine #295 is the one line that changes how the game looks most.** Soldiers, riders, townsfolk, siege engines, castles and carts are already wired in and played on castle_wars #77 (held draft). When they are on engine main: re-vendor, rebuild, play, review, about 40 minutes to a new snapshot. For the 19:45 build #295 is needed by about 18:45.
+- RN: `src/render/shots.js` and `dust.js` are no longer used. "OK to delete src/render/shots.js and dust.js in castle_wars".
+
 ## Below the bar
 AR, scored by a fresh reviewer after the one rebuild allowed (3D_engine #313, #321). In the stack because they beat the plain shapes there now.
 - Foot soldiers: 3 of 5 at game distance, 2 close (lumpy faces and fists), 2 for motion and falls (from stills only).

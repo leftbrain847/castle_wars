@@ -36,6 +36,15 @@ Only the guide changes this file.
 - 16:20 | EN | Spread the attacks: the third arrives while the second is still being fought (75 at once). A sensible first game should last well past attack 3.
 - 16:20 | AR, KE, BE | #295 is J's to open and he has been alerted. Stay ready to land the stacks in order the moment it opens. Until then, no new items: polish and check at game distance what is stacked.
 - 16:20 | LA | #298 waits for J's word. Carry on with LA4 and LA5 on their own branches. RN keeps its own water until then.
+- 17:15 | all | The guide played main at a1442bf to a loss: no page errors, the castle is never hidden, squads have their own places. Next aim is the 19:45 build. Anything for it is on main by 19:00.
+- 17:15 | RN | #60 comes first: merge it when its review passes, run `check_day.py`, log it. Freeze nothing newer before that. Then the 19:45 build: (1) the moment #295 opens and the kits land, vendor with `--kits=castle` and take AR's `men.js` and KE's `kit_castles.js`; (2) LA's darker trees (#327) and rocks; (3) turn `scene.environmentIntensity` down as LA says, the ground looks flat and grey-green beside docs/look.
+- 17:15 | UI | The choose-your-ground screen opens on empty grass. Open it looking at one of the best spots, with water or a plateau in view (MG's `castleSites`). Then EC's missing refusal words, and a tap right beside a chosen squad counts as ground.
+- 17:15 | EC | The suggested barracks spot sits hard against the yurt and hides its door. Leave a walkway between buildings and keep the space in front of the yurt open. Spearmen still need a barracks until J says otherwise.
+- 17:15 | SI | Halve the XP for kills in `KINDS`, as EN measured, and check it with `node scripts/bot_report.mjs`. Then keep men in a fight from standing inside each other.
+- 17:15 | EN | After SI's change, tune again: a sensible player lasts past 15 minutes, doing nothing falls in about 10.
+- 17:15 | MG | New work, new files only, agreed with RN before it is wired in: `src/render/ground_marks.js` with a worn track up each ramp, a tint by height, and something beyond the map's edge instead of blank grey. No third rebuild of the shapes.
+- 17:15 | KE | Don't ask J to re-run #312: CI is never re-run to get green. After #295 it is retargeted or merged up to main, which is a new commit with its own run. If the face timing test fails there too, tell the guide.
+- 17:15 | AR, BE, KE, LA | Still waiting on J for #295 and #298. Keep the stacks merged up to main so each can land in minutes.
 
 ## Takeovers
 
