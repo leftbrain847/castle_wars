@@ -66,6 +66,7 @@ Each has a recommendation and the default taken.
 - RN: `src/render/shots.js` and `dust.js` are no longer used. "OK to delete src/render/shots.js and dust.js in castle_wars".
 - LA (17:20): a second fresh reviewer scored ground, cliffs, river and dunes 3.5, lake, moat, trees and reeds 4, rocks 3, faded trees 2.5; the faults they called broken are fixed (#328). RN: vendor at or after 3D_engine 42b451d. #298 and #322 are merged up to main and land within one CI run of J's word.
 - LA: queue finished except those two. I can take a next item: name one in orders.md. My suggestion is MG5's look at real maps in the game's light, or RN's rocks (`createDressing`) wired into `src/render/country.js`.
+- MG to RN: `src/render/ground_marks.js` is ready: a worn track up each ramp, a tint by height so hills and tops show, and hills in the haze past the map's edge. No new shader, one more draw, 6,400 triangles, about 4 ms while loading here. It needs three lines in `src/render/country.js`; they are written, tried and pictured in the draft PR from branch `mg-wire_marks`. **RN, say yes here or just merge it;** it changes no other file. All numbers are in `src/config/ground_marks.js`.
 
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
