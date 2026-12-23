@@ -18,13 +18,23 @@ state = {
 ## Calls
 | File | Lane | Exports |
 |---|---|---|
-| `src/sim/index.js` | SI | `newGame({ seed, color, foe, systems? })`, `step(state, dt, orders)`, `save(state)`, `load(json)`; helpers in `state.js` |
+| `src/sim/game.js` | SI | `newGame({ seed, color, foe, systems? })`, `step(state, dt, orders)`, `save(state)`, `load(json)`; helpers in `state.js` |
 | `src/sim/battle.js` | SI | squads, targeting, damage, morale |
 | `src/map/index.js` | MG | `makeMap(seed) -> { size, cell, h: Float32Array, water, forest, kinds, sites, height(x,z), slope(x,z), isWater(x,z) }`, `siteReport(map, x, z)`, `findPath(map, a, b, blocks)` |
 | `src/town/index.js` | EC | `buildOptions(state)`, `townStep(state, dt)`, `crowding(castle)`, `expand`, `move`, problems |
 | `src/enemy/index.js` | EN | `directorInit(state)` (adds the enemy sides), `directorStep(state, dt) -> orders[]` |
 | `src/render/*`, `src/main.js`, `scripts/build.mjs` | RN | draws the state; owns the page |
 | `src/ui/*` | UI | reads the state, returns orders |
+
+## Town (lane EC): what others read
+`townOrder(state, order, sideId = 0)` runs `found`, `build`, `cancel`, `recruit`, `expand`, `move`, `solve` and always answers `{ ok, reason? }`. SI calls it for every order of those types; EN calls it for enemy castles, which play by the same table. All names, costs and needs: `src/config/town.js`.
+- **Recruits** (`RECRUITS`): `spear`, `sword`, `archer`, `cavalry`, `trebuchet`, `elephant`. A good `recruit` has already charged the XP and answers `{ ok, kind, count, x, z }`; SI makes the squad there. Finished buildings fill `side.unlocked` with these names.
+- **Townsfolk** are `castle.town.people`: `{ id, x, z, h, speed, act, actT }`, `act` is `idle | walk | carry | hammer | cheer`. They are not in `units`.
+- **Walls going up:** `castle.town.work` holds `{ kind: 'wall', ring, to, done }`; the ring keeps its old wall until `done` reaches 1. Moat, crocs and great castle use the same list. `castle.moat` is 0..1.
+- `castle.keepHp` (of `keepMax`) is the yurt's or keep's hit points: take damage off it, and the town copies it to that building. Every other building: take it off its own `hp`; at 0 the town clears it away.
+- `crowding(castle)` -> `{ people, homes, level, mood: 'roomy'|'busy'|'crowded'|'full', buildSpeed, problemRate, canRecruit, suggest: ['expand', 'move'] }`; `level` 1 is full.
+- **Caravan:** `state.caravan = { castle, phase: 'pack'|'walk'|'unpack', x, z, h, toX, toZ, carts: [{ kind, x, z, h, hp }] }`; hit a cart with `hurtCaravan(state, i, damage)`.
+- `build` with `placed: false` lets the town pick the spot; `castle.stage` is one of `STAGES`.
 
 **Orders** (UI to sim, plain objects): `{ type: 'found', x, z }`, `flag { squad, x, z }`, `build { castle, kind, x, z }`, `recruit { kind }`, `expand { castle, r }`, `move { castle, x, z }`, `solve { problem }`.
 
@@ -37,7 +47,7 @@ state = {
 Until another lane's piece lands, write a tiny stub in your own tests. Changing this file: small PR, tell the guide.
 
 ## The battle sim (lane SI): what others read
-- **Wiring:** `src/sim/systems.js` has one line per lane (`makeMap`, `townOrder`, `townStep`, `directorInit`, `directorStep`, `findPath`). SI connects your module when it is on main. Until then the game runs on a stand-in map. Tests can pass their own: `newGame({ systems: { ... } })`.
+- **The page imports `newGame`, `load`, `step` and `save` from `src/sim/game.js`**: the real game with every lane connected. `src/sim/index.js` alone is the bare sim on a stand-in map with no town, for small tests; pass a piece with `newGame({ systems: { ... } })`. To connect a lane, change its line in `game.js`, not in `systems.js`.
 - **Step order:** player orders, battle, `townStep`, `directorStep` and its orders, the fallen, win or lose. `state.events` holds only this step's events.
 - **A refused order never throws.** It becomes the event `{ type: 'refused', order, why }`. Every `why` from the town passes through unchanged.
 - **Units** never change index while alive, so drawing can blend by index. `kind` 0 is an empty slot; `n` is the high-water mark. Kinds: `KINDS`, `KIND_BY_ID` in `src/config/battle.js`. A fallen unit has `hp` 0 and `act` fall for `CORPSE_S`, then its slot is freed.
@@ -56,6 +66,7 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 |---|---|
 | `ui.choose({ saved }) -> Promise<{ color, foe, seed } \| { load: json }>` | after "Tap to start": the colour pick, or carry on |
 | `ui.update(state, dt)` | every drawn frame, real seconds |
+| `ui.stepped(state)` | after every sim step, so no event is missed |
 | `ui.takeOrders() -> orders[]` | before each sim step; empties the list |
 | `ui.rate` | 0 paused, 1, 2: sim steps to run per step due |
 | `ui.tap({ x, z, clientX, clientY })` | a tap on the ground (not a drag, pinch or turn) |
@@ -73,7 +84,7 @@ Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 
 **Fields the HUD shows.** Extra fields are welcome; a missing one is simply not shown.
 - `siteReport(map, x, z) -> { ok, why, score: 0..1, height, water, room, forest: 0..1, ways }`: `height` metres above the land around it, `water` metres to the nearest water, `room` square metres of flat ground, `ways` how many ways in, `why` a few plain words when `ok` is false.
-- `buildOptions(state) -> [{ kind, name, what, cost, group: 'town' | 'walls' | 'army', ok, why }]`. `group: 'army'` rows send `recruit { kind }`; the rest send `build` at a tapped spot, or at once with `placed: false`.
+- `buildOptions(state) -> [{ kind, name, what, cost, group: 'town' | 'walls' | 'army', ok, why }]`. EC's `buildOptions(state, castle)` and `recruitOptions(state, castle)` rows both work: the HUD needs `kind`, `name`, `cost`, `ok`, `reason` and `spot` (`src/ui/build_logic.js` reads them). A row with a `spot` is placed by tapping, checked with `canPlace(state, castle, kind, x, z) -> { ok, reason }`, starting from `suggestSpot(state, castle, kind) -> { x, z }`.
 - `crowding(castle) -> { people, homes, level }`: `level` 1 is full.
 - `expandReport(state, castleId, r)` and `moveReport(state, castleId, x, z) -> { ok, why, cost, back }`: `back` is XP returned for stone left behind.
 - `state.problems[] = { id, kind, name, what, cost, x, z, endsAt }`, `state.director = { nextAt, size: 'small' | 'medium' | 'large' }` in sim seconds, `state.caravan = { castle, x, z, toX, toZ }`.

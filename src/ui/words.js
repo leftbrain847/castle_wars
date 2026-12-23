@@ -1,5 +1,8 @@
 // Plain words for the reasons the rules give. Unknown reasons still say something true.
 export const REASONS = {
   water: 'That’s open water.', slope: 'Too steep to build on.', off_map: 'That’s off the map.', no_ground: 'Too little flat ground here.',
+  xp: 'Not enough XP yet.', cost: 'Not enough XP yet.', too_few_xp: 'Not enough XP yet.', no_xp: 'Not enough XP yet.',
+  overlap: 'Something is already there.', outside: 'That’s outside the walls.', wall: 'Too close to the wall.', max: 'You have as many as you can use.', full: 'The town is full. Expand or move first.',
+  not_ready: 'Not in the game yet.', not_available: 'Not in the game yet.', enemies_inside: 'Not while enemies are inside the walls.', already_founded: 'Your castle already stands.', not_your_squad: 'That squad isn’t yours.',
 };
-export const reason = (code) => REASONS[code] ?? 'You can’t do that there.';
+export const reason = (code) => REASONS[code] ?? 'That can’t be done right now.';

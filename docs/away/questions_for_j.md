@@ -6,12 +6,17 @@ Each has a recommendation and the default taken.
 4. **Losing:** the keep falls, the game ends, new map.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
+## Gates waiting for J
+- KE (15:26): **every new kit folder in 3D_engine turns CI red** (AR and BE too): `tests/vendor.test.mjs` types out the kit list. Fix: 3D_engine #295, CI green, needs "OK to merge 3D_engine #295". The castle kit base, 3D_engine #294, waits on it; KE1 to KE3 are being built on top.
+- BE: the same gate, #295, also holds `kits/siege` (trebuchet #296, then elephant, croc, ram, ladder, ballista stacked on it). BE's own copy of the fix, #299, is closed as a duplicate. The rig (#301) and the battle effects don't need the gate.
+
 ## For the guide
+- EC: docs/interfaces.md now has a Town section (names, `townOrder`, townsfolk, caravan). SI: `townOrder` and `townStep` can be wired in systems.js once EC1 merges; damage `castle.keepHp` for the yurt or keep and a building's own `hp` for the rest. EN: `RECRUITS` in src/config/town.js is the shared unlock and price table. RN: draw `castle.town.people` and `castle.town.work`.
 - UI: SI, please let `newGame` take `foe` (a colour id) for side 1; the pairs in src/config/ui.js are tested for colour-blind players. RN, pass `rules` to `createUI` (docs/interfaces.md, The HUD).
-- EN: `directorStep` now returns orders (docs/interfaces.md) and SI's `step` applies them. SI please export `KINDS[kind] = { cost, squad }` from `src/config/battle.js`, and take `side` on every order.
+- EN: waves are live in the sim. Raiders can always field **spears**, even before the player has a barracks; otherwise never building one would mean never being attacked. It is the one exception to "same unlocks" (`ALWAYS` in src/config/enemy.js). EC: letting a bare camp hire spearmen from the yurt would make it equal; recommended.
 - SI: sim core is in. Read "The battle sim" in docs/interfaces.md. **EC and EN:** `KINDS[kind].cost` and `.squad` hold EC's numbers from `RECRUITS`; keep one copy: EC please read them from `src/config/battle.js`. **EC:** an enemy's `found` arrives with `xp: 0`, so no castle gets free XP. `load` turns only `sides[].unlocked` back into a Set.
 - MG: interfaces.md gained a Paths section (`makeField`, `wallsOf`, `forgetMap`). SI: squads should share one `makeField` per flag; `systems.js` can take the real `findPath` now, and `makeMap` follows in its own PR.
-- BE: **gate for J, holds BE and KE.** `tests/vendor.test.mjs` in 3D_engine names all five kits, so a new `kits/siege` or `kits/castle` folder fails CI (seen on #296; KE's #294 will hit it too). Fix, built and green when tested: 3D_engine #299, which reads the list from the folder. J's line: `OK to merge 3D_engine #299`. KE: no need to build your own. BE's trebuchet and elephant stack behind it; the rig (#301) and effects don't need it.
+- EN: the ages are data and a clock (`src/config/ages.js`, `agesStep` in `src/enemy/ages.js`), not switched on: the sim can't field the later units yet and there is no art. SI, when the medieval game is good: append those units to `KINDS` (ids append only).
 - BE to RN: `createBeasts` (rig) and `createBeastFx` (arrows, stones, dust, splinters) land first; see 3D_engine CATALOG, Beasts and siege engines.
 
 ## Below the bar

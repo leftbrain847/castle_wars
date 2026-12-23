@@ -6,6 +6,8 @@ import { theme, colorById, foeOf } from './palette.js';
 import { chooseScreen } from './choose.js';
 import { siteScreen } from './site.js';
 import { squadLayer } from './squads.js';
+import { statusBar } from './status.js';
+import { buildLayer } from './build.js';
 import { reason } from './words.js';
 
 /** `rules` are the read-only questions the HUD may ask: { siteReport, ... }. A missing one hides what needs it. */
@@ -14,7 +16,7 @@ export function createUI({ root, view, rules = {}, newSeed = () => crypto.getRan
   root.append(h('style', {}, CSS), el);
   const orders = [], order = (o) => { orders.push(o); };
   const marks = { selected: -1, all: false, site: null, ghost: null, ring: null };
-  let site = null, squads = null, themed = null;
+  let site = null, squads = null, status = null, build = null, themed = null;
 
   function setTheme(color, foe) {
     themed = color.id + foe.id;
@@ -22,26 +24,40 @@ export function createUI({ root, view, rules = {}, newSeed = () => crypto.getRan
   }
   setTheme(colorById(), foeOf(colorById()));
 
+  function leavePlay() {
+    for (const part of [squads, build, status]) part?.destroy();
+    squads = build = status = null;
+  }
+
   return {
     el, marks, rate: 1,
     choose({ saved = null } = {}) {
       return new Promise((onPick) => { chooseScreen({ root: el, setTheme, saved, onPick, newSeed }); });
     },
     takeOrders() { return orders.splice(0); },
-    tap(t) { if (site) site.tap(t); else squads?.tap(t); },
+    tap(t) { if (site) site.tap(t); else if (build?.placing) build.tap(t); else squads?.tap(t); },
+    /** Call after every sim step: the state's events are only there for that step. */
+    stepped(state) {
+      for (const e of state.events) {
+        if (e.type !== 'refused' || (e.order?.side ?? 0) !== 0) continue;
+        if (site && e.order?.type === 'found') site.refused(reason(e.why)); else status?.say(reason(e.why));
+      }
+    },
     update(state, dt = 0) {
       const c = colorById(state.sides[0].color), f = colorById(state.sides[1]?.color ?? foeOf(c).id);
       if (themed !== c.id + f.id) setTheme(c, f);
       if (state.status === 'site') site ??= siteScreen({ root: el, view, rules, marks, order });
       else if (site) { site.destroy(); site = null; }
       if (site) {
-        for (const e of state.events) if (e.type === 'refused' && e.order?.type === 'found') site.refused(reason(e.why));
         site.update(state);
       }
-      if (state.status === 'play') squads ??= squadLayer({ root: el, view, marks, order });
-      else if (squads) { squads.destroy(); squads = null; }
-      squads?.update(state, dt);
+      if (state.status === 'play' && !squads) {
+        squads = squadLayer({ root: el, view, marks, order, onPick: () => build.close() });
+        build = buildLayer({ root: el, view, rules, marks, order, onOpen: () => squads.clear() });
+        status = statusBar({ root: el, rules });
+      } else if (state.status !== 'play') leavePlay();
+      squads?.update(state, dt); build?.update(state, dt); status?.update(state, dt);
     },
-    destroy() { site?.destroy(); squads?.destroy(); el.remove(); },
+    destroy() { site?.destroy(); leavePlay(); el.remove(); },
   };
 }

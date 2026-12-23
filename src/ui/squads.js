@@ -7,7 +7,7 @@ import { DOING, doing, fightingSquads, kindName, pickPin, spreadFlags, squadName
 
 const C = UI.squads, ATTACKS = new Set([ACT.attack, ACT.shoot]);
 
-export function squadLayer({ root, view, marks, order }) {
+export function squadLayer({ root, view, marks, order, onPick = () => {} }) {
   let state = null, slow = 0;
   const cards = new Map(), pins = new Map(), flags = new Map(), fighting = new Set();
   const field = h('div', { class: 'cw-field' }), strip = h('div', { class: 'cw-strip' });
@@ -24,8 +24,8 @@ export function squadLayer({ root, view, marks, order }) {
   const mine = () => state.squads.filter((q) => q.side === 0 && q.n > 0);
   const chosen = () => (marks.all ? mine() : mine().filter((q) => q.id === marks.selected));
   function clear() { marks.selected = -1; marks.all = false; slow = 0; }
-  function pick(id) { marks.selected = id; marks.all = false; slow = 0; }
-  function pickAll() { marks.selected = -1; marks.all = true; slow = 0; }
+  function pick(id) { onPick(); marks.selected = id; marks.all = false; slow = 0; }
+  function pickAll() { onPick(); marks.selected = -1; marks.all = true; slow = 0; }
 
   function send(x, z, how) {
     for (const f of spreadFlags(chosen(), x, z)) order({ type: 'flag', squad: f.squad, x: f.x, z: f.z, order: how });
