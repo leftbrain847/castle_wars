@@ -47,6 +47,18 @@ export function inside(map, x, z) {
   return Math.abs(x) <= map.size / 2 && Math.abs(z) <= map.size / 2;
 }
 
+/**
+ * May nobody step from here to there? Walking along a hillside feels no slope, so the ground itself counts too:
+ * without that, men drift onto a cliff face and are stuck there. Whoever is on one may always go somewhere gentler.
+ */
+function tooSteep(map, x, z, nx, nz, y) {
+  const there = map.slope(nx, nz);
+  if (there > MOVE.cliff) return there >= map.slope(x, z);
+  const run = Math.hypot(nx - x, nz - z);
+  if (run <= 1e-3 || Math.abs(y - map.height(x, z)) / run <= MOVE.scramble) return false;
+  return map.slope(x, z) <= MOVE.cliff;
+}
+
 /** Moves unit i by (dx,dz) if the ground and walls allow; true if it moved. */
 export function tryStep(state, i, dx, dz) {
   const u = state.units;
@@ -56,9 +68,8 @@ export function tryStep(state, i, dx, dz) {
   const nx = Math.fround(x + dx);
   const nz = Math.fround(z + dz);
   if (!Number.isFinite(nx) || !Number.isFinite(nz) || !inside(map, nx, nz) || map.isWater(nx, nz)) return false;
-  const run = Math.hypot(nx - x, nz - z);
   const y = map.height(nx, nz);
-  if (run > 1e-3 && Math.abs(y - map.height(x, z)) / run > MOVE.maxSlope) return false;
+  if (tooSteep(map, x, z, nx, nz, y)) return false;
   if (blocked(state, u.side[i], x, z, nx, nz)) return false;
   u.x[i] = nx;
   u.z[i] = nz;
