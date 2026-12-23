@@ -46,7 +46,7 @@ export const MAP = {
     out: 5,           // least distance from the foot to its own plateau
     lakeSide: 1.6,    // least angle between the first plateau's ramps and the way to its lake
   },
-  hills: { count: [4, 7], radius: [34, 54], height: [5, 9], flat: 0.05, lumpy: 0.45 },
+  hills: { count: [4, 7], radius: [30, 46], height: [6, 10], flat: 0.05, lumpy: 0.45 },
   dunes: { count: [1, 2], long: [55, 85], short: [36, 55], height: [1.8, 2.5], wave: 28, climb: 0.62 },
   lakes: {
     count: [2, 4], radius: [24, 38],
@@ -57,14 +57,14 @@ export const MAP = {
     edge: 30,
   },
   forest: {
-    cap: 900, darts: 11000, scale: [0.75, 1.3],
-    gap: [4.5, 9.5],         // the least two trees ever stand apart, and the most room one asks for
-    clumpSpan: 85, clump: [0.45, 0.62], gladeSpan: 30, glade: [0.54, 0.68],
+    cap: 900, darts: 16000, scale: [0.8, 1.45],
+    gap: [2.8, 9.5],         // the least two trees ever stand apart, and the most room one asks for
+    clumpSpan: 85, clump: [0.56, 0.62], gladeSpan: 30, glade: [0.6, 0.7],
     maxSlope: 0.4, clear: 4, // trees keep this far from cliffs
     pine: 0.45, wood: 0.35,  // share of pines; density above which ground counts as wood
-    ragged: 0.22, raggedSpan: 17, // frays the clump edges
-    core: [4.5, 5.2], edge: [6.5, 9.5], // room a tree wants in a clump's heart and at its edge
-    lone: 0.007,             // share of throws that plant a tree on open ground
+    ragged: 0.12, raggedSpan: 17, // frays the clump edges
+    core: [2.8, 3.8], edge: [6, 9.5], // room a tree wants in a clump's heart and at its edge
+    lone: 0.004,             // share of throws that plant a tree on open ground
   },
   kinds: { shoreRise: 1.2, high: 8.6, sand: 0.3, ragged: 0.45 },
   // What a map must offer to be played.
