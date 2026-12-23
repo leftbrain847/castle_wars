@@ -83,7 +83,9 @@ export function squadLayer({ root, view, marks, order, onPick = () => {} }) {
     tap(t) {
       const list = [...pins.values()], own = pickPin(list.filter((p) => p.own), t.clientX, t.clientY, UI.tap.squad);
       const picked = marks.all || marks.selected >= 0;
-      if (own && !marks.all) return own.id === marks.selected ? clear() : pick(own.id);
+      if (own && !marks.all && own.id !== marks.selected) return pick(own.id);
+      // right on its pin lets a chosen squad go; a tap beside it is ground, so a flag can go close by
+      if (own && !marks.all && Math.hypot(own.sx - t.clientX, own.sy - t.clientY) <= UI.tap.letGo) return clear();
       if (!picked) return undefined;
       const foe = pickPin(list.filter((p) => !p.own), t.clientX, t.clientY, C.enemyTap), sq = foe && state.squads.find((q) => q.id === foe.id);
       return sq ? send(sq.x, sq.z, 'attack') : send(t.x, t.z, 'march');

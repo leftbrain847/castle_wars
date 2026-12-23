@@ -32,6 +32,8 @@ export const SOUND = {
     built: { gap: 0.4, layers: [...clack(700, 0, 0.2), note(523, 0.08, 0.2), note(659, 0.2, 0.4)] },
     expanded: { gap: 1, layers: [note(392, 0, 0.3), note(523, 0.14, 0.6)] },
     moved: { gap: 1, layers: [note(392, 0, 0.3), note(523, 0.14, 0.3), note(659, 0.28, 0.7)] },
+    enemy_castle: { gap: 4, layers: horn(164.8, 0, 1.1) },
+    castle_fallen: { gap: 4, layers: [...horn(196, 0, 0.26), ...horn(293.7, 0.28, 0.9)] },
     recruited: { gap: 0.3, layers: [0, 0.09, 0.18, 0.34].map((at) => ({ wave: 'triangle', f: [190, 120], s: 0.09, g: 0.24, at })) },
     lost: { gap: 9, layers: [...horn(220, 0, 0.6), ...horn(196, 0.6, 0.6), ...horn(146.8, 1.2, 1.7)] },
     won: { gap: 9, layers: [...horn(196, 0, 0.26), ...horn(261.6, 0.28, 0.26), ...horn(329.6, 0.56, 0.26), ...horn(392, 0.84, 1.4)] },

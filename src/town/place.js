@@ -118,30 +118,49 @@ export function canPlace(state, castle, kind, x, z) {
 }
 
 // Tries points ever further from `near`, starting away from the gate. The same town gives the same spot.
+// A roomy spot first, with a walkway round it and the yurt's door left clear; a tight one if that is all there is.
 export function suggestSpot(state, castle, kind, near) {
   if (!Object.hasOwn(BUILDINGS, kind)) return null;
+  const roomy = BUILDINGS[kind].spot === 'inside' && !BUILDINGS[kind].heart
+    && search(state, castle, kind, near, (p) => comfortable(castle, BUILDINGS[kind], p));
+  return roomy || search(state, castle, kind, near, () => true);
+}
+
+function comfortable(castle, def, { x, z }) {
+  for (const b of castle.buildings) {
+    const { r, heart } = BUILDINGS[b.kind];
+    if (dist(x, z, b.x, b.z) < def.r + r + TOWN.walkway) return false;
+    if (!heart) continue;
+    const door = { x: b.x + Math.sin(b.ry) * TOWN.forecourt.long, z: b.z + Math.cos(b.ry) * TOWN.forecourt.long };
+    if (segmentDist(x, z, b, door) < def.r + TOWN.forecourt.half) return false;
+  }
+  return true;
+}
+
+function search(state, castle, kind, near, fits) {
   const def = BUILDINGS[kind];
   const ring = outerRing(castle);
+  const step = Math.max(TOWN.spotStep, ring.r * TOWN.spotCoarse);
   const from = near && Number.isFinite(near.x) && Number.isFinite(near.z) ? near : castle;
   const back = (ring.gates[0] ?? 0) + Math.PI;
   const tryAt = (x, z) => {
     const found = canPlace(state, castle, kind, x, z);
-    return found.ok ? { x: found.x, z: found.z, ry: found.ry } : null;
+    return found.ok && fits(found) ? { x: found.x, z: found.z, ry: found.ry } : null;
   };
   if (def.spot === 'gate') return tryAt(from.x, from.z);
   const onRing = def.spot === 'ring';
   const start = onRing && from !== castle ? headingTo(castle.x, castle.z, from.x, from.z) : back;
   const reach = onRing ? 0 : ring.r + dist(from.x, from.z, castle.x, castle.z);
-  for (let rho = 0; rho <= reach; rho += TOWN.spotStep) {
-    const spot = sweep(tryAt, from, rho, start);
+  for (let rho = 0; rho <= reach; rho += step) {
+    const spot = sweep(tryAt, from, rho, start, step);
     if (spot) return spot;
   }
-  return onRing ? sweep(tryAt, castle, ring.r, start) : null;
+  return onRing ? sweep(tryAt, castle, ring.r, start, step) : null;
 }
 
 // Round a circle, alternating sides of the starting heading.
-function sweep(tryAt, centre, rho, start) {
-  const n = Math.max(1, Math.ceil(TAU * rho / TOWN.spotStep));
+function sweep(tryAt, centre, rho, start, step) {
+  const n = Math.max(1, Math.ceil(TAU * rho / step));
   for (let k = 0; k < n; k++) {
     const a = start + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * TAU / n;
     const spot = tryAt(centre.x + Math.sin(a) * rho, centre.z + Math.cos(a) * rho);

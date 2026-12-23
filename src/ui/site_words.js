@@ -38,18 +38,30 @@ export function siteVerdict(rep, cfg = UI.site) {
   return 'Fair ground, nothing special.';
 }
 
-/** Looks for the best spots a few at a time. Call `step()` each frame until it returns true, then read `best`. */
-export function siteSearch(map, siteReport, cfg = UI.site) {
-  const n = cfg.grid, lo = map.size * (cfg.edge - 0.5), span = map.size * (1 - 2 * cfg.edge), found = [];
+/** The strongest of the first few known sites, or null. */
+export function bestOf(map, siteReport, sites, cfg = UI.site) {
+  // near the middle of the map first: from a site by the edge you look out at nothing
+  const mid = sites.filter((q) => Math.max(Math.abs(q.x), Math.abs(q.z)) <= map.size * cfg.middle);
+  let best = null, top = -1;
+  for (const list of siteReport ? [mid, sites] : []) {
+    if (top >= cfg.goodScore) break; // nothing strong in the middle: any strong site will do
+    for (const q of list.slice(0, cfg.firstLook)) { const r = siteReport(map, q.x, q.z); if (r?.ok && (r.score ?? 0) > top) { top = r.score ?? 0; best = q; } }
+  }
+  return best;
+}
+
+/** Looks for the best spots a few at a time, on a grid and at the `extra` spots a grid might step over. Call `step()` each frame until it returns true, then read `best`. */
+export function siteSearch(map, siteReport, cfg = UI.site, extra = []) {
+  const n = cfg.grid, lo = map.size * (cfg.edge - 0.5), span = map.size * (1 - 2 * cfg.edge), found = [], total = n * n + extra.length;
   let i = 0;
   const search = {
     best: [],
     step(count = cfg.perFrame) {
-      for (; count > 0 && i < n * n; count--, i++) {
-        const x = lo + (span * (i % n)) / (n - 1), z = lo + (span * Math.floor(i / n)) / (n - 1), rep = siteReport(map, x, z);
+      for (; count > 0 && i < total; count--, i++) {
+        const more = extra[i - n * n], x = more ? more.x : lo + (span * (i % n)) / (n - 1), z = more ? more.z : lo + (span * Math.floor(i / n)) / (n - 1), rep = siteReport(map, x, z);
         if (rep?.ok) found.push({ x, z, score: rep.score ?? 0 });
       }
-      if (i < n * n) return false;
+      if (i < total) return false;
       if (!search.best.length) {
         found.sort((a, b) => b.score - a.score || a.x - b.x || a.z - b.z);
         for (const f of found) {

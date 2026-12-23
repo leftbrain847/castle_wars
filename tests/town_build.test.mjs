@@ -141,3 +141,13 @@ test('work half done survives a save and load and carries on the same', () => {
   run(back, 30);
   assert.deepEqual(back.castles, s.castles);
 });
+test('the town leaves a walkway round what it places and keeps the yurt door clear', () => {
+  for (const near of [undefined, { x: 2, z: 4 }, { x: -6, z: 6 }]) {
+    const s = townGame({ xp: 1000 });
+    const c = s.castles[0];
+    const spot = suggestSpot(s, c, 'barracks', near);
+    const clear = Math.hypot(spot.x - c.x, spot.z - c.z) - BUILDINGS.yurt.r - BUILDINGS.barracks.r;
+    assert.ok(clear >= TOWN.walkway - 1e-9, `${clear}`);
+    assert.ok(spot.z < 0 || Math.abs(spot.x) >= BUILDINGS.barracks.r + TOWN.forecourt.half - 1e-9, `in front of the door at ${spot.x}, ${spot.z}`);
+  }
+});

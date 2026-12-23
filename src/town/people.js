@@ -2,7 +2,7 @@
 import { BUILDINGS, TOWN } from '../config/town.js';
 import { crowding } from './crowd.js';
 import { addWork, assign, canRepairInDanger, finishJob, jobOpen, release, standFor, storeFor } from './works.js';
-import { TAU, around, dist, freeSpot, headingTo, heartOf, outerRing, turnToward, walkTo } from './util.js';
+import { TAU, around, dist, doneLooking, freeSpot, headingTo, heartOf, lookRound, outerRing, turnToward, walkTo } from './util.js';
 
 const F = TOWN.folk;
 
@@ -195,6 +195,7 @@ export function peopleStep(state, castle, dt) {
   spotRaiders(state, castle);
   const speed = workSpeed(state, castle);
   const { people } = town;
+  lookRound(castle);
   for (let i = people.length - 1; i >= 0; i--) {
     const p = people[i];
     if (p.leave) { if (leave(state, castle, p, dt)) people.splice(i, 1); }
@@ -202,4 +203,5 @@ export function peopleStep(state, castle, dt) {
     else if (p.job) work(state, castle, p, dt, speed);
     else idle(state, castle, p, dt);
   }
+  doneLooking();
 }
