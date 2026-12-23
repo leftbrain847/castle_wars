@@ -80,6 +80,15 @@ function wallSpot(castle, ring, a, offset) {
   return freeSpot(castle, p.x, p.z);
 }
 
+// The same, moved along the wall to the nearest dry ground: a stretch over water is built from its ends.
+function dryWallSpot(state, castle, ring, a, offset) {
+  for (let k = 0; k <= 40; k++) {
+    const spot = wallSpot(castle, ring, a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.1, offset);
+    if (!state.map.isWater(spot.x, spot.z)) return spot;
+  }
+  return wallSpot(castle, ring, a, offset);
+}
+
 function besideBuilding(castle, b, slot, cap) {
   const r = BUILDINGS[b.kind].r + TOWN.folk.r + 0.05;
   const limit = outerRing(castle).r - 0.5;
@@ -98,7 +107,7 @@ export function standFor(state, castle, job) {
   if (job.type === 'seg') {
     const ring = castle.rings[job.ring];
     const a = segMid(ring, job.seg);
-    return { ...wallSpot(castle, ring, a, -1.1), face: around(castle, a, ring.r) };
+    return { ...dryWallSpot(state, castle, ring, a, -1.1), face: around(castle, a, ring.r) };
   }
   if (job.type === 'work' && job.kind !== 'great_castle') {
     const ring = job.kind === 'wall' ? castle.rings[job.ring] : outerRing(castle);
@@ -107,7 +116,7 @@ export function standFor(state, castle, job) {
     let offset = job.kind === 'wall' ? -1.1 : 1.5;
     const out = around(castle, a, ring.r + offset);
     if (state.map.isWater(out.x, out.z)) offset = -1.1;
-    return { ...wallSpot(castle, ring, a, offset), face: around(castle, a, ring.r) };
+    return { ...dryWallSpot(state, castle, ring, a, offset), face: around(castle, a, ring.r) };
   }
   const b = job.type === 'work' ? heartOf(castle) : building(castle, job.id);
   return { ...besideBuilding(castle, b, job.slot, TOWN.folk.perJob), face: { x: b.x, z: b.z } };
