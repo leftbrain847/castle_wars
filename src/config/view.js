@@ -5,6 +5,9 @@ export const VIEW = {
   dist: { start: 58, site: 210, min: 16, max: 300 },
   pitch: { near: 0.52, far: 0.86 },   // radians down from level: low and close to the men, high over the map
   yaw: 0,
+  // Ground between the eye and what it looks at: the camera rises until the view is clear, and after founding it also
+  // looks for the side with the clearest view.
+  clear: { from: 5, step: 3, over: 0.26, most: 1.28, ease: 3.5, sides: 16, wide: 9, turnCost: 0.05 }, // metres from the look point where checking starts and its step; how far (as a slope) the sight line stays above the ground; steepest pitch; per second; directions tried; metres to each side that should be clear too; pitch a quarter turn must save
   edge: 30,                           // metres the view centre stays inside the map's edge
   glide: { friction: 5.5, min: 0.6, max: 160 }, // after a flick: per second, m/s
   smooth: 14,                         // per second: how fast the camera catches up with what the hand asked for
