@@ -8,7 +8,7 @@ export const REASONS = {
   too_close: 'Too close to where you are now.', too_small: 'That’s too small a step.', too_big: 'That’s as far as the wall can go.', moving: 'The town is already on the move.', crooked: 'Too little usable ground out there.',
   no_room: 'No room inside the walls. Expand or move.', blocks_gate: 'That would block the way to the gate.', near_gate: 'Too close to the gate.', on_wall: 'That’s on the wall.',
   bad_ground: 'That ground can’t be built on.', bad_spot: 'Pick a spot on the map.', at_max: 'You have as many as you can use.', not_next: 'Build the step before it first.', bad_ring: 'That wall can’t be built on.',
-  field_full: 'The field is full. No more soldiers for now.', locked: 'You can’t train those yet.', finished: 'That’s already finished.', no_job: 'That job is gone.', no_problem: 'That’s already over.', not_now: 'Not just now.',
+  army_full: 'You lead as many squads as you can. A keep lets you lead more.', field_full: 'The field is full. No more soldiers for now.', locked: 'You can’t train those yet.', finished: 'That’s already finished.', no_job: 'That job is gone.', no_problem: 'That’s already over.', not_now: 'Not just now.',
   not_playing: 'The game isn’t running.', no_castle: 'You need a castle first.', no_side: 'You need a castle first.', not_yours: 'That isn’t yours.', bad_order: 'That didn’t work. Try again.',
   not_ready: 'Not in the game yet.', not_available: 'Not in the game yet.', enemies_inside: 'Not while enemies are inside the walls.', already_founded: 'Your castle already stands.', not_your_squad: 'That squad isn’t yours.',
 };

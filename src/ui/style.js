@@ -129,11 +129,13 @@ export const CSS = `
 .cw-text{flex:1;min-width:0;display:grid}.cw-text b{font-size:17px;line-height:1.25;font-weight:700}.cw-text span{font-size:14px;line-height:1.3}
 .cw-cost{flex:none;width:80px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 5px;padding:8px 10px;border-radius:12px;font-weight:750;font-size:17px;background:var(--team);color:var(--on-team)}
 .cw-item.no .cw-badge{background:rgba(255,255,255,.13);color:rgba(255,255,255,.72);box-shadow:none}.cw-item.no .cw-cost{background:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.28) inset;color:rgba(255,255,255,.8)}.cw-cost .cw-i{width:15px;height:15px}.cw-cost b{font-weight:750}.cw-cost span{flex-basis:100%;text-align:center;font-size:12px;font-weight:600}.cw-item.no b{color:rgba(255,255,255,.86)}
+.cw-army{padding:2px 10px 8px;font-size:14px;font-weight:600}
 .cw-empty{padding:18px 10px 26px}
 .cw-placing{position:absolute;left:0;right:0;bottom:calc(var(--b) + 104px)}.cw-ui .cw-placing .cw-go{min-height:48px}
 .cw-ghost{width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:grid;place-items:center;color:var(--on-team);background:var(--team);box-shadow:0 0 0 4px rgba(255,255,255,.92),0 6px 16px rgba(10,14,18,.45)}
 .cw-ghost .cw-i{width:28px;height:28px}.cw-ghost.bad{background:#3a3f45;color:#fff;box-shadow:0 0 0 4px var(--foe-lit)}
 .cw-work{width:30px;height:30px;margin:-30px 0 0 -15px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle closest-side,var(--panel) 72%,transparent 74%),conic-gradient(var(--team-lit) calc(var(--v,0)*360deg),rgba(255,255,255,.35) 0)}
+.cw-ui .cw-work{pointer-events:auto;background:radial-gradient(circle closest-side,var(--panel) 72%,transparent 74%),conic-gradient(var(--team-lit) calc(var(--v,0)*360deg),rgba(255,255,255,.35) 0)}.cw-work::after{content:"";position:absolute;inset:-8px;border-radius:50%}
 .cw-work .cw-i{width:15px;height:15px}
 
 @media (orientation:landscape) and (max-height:520px){
