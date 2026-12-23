@@ -45,3 +45,18 @@ Checked in `src/map/check.js` before a map is returned (`MAP.play`):
 - some plateau or hill has a flat, joined disc of radius 25 m (height range 1.5 m) whose centre is within 60 m of water.
 
 A failed layout is retried with a derived seed. After `MAP.tries` the gentle fallback is used (the same ground for every seed, its own forest). If that fails too, `makeMap` throws.
+
+## siteReport
+`siteReport(map, x, z)` (`src/map/site.js`, numbers in `SITE` in `src/config/map.js`) judges a spot for a castle. It reads the ground itself, not `map.features`. Call `forgetSites(map)` after heights, water, walking or forest change.
+
+| Field | What it is |
+|---|---|
+| `height` | metres above the median ground on rings 70, 95 and 120 m out |
+| `water` | metres to the nearest water, 0 in it, `Infinity` with none |
+| `room` | m² of level ground joined to the spot, within 3 m of its height and 60 m |
+| `forest` | mean tree density in a 60 m square, 0..1 |
+| `ways` | 0 to 12. On high ground, the places a path drops off it (a very wide one counts twice or more). On land that runs on and on, the share of 24 straight approaches that are clear, out of 12 |
+| `ok`, `why` | refused: within 32 m of the edge (or off the map), in water, steeper than 0.25 at the centre, under 60% of the first ring level, or cut off from the main land |
+| `score` | 0..1, 0 when refused: height, water, few ways and enough room, less for sprawling ground and for a first ring that hangs off it |
+
+The first call on a map prepares it (tens of milliseconds, once); later calls take about 0.1 ms or less on a desktop.
