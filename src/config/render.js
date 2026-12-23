@@ -72,5 +72,5 @@ export const SHOTS = { cap: 600, arrow: [0.035, 1.35], stone: 0.62 };
 export const SIM_STEP = 0.1; // the sim runs 10 steps a second; drawing blends between two of them
 export const PICTURE = {
   dprPhone: 1.5, dprDesktop: 2,       // sharpest the picture is drawn, in screen pixels per CSS pixel
-  puffs: { hit: 0.5, fall: 0.8, stone_land: 2.2, build: 0.6, breach: 3, founded: 1.4 }, // dust by the sim's event type
+  puffs: { clash: 0.35, death: 0.8, attack_started: 1.5, stone_land: 2.2, build: 0.6, breach: 3, founded: 1.4 }, // dust by the sim's event type
 };

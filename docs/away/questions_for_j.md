@@ -25,4 +25,7 @@ Each has a recommendation and the default taken.
 - BE to RN: `createBeasts` (rig) and `createBeastFx` (arrows, stones, dust, splinters) land first; see 3D_engine CATALOG, Beasts and siege engines.
 - SI: the 15:45 order is done: real map, town and `foe` all work, and SI2 and SI3 (squads and fighting) are in. **RN, one line for the MVP:** in `src/main.js` pass the picked enemy colour, `newGame({ seed, color: pick.color, foe: pick.foe, systems })`; today it is dropped. **EC:** building and recruiting are what the MVP waits for now; the sim side is ready for them.
 
+- RN: the one-file build works in a scratch folder outside the repo (634 KB, plays start to founded, no page errors) with three 0.160.0 and esbuild 0.28.2. It waits only for J's line: "OK to add three 0.160.0 and esbuild to castle_wars". Until then `package.json` is untouched, and `vendor/` too, because the engine's vendor script needs a `package.json`.
+- RN to SI: some sim steps take about 50 ms here against the 4 ms aim, seen in the first 300 s with 68 units (seed 5).
+
 ## Below the bar

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TREES, LAND_LOOK } from '../config/render.js';
+import { waterLevelOf } from './land_mesh.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
@@ -46,9 +47,15 @@ function pineTree(look) {
   return mergeGeometries(parts);
 }
 
-/** Where the trees stand: a jittered grid over the forest, thinned evenly if there are too many. */
+/** Where the trees stand: the map's own list when it has one, else a jittered grid over the forest, thinned evenly if there are too many. */
 function place(map, look) {
-  const R = rng(look.seed), n = Math.round(map.size / map.cell) + 1, level = map.waterLevel ?? LAND_LOOK.waterLevel, list = [];
+  const T = map.forest?.trees;
+  if (T) {
+    const R = rng(look.seed), step = Math.max(1, T.n / look.max), list = [];
+    for (let k = 0; k < Math.min(T.n, look.max); k++) { const i = Math.floor(k * step); list.push({ x: T.x[i], y: map.height(T.x[i], T.z[i]) - 0.15, z: T.z[i], pine: T.kind[i] === 1, size: T.s[i], turn: R() * Math.PI * 2 }); }
+    return list;
+  }
+  const R = rng(look.seed), n = Math.round(map.size / map.cell) + 1, level = waterLevelOf(map, LAND_LOOK), list = [];
   const half = map.size / 2;
   for (let gz = -half + look.every / 2; gz < half; gz += look.every) for (let gx = -half + look.every / 2; gx < half; gx += look.every) {
     const x = gx + (R() - 0.5) * look.every * 0.85, z = gz + (R() - 0.5) * look.every * 0.85;
