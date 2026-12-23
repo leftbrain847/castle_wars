@@ -1,0 +1,27 @@
+// Crowding, expanding and moving, in words and numbers. Pure: no DOM.
+import { UI } from '../config/ui.js';
+import { EXPAND } from '../config/town.js';
+
+export const moodOf = (c) => (UI.grow.moods[c?.mood] ? c.mood : c?.level >= 1 ? 'full' : c?.level >= 0.8 ? 'crowded' : c?.level >= 0.6 ? 'busy' : 'roomy');
+export const peopleText = (c) => (Number.isFinite(c.homes) && c.homes > 0 ? `${c.people}/${c.homes}` : String(c.people));
+export const outerRing = (castle) => castle.rings.reduce((a, r) => Math.max(a, r.r), 0);
+
+/** Slider limits for the next ring, or null when the wall can go no further. */
+export function ringRange(castle, cfg = EXPAND) {
+  const now = outerRing(castle), min = now + cfg.minStep, max = Math.min(now + cfg.maxStep, cfg.maxRing);
+  return max < min ? null : { now, min, max, start: Math.min(max, now + cfg.suggestStep) };
+}
+/** Points round a circle, ready for the ground height to be added. `out` is reused. */
+export function circle(x, z, r, n, out = []) {
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, p = (out[i] ??= { x: 0, z: 0 }); p.x = x + Math.sin(a) * r; p.z = z + Math.cos(a) * r; }
+  out.length = n;
+  return out;
+}
+export const moveCost = (r) => {
+  const cost = Math.ceil(r.cost ?? 0), back = Math.floor(r.back ?? 0);
+  return `${cost ? `Costs ${cost} XP.` : 'Costs nothing.'}${back ? ` You get ${back} back for what stays.` : ''} The carts can be attacked on the way.`;
+};
+export function caravanLine(c) {
+  const name = UI.grow.caravan[c.phase] ?? UI.grow.caravan.walk;
+  return c.phase === 'walk' && Number.isFinite(c.toX) ? `${name}, ${Math.round(Math.hypot(c.toX - c.x, c.toZ - c.z) / 10) * 10} m to go` : name;
+}

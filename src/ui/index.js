@@ -8,6 +8,7 @@ import { siteScreen } from './site.js';
 import { squadLayer } from './squads.js';
 import { statusBar } from './status.js';
 import { buildLayer } from './build.js';
+import { growLayer } from './grow.js';
 import { reason } from './words.js';
 
 /** `rules` are the read-only questions the HUD may ask: { siteReport, ... }. A missing one hides what needs it. */
@@ -16,7 +17,7 @@ export function createUI({ root, view, rules = {}, newSeed = () => crypto.getRan
   root.append(h('style', {}, CSS), el);
   const orders = [], order = (o) => { orders.push(o); };
   const marks = { selected: -1, all: false, site: null, ghost: null, ring: null };
-  let site = null, squads = null, status = null, build = null, themed = null;
+  let site = null, squads = null, status = null, build = null, grow = null, themed = null;
 
   function setTheme(color, foe) {
     themed = color.id + foe.id;
@@ -25,8 +26,8 @@ export function createUI({ root, view, rules = {}, newSeed = () => crypto.getRan
   setTheme(colorById(), foeOf(colorById()));
 
   function leavePlay() {
-    for (const part of [squads, build, status]) part?.destroy();
-    squads = build = status = null;
+    for (const part of [squads, build, grow, status]) part?.destroy();
+    squads = build = grow = status = null;
   }
 
   return {
@@ -35,7 +36,7 @@ export function createUI({ root, view, rules = {}, newSeed = () => crypto.getRan
       return new Promise((onPick) => { chooseScreen({ root: el, setTheme, saved, onPick, newSeed }); });
     },
     takeOrders() { return orders.splice(0); },
-    tap(t) { if (site) site.tap(t); else if (build?.placing) build.tap(t); else squads?.tap(t); },
+    tap(t) { if (site) site.tap(t); else if (grow?.busy) grow.tap(t); else if (build?.placing) build.tap(t); else squads?.tap(t); },
     /** Call after every sim step: the state's events are only there for that step. */
     stepped(state) {
       for (const e of state.events) {
@@ -52,11 +53,12 @@ export function createUI({ root, view, rules = {}, newSeed = () => crypto.getRan
         site.update(state);
       }
       if (state.status === 'play' && !squads) {
-        squads = squadLayer({ root: el, view, marks, order, onPick: () => build.close() });
-        build = buildLayer({ root: el, view, rules, marks, order, onOpen: () => squads.clear() });
-        status = statusBar({ root: el, rules });
+        squads = squadLayer({ root: el, view, marks, order, onPick: () => { build.close(); grow.close(); } });
+        build = buildLayer({ root: el, view, rules, marks, order, onOpen: () => { squads.clear(); grow.close(); } });
+        grow = growLayer({ root: el, view, rules, marks, order, onOpen: () => { squads.clear(); build.close(); } });
+        status = statusBar({ root: el, rules, view, onPeople: () => grow.open() });
       } else if (state.status !== 'play') leavePlay();
-      squads?.update(state, dt); build?.update(state, dt); status?.update(state, dt);
+      squads?.update(state, dt); build?.update(state, dt); grow?.update(state, dt); status?.update(state, dt);
     },
     destroy() { site?.destroy(); leavePlay(); el.remove(); },
   };
