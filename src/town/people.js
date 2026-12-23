@@ -87,6 +87,12 @@ function work(state, castle, p, dt, speed) {
   else { job.phase = 'hammer'; job.t = 0; stand(p, spot.face, dt); }
 }
 
+const wallsBetween = (castle, a, b) => {
+  const from = dist(a.x, a.z, castle.x, castle.z);
+  const to = dist(b.x, b.z, castle.x, castle.z);
+  return castle.rings.some((g) => g.wall !== 'none' && (from < g.r) !== (to < g.r));
+};
+
 // A new place to wander to: beside a building, by a gate, or over to a neighbour.
 function pickStroll(state, castle, p) {
   const ring = outerRing(castle);
@@ -106,6 +112,12 @@ function pickStroll(state, castle, p) {
   }
   const to = freeSpot(castle, at.x + Math.sin(a) * r, at.z + Math.cos(a) * r);
   if (dist(to.x, to.z, castle.x, castle.z) > ring.r - 0.8) return;
+  if (wallsBetween(castle, p, to) && state.rng() > F.farStroll) { // a long way round, so just amble nearby
+    const by = freeSpot(castle, p.x + Math.sin(a) * F.amble, p.z + Math.cos(a) * F.amble);
+    if (wallsBetween(castle, p, by) || dist(by.x, by.z, castle.x, castle.z) > ring.r - 0.8) p.wait = 0.5;
+    else { p.stroll = by; p.face = null; }
+    return;
+  }
   p.stroll = { x: to.x, z: to.z };
   p.face = { x: at.x, z: at.z };
 }
@@ -146,15 +158,25 @@ function leave(castle, p, dt) {
   return there || p.leave <= 0;
 }
 
-function alarmed(state, castle) {
+// Enemies at or inside the outer wall, as a flat list of x, z. Reused every step.
+const raiders = [];
+function spotRaiders(state, castle) {
   const u = state.units;
   const range = outerRing(castle).r + F.danger;
+  raiders.length = 0;
   for (let i = 0; i < u.n; i++) {
     if (u.kind[i] === 0 || u.hp[i] <= 0 || u.side[i] === castle.side) continue;
-    if ((u.x[i] - castle.x) ** 2 + (u.z[i] - castle.z) ** 2 < range * range) return true;
+    if ((u.x[i] - castle.x) ** 2 + (u.z[i] - castle.z) ** 2 < range * range) raiders.push(u.x[i], u.z[i]);
   }
-  return false;
 }
+
+const near = (x, z) => {
+  for (let i = 0; i < raiders.length; i += 2) if ((raiders[i] - x) ** 2 + (raiders[i + 1] - z) ** 2 < F.flee * F.flee) return true;
+  return false;
+};
+
+// In a wide town only those near the fighting run, or near it at the place they work: the far side carries on.
+const inDanger = (p) => raiders.length > 0 && (near(p.x, p.z) || (!!p.job?.spot && near(p.job.spot.x, p.job.spot.z)));
 
 function workSpeed(state, castle) {
   let speed = crowding(castle).buildSpeed;
@@ -170,13 +192,13 @@ export function peopleStep(state, castle, dt) {
     assign(state, castle);
     town.assignIn = TOWN.assignSec;
   }
-  const danger = alarmed(state, castle);
+  spotRaiders(state, castle);
   const speed = workSpeed(state, castle);
   const { people } = town;
   for (let i = people.length - 1; i >= 0; i--) {
     const p = people[i];
     if (p.leave) { if (leave(castle, p, dt)) people.splice(i, 1); }
-    else if (danger && !canRepairInDanger(state, castle, p)) shelter(castle, p, dt);
+    else if (inDanger(p) && !canRepairInDanger(state, castle, p)) shelter(castle, p, dt);
     else if (p.job) work(state, castle, p, dt, speed);
     else idle(state, castle, p, dt);
   }

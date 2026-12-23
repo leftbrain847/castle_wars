@@ -159,3 +159,15 @@ test('a step with 90 people and 40 buildings stays well under a millisecond', ()
   console.log(`townStep: ${ms.toFixed(3)} ms with ${c.town.people.length} people, ${c.buildings.length} buildings`);
   assert.ok(ms < 1, `${ms} ms`);
 });
+test('in a wide town only the side under attack takes shelter', () => {
+  const s = crowdedTown({ folk: 40, wall: 'stakes', r: 60 });
+  const c = s.castles[0];
+  c.town.work.push({ kind: 'wall', ring: 0, to: 'palisade', done: 0, paid: 0, at: 0 });
+  run(s, 10);
+  addEnemies(s, 6, 0, -62);
+  s.units.speed.fill(0);
+  const before = c.town.work[0].done;
+  for (let i = 0; i < 100; i++) peopleStep(s, c, 0.1);
+  assert.ok(c.town.work[0].done > before, 'the far side should keep building');
+  assert.ok(!c.town.people.some((p) => p.act === 'hammer' && Math.hypot(p.x, p.z + 62) < TOWN.folk.flee));
+});
