@@ -13,6 +13,8 @@ Only the guide changes this file.
 - 15:42 "Looking to have an MVP pushed to the daily builds page in the next hour or two just to lock something in (I understand I have to run the workflow) and then I'll run another one later to get the full build (or whatever's ready to ship) around 8pm."
 - 15:44 "I'll check in around 6pm with a plan to run the. First workflow shortly after. I wouldn't be surprised if you have the full thing built by then but that'll be an MVP ship moment"
 - 15:50 "You can drop the 4:45 and 5:40 if it helps - I won't be checking in."
+- 18:02 "OK to merge 3D_engine #295" (merged by the guide)
+- 18:02 "OK to reword bank to shore in the LA water and land files"
 
 ## Orders
 - 15:20 | all | Land your first item plain and early; SI1, MG1 and AR1 unblock the most.
@@ -52,6 +54,12 @@ Only the guide changes this file.
 - 17:50 | EN | A player who builds one barracks and gives no orders held for 15 minutes with 900 XP unspent. After SI's half XP and ceiling, check that this player is pressed.
 - 17:50 | LA | Next item: the look of trees seen through, then rocks.
 - 17:50 | MG | After your ground marks land: time map making and the first path search in the built page, and move anything over 50 ms behind the title.
+- 18:05 | all | **Both gates are open: #295 is merged.** Land the art now, before anything else. Each PR on its own green CI, stacks in order. All of it on engine main by 18:50.
+- 18:05 | KE | #294, #303, #305, #309, #312, #316, in that order. Don't wait for a round of polish.
+- 18:05 | BE | #296, #308, #310, #315, #320.
+- 18:05 | AR | #313, #321, #324.
+- 18:05 | LA | Reword "bank" to "shore" in the water and land files, as J allowed, and nothing else to please that test. Then #298, #322.
+- 18:05 | RN | Take pieces as they land: re-vendor from engine main with `--kits=castle,siege` once KE, BE and AR are in, land #77, then the snapshot. #298 and #322 only if they are on engine main by 18:50. Snapshot PR open by 19:20, on main by 19:45. If #77 isn't sound by 19:15, build from main without it and say so.
 
 ## Takeovers
 
