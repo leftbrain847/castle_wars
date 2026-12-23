@@ -12,8 +12,8 @@ export const BUILDINGS = {
   well:        { name: 'Well', what: 'Water for the town',          cost: 20,  work: 25,  r: 1.6, hp: 150,  homes: 0,  max: 3,  needs: [], spot: 'inside' },
   granary:     { name: 'Granary', what: 'Newcomers arrive faster',       cost: 35,  work: 45,  r: 3.4, hp: 220,  homes: 0,  max: 3,  needs: [], spot: 'inside', portable: true },
   market:      { name: 'Market', what: 'Earns a little XP',        cost: 50,  work: 50,  r: 3.7, hp: 160,  homes: 0,  max: 2,  needs: ['stage:stakes'], spot: 'inside', xpPerSec: 0.25 },
-  barracks:    { name: 'Barracks', what: 'Trains foot soldiers',      cost: 45,  work: 50,  r: 4.2, hp: 320,  homes: 0,  max: 3,  needs: [], spot: 'inside' },
-  range:       { name: 'Archery range', what: 'Trains archers', cost: 55,  work: 55,  r: 4.2, hp: 240,  homes: 0,  max: 3,  needs: ['barracks'], spot: 'inside' },
+  barracks:    { name: 'Barracks', what: 'Trains foot soldiers',      cost: 45,  work: 50,  r: 4.0, hp: 320,  homes: 0,  max: 3,  needs: [], spot: 'inside' },
+  range:       { name: 'Archery range', what: 'Trains archers', cost: 55,  work: 55,  r: 4.0, hp: 240,  homes: 0,  max: 3,  needs: ['barracks'], spot: 'inside' },
   stables:     { name: 'Stables', what: 'Trains horsemen',       cost: 110, work: 90,  r: 4.8, hp: 300,  homes: 0,  max: 2,  needs: ['stage:palisade', 'barracks'], spot: 'inside' },
   workshop:    { name: 'Workshop', what: 'Builds siege engines',      cost: 130, work: 100, r: 4.8, hp: 300,  homes: 0,  max: 2,  needs: ['stage:palisade'], spot: 'inside' },
   elephant_yard: { name: 'Elephant yard', what: 'Keeps war elephants', cost: 260, work: 150, r: 6.4, hp: 420, homes: 0, max: 1,  needs: ['stage:keep', 'stables'], spot: 'inside' },
@@ -67,14 +67,17 @@ export const TOWN = {
   startRing: 15,       // wide enough for a barracks beside the yurt
   startGates: 1,
 
+  walkway: 1.5,        // clear ground the town leaves itself when it picks the spot, if it can
+  forecourt: { long: 9, half: 3.5 }, // and the space it keeps open before the door of the yurt or keep
   gap: 1.0,            // clear ground between two footprints (wider than a person)
   lane: 3,             // clear way from each gate toward the middle
   square: 5,           // lanes stop this far from the middle
   gateApron: 4.8,      // ground kept free round each gate, for a gatehouse
   towerGap: 3,         // between two towers on a wall
   towerGateClear: 4,   // a wall tower stays this far along the wall from a gate
-  spotStep: 1.5,       // how finely the town looks for a free spot
-  wallGap: 1.6,        // clear ground between a footprint and a wall line
+  spotStep: 0.4,       // how finely the town looks for a free spot,
+  spotCoarse: 0.025,   // or this share of the ring if that is more, so a wide town is no slower to search
+  wallGap: 1.2,        // clear ground between a footprint and a wall line
   innerGap: 0.9,       // the same, beside an old inner wall
   maxSlope: 0.32,      // rise over run that can still be built on
   moatWidth: 8,        // ground a moat takes outside the wall

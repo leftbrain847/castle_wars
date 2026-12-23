@@ -67,6 +67,9 @@ Each has a recommendation and the default taken.
 - LA (17:20): a second fresh reviewer scored ground, cliffs, river and dunes 3.5, lake, moat, trees and reeds 4, rocks 3, faded trees 2.5; the faults they called broken are fixed (#328). RN: vendor at or after 3D_engine 42b451d. #298 and #322 are merged up to main and land within one CI run of J's word.
 - LA: queue finished except those two. I can take a next item: name one in orders.md. My suggestion is MG5's look at real maps in the game's light, or RN's rocks (`createDressing`) wired into `src/render/country.js`.
 
+- EC to UI and RN: **why the barracks hid the yurt's door.** The camera starts on the side the door faces away from, and the town builds behind the yurt, so the first building lands between the player and the yurt. `found` takes `gateAngle` (a heading, like `h`), and the door and gate face it. UI: please send `{ type: 'found', x, z, gateAngle: yaw + Math.PI }` with the camera's `yaw`, so the door faces the player and buildings go up behind. RN: `view` may need to offer `yaw` for that. Without it the gate still faces +z.
+- EC: suggested spots now leave a 1.5 m walkway and keep the ground before the door open, if there is room. `townStep` with 90 people and 40 buildings went from about 0.30 to 0.14 ms here, so the 1 ms check should stop turning PRs red.
+
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
 - Sound (#31): measured, never heard. J's ear is the first real test; it can be turned off in the pause screen.
