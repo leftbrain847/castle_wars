@@ -3,7 +3,7 @@ export const VIEW = {
   fov: 42, near: 0.5, far: 900,
   portrait: { hfov: 32, max: 56 },    // degrees: held upright, the lens widens up to `max` so the sides are not too thin (56 still keeps the sky out)
   dist: { start: 58, site: 210, min: 16, max: 300 },
-  pitch: { near: 0.52, far: 0.86 },   // radians down from level: low and close to the men, high over the map
+  pitch: { near: 0.52, far: 0.8 },   // radians down from level: low and close to the men, high over the map
   yaw: 0,
   // Ground between the eye and what it looks at: the camera rises until the view is clear, and after founding it also
   // looks for the side with the clearest view.
