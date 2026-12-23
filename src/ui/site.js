@@ -49,7 +49,7 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
     for (const f of facts) {
       const r = rows.find((q) => q.id === f.id);
       show(f.el, r);
-      if (r) { text(f.name, r.name); text(f.word, r.word); text(f.note, r.note); f.bar.style.visibility = f.id === 'ways' ? 'hidden' : ''; setVar(f.bar, '--v', r.strength); }
+      if (r) { text(f.name, r.name); text(f.word, r.word); text(f.note, r.note); f.bar.style.visibility = f.id === 'ways' || f.id === 'forest' ? 'hidden' : ''; setVar(f.bar, '--v', r.strength); }
     }
     text(verdict, siteVerdict(rep));
     show(list, rep.ok !== false && rows.length);

@@ -13,6 +13,8 @@ export function homesLine(c) {
   const out = c.people - c.homes;
   return out > 0 ? `${c.people} people, ${out} of them without a home` : `${c.people} people, homes for ${c.homes}`;
 }
+/** Title and advice for the town card. Space inside the walls is no comfort to people without a home. */
+export const moodWords = (c) => (c.people > c.homes && !UI.grow.nudgeAt.includes(moodOf(c)) ? UI.grow.homeless : UI.grow.moods[moodOf(c)]);
 export const outerRing = (castle) => castle.rings.reduce((a, r) => Math.max(a, r.r), 0);
 
 /** Slider limits for the next ring, or null when the wall can go no further. */
