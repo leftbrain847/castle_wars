@@ -2,16 +2,16 @@
 import { UI } from '../config/ui.js';
 import { h, text, show, flag } from './dom.js';
 import { icon } from './icons.js';
-import { attackLine, playerCastle } from './build_logic.js';
+import { attackLine, playerCastle, threat } from './build_logic.js';
 import { troubleCard } from './trouble.js';
 import { caravanLine, hasTown, moodOf, peopleText } from './grow_logic.js';
 
 export function statusBar({ root, rules, view, order, onPeople, onTrouble }) {
   const xp = h('b', { class: 'cw-num' }), folk = h('b', { class: 'cw-num' }), toast = h('p', { class: 'cw-card cw-toast', role: 'status' }), next = h('b', { class: 'cw-num' }), mood = h('span'), way = h('span', { class: 'cw-num' });
-  let caravan = null, worst = 0;
+  let game = null, caravan = null, worst = 0;
   const people = h('button', { class: 'cw-card cw-chip cw-people', type: 'button', onclick: () => onPeople() }, icon('person'), folk, mood);
   const road = h('button', { class: 'cw-card cw-chip', type: 'button', onclick: () => { if (caravan) view.lookAt(caravan.x, caravan.z); } }, icon('cart'), way);
-  const attack = h('div', { class: 'cw-card cw-chip cw-attack', role: 'status' }, icon('horn'), next);
+  const attack = h('button', { class: 'cw-card cw-chip cw-attack', type: 'button', onclick: () => { const at = game && threat(game); if (at) view.lookAt(at.x, at.z); } }, icon('horn'), next);
   const el = h('header', { class: 'cw-status' }, h('div', { class: 'cw-card cw-chip', 'aria-label': 'XP' }, icon('xp'), xp), people, attack, road, h('div', { class: 'cw-says' }, toast));
   show(toast, false);
   root.append(el);
@@ -39,9 +39,11 @@ export function statusBar({ root, rules, view, order, onPeople, onTrouble }) {
       }
       caravan = state.caravan;
       show(road, caravan); if (caravan) text(way, caravanLine(caravan));
+      game = state;
       const a = attackLine(state);
       show(attack, a.kind !== 'none'); text(next, a.text);
       flag(attack, 'soon', a.kind === 'soon'); flag(attack, 'now', a.kind === 'now');
+      attack.setAttribute('aria-label', threat(state) ? `${a.text}. Look there` : a.text); attack.disabled = !threat(state);
     },
     destroy() { el.remove(); },
   };

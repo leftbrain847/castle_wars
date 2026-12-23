@@ -32,6 +32,17 @@ export function foesLeft(units) {
   for (let i = 0; i < units.n; i++) if (units.kind[i] && units.side[i] !== 0 && units.hp[i] > 0) n++;
   return n;
 }
+/** Where the danger is: the enemy squad nearest your castle, or where the next attack was seen coming from. Null when there is none. */
+export function threat(state) {
+  const c = playerCastle(state);
+  let best = null, d = Infinity;
+  for (const q of state.squads) {
+    if (q.side === 0 || !(q.n > 0)) continue;
+    const e = c ? Math.hypot(q.x - c.x, q.z - c.z) : 0;
+    if (e < d) { d = e; best = q; }
+  }
+  return best ?? state.director?.coming?.points?.[0] ?? null;
+}
 /** What the top bar says about attacks: { kind: 'none' | 'next' | 'soon' | 'now', text, foes }. */
 export function attackLine(state, foes = foesLeft(state.units)) {
   if (foes) return { kind: 'now', text: `${foes} attacking` };

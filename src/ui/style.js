@@ -81,7 +81,7 @@ export const CSS = `
 .cw-ui .cw-chip{display:flex;align-items:center;gap:7px;height:44px;padding:0 13px 0 10px;border-radius:14px;pointer-events:none;white-space:nowrap}
 .cw-chip b{font-weight:750;font-size:18px}.cw-chip .cw-i{width:20px;height:20px;color:var(--team-lit)}
 .cw-attack b{font-size:15px;font-weight:650}
-.cw-attack.soon,.cw-attack.now{background:color-mix(in srgb,var(--foe) 72%,#12161b);color:#fff}.cw-attack.soon .cw-i,.cw-attack.now .cw-i{color:#fff}
+.cw-ui .cw-attack.soon,.cw-ui .cw-attack.now{background:color-mix(in srgb,var(--foe) 72%,#12161b);color:#fff}.cw-attack.soon .cw-i,.cw-attack.now .cw-i{color:#fff}
 .cw-toast{max-width:340px;padding:11px 16px;border-radius:14px;font-weight:600;pointer-events:none}.cw-says{flex-basis:100%}
 /* the corner: pause, speed, map */
 .cw-corner{position:absolute;right:var(--r);top:var(--t);width:104px;display:grid;grid-template-columns:1fr 1fr;gap:8px}

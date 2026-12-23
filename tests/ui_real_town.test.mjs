@@ -5,7 +5,7 @@ import { newGame, step } from '../src/sim/game.js';
 import * as town from '../src/town/index.js';
 import { BUILDINGS, RECRUITS } from '../src/config/town.js';
 import { ICONS } from '../src/ui/icons.js';
-import { playerCastle, sheetRows } from '../src/ui/build_logic.js';
+import { playerCastle, sheetRows, threat } from '../src/ui/build_logic.js';
 import { makeMap, siteReport } from '../src/map/index.js';
 import { siteRows, siteSearch } from '../src/ui/site_words.js';
 import { addSquad } from '../src/sim/state.js';
@@ -63,4 +63,14 @@ test('on a real map the best spots are strong, and the small ones are called sma
     for (const b of search.best) { const rows = siteRows(siteReport(map, b.x, b.z)); assert.equal(rows.length, 5); words.add(rows.find((r) => r.id === 'room').word); }
   }
   assert.ok(words.has('Tight') && words.size >= 3, [...words].join());
+});
+test('tapping the attack notice goes to the enemy nearest the castle, or to where the warning came from', () => {
+  const s = found();
+  assert.equal(threat(s), null);
+  s.director.coming = { points: [{ x: 200, z: -90 }] };
+  assert.deepEqual(threat(s), { x: 200, z: -90 });
+  addSquad(s, { side: 1, kind: 'spear', x: 150, z: 0 }); const near = addSquad(s, { side: 1, kind: 'spear', x: 60, z: 0 });
+  assert.equal(threat(s).id, near.id);
+  near.n = 0;
+  assert.equal(threat(s).x > 100, true, 'a fallen squad is no threat');
 });
