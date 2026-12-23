@@ -161,3 +161,8 @@ test('verdicts on made-up games', () => {
   assert.equal(verdict(game({ squadsLost: { us: 0, them: 4 } })), 'dull');
   assert.equal(verdict(game({ longestQuiet: 140 })), 'dull');
 });
+
+test('a keep that was never touched is not dull if the fighting cost squads', () => {
+  const r = { end: 'survived', waves: Array(8).fill({}), lowestKeep: 1, squadsLost: { us: 8, them: 20 }, longestQuiet: 40 };
+  assert.equal(verdict(r), 'fair');
+});
