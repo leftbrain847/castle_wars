@@ -1,5 +1,5 @@
 // Squads and flags: formation places, the anchor's march, and when a squad is fighting.
-import { SQUAD, WALL, ARCHERY, KIND_BY_ID } from '../config/battle.js';
+import { HOME_GUARD, SQUAD, WALL, ARCHERY, SIEGE, PATHS_PER_STEP, KIND_BY_ID } from '../config/battle.js';
 import { squadById, isAlive } from './state.js';
 import { ctx, isEnemy } from './ctx.js';
 import { enemyCastleAt } from './walls.js';
@@ -117,6 +117,7 @@ function plan(state, squad, info) {
   squad.x = from.x;
   squad.z = from.z;
   const find = state.systems.findPath;
+  squad.askedAt = null;
   const path = find ? find(state.map, from, flag, friendlyRings(state, squad.side)) : null;
   squad.path = (path?.length ? path : [flag]).map((p) => ({ x: p.x, z: p.z }));
   squad.leg = 0;
@@ -160,14 +161,27 @@ export function engageOf(kind) {
   return SQUAD.engageByKind[KIND_BY_ID[kind].name] ?? SQUAD.engage;
 }
 
-function isEngaged(squad, info) {
+/** A squad with no flag guards its castle: it goes for any enemy near the walls, whichever side they come from. */
+function guards(state, squad, foe, slack) {
+  for (let c = 0; c < state.castles.length; c++) {
+    const castle = state.castles[c];
+    if (castle.side !== squad.side || castle.keepHp <= 0 || !castle.rings.length) continue;
+    const { r } = castle.rings[castle.rings.length - 1];
+    if (Math.hypot(squad.x - castle.x, squad.z - castle.z) > r + HOME_GUARD.near) continue;
+    if (Math.hypot(foe.cx - castle.x, foe.cz - castle.z) - foe.rad <= r + HOME_GUARD.out + slack) return true;
+  }
+  return false;
+}
+
+function isEngaged(state, squad, info) {
   const kind = KIND_BY_ID[squad.kind];
   if (squad.broken || squad.order === 'fall_back' || info.foe < 0 || kind.reach <= 0) return false;
   const slack = squad.engaged ? SQUAD.chaseSlack : 0;
   if (squad.order === 'attack') return info.gap <= Math.max(kind.sight, engageOf(squad.kind)) + slack;
   if (squad.order === 'march') return info.gap <= engageOf(squad.kind) + slack;
-  const post = squad.flag ?? squad;
   const foe = ctx.info[info.foe];
+  if (!squad.flag && guards(state, squad, foe, slack)) return true;
+  const post = squad.flag ?? squad;
   const reach = kind.range ? kind.range.max + rangeBonus(ARCHERY.rangeHeightMax) : SQUAD.leash;
   return Math.hypot(foe.cx - post.x, foe.cz - post.z) - foe.rad <= reach + slack;
 }
@@ -188,8 +202,43 @@ function hunt(state, squad, info) {
   setFlag(state, squad.id, foe.cx, foe.cz, 'attack');
 }
 
+// Squads waiting for a path carry `askedAt` (saved), so the longest waiting goes first after a load too.
+const granted = [];
+let spare = 0;
+
+/** Hands this step's paths to those who have waited longest; ties go by the order of the squads. */
+function grantPaths(state) {
+  const { squads } = state;
+  granted.length = 0;
+  while (granted.length < PATHS_PER_STEP) {
+    let best = null;
+    for (let k = 0; k < squads.length; k++) {
+      const s = squads[k];
+      if (s.askedAt === null || s.askedAt === undefined || granted.includes(s)) continue;
+      if (!best || s.askedAt < best.askedAt) best = s;
+    }
+    if (!best) break;
+    granted.push(best);
+  }
+  spare = PATHS_PER_STEP - granted.length;
+}
+
+/** May this squad plan now? If not, it takes its place in the queue and stands for the moment. */
+function myTurn(state, squad) {
+  if (!state.systems.findPath || granted.includes(squad)) return true;
+  if ((squad.askedAt === null || squad.askedAt === undefined) && spare > 0) {
+    spare--;
+    return true;
+  }
+  squad.askedAt ??= state.t;
+  return false;
+}
+
 function march(state, squad, info, dt) {
-  if (stale(state, squad)) plan(state, squad, info);
+  if (stale(state, squad)) {
+    if (!myTurn(state, squad)) return;
+    plan(state, squad, info);
+  }
   advance(squad, dt);
   const behind = Math.hypot(info.cx - squad.x, info.cz - squad.z) > SQUAD.stuckGap;
   squad.stuck = behind ? squad.stuck + dt : 0;
@@ -198,11 +247,12 @@ function march(state, squad, info, dt) {
 /** One step of every squad's thinking; unit walking happens in fight.js. */
 export function updateSquads(state, dt) {
   const { squads } = state;
+  grantPaths(state);
   for (let k = 0; k < squads.length; k++) {
     const squad = squads[k];
     const info = ctx.info[k];
     if (!info.n) continue;
-    const engaged = isEngaged(squad, info);
+    const engaged = isEngaged(state, squad, info);
     const was = squad.engaged === true;
     squad.engaged = engaged;
     squad.siege = null;
@@ -217,6 +267,7 @@ export function updateSquads(state, dt) {
       squad.dealt = -1;
     }
     const moving = squad.order !== 'hold' && squad.flag !== null;
+    if (!moving || engaged) squad.askedAt = null; // no path wanted any more
     if (moving) squad.marching = true;
     else if (squad.marching) { // the order was withdrawn: stand where you are
       squad.marching = false;
@@ -237,8 +288,13 @@ export function updateSquads(state, dt) {
       const castle = enemyCastleAt(state, squad.side, squad.flag.x, squad.flag.z, 1);
       if (castle) squad.siege = castle.id;
     }
-    if (squad.order === 'attack' && !engaged && squad.siege === null && (!squad.flag || atEnd(squad))) {
+    const queued = squad.askedAt !== null && squad.askedAt !== undefined;
+    if (squad.order === 'attack' && !engaged && !queued && squad.siege === null && (!squad.flag || atEnd(squad))) {
       hunt(state, squad, info);
+    }
+    if (squad.siege !== null) {
+      squad.siegeSince ??= state.t;
+      if (state.t - squad.siegeSince > SIEGE.giveUpS) squad.morale = 0;
     }
   }
 }
@@ -251,6 +307,7 @@ export function finishSquads(state, waiting, dt) {
     const squad = squads[k];
     const info = ctx.info[k];
     if (!info.n || squad.broken || squad.engaged || squad.settled !== false) continue;
+    if (squad.askedAt !== null && squad.askedAt !== undefined) continue; // not set off yet
     if (squad.order !== 'hold' && !atEnd(squad)) continue;
     squad.wait = (squad.wait ?? 0) + dt;
     if (waiting[k] && squad.wait < SQUAD.settleS) continue;

@@ -10,6 +10,8 @@ export const ctx = {
   dmgBy: new Int16Array(UNIT_CAP), // side that struck
   pushX: new Float32Array(UNIT_CAP),
   pushZ: new Float32Array(UNIT_CAP),
+  knockX: new Float32Array(UNIT_CAP), // metres a blow throws a unit back, applied with the damage
+  knockZ: new Float32Array(UNIT_CAP),
   next: new Int32Array(UNIT_CAP),
   head: new Int32Array(1),
   cols: 1,
@@ -64,6 +66,8 @@ export function beginStep(state) {
     ctx.px[i] = u.x[i];
     ctx.pz[i] = u.z[i];
     ctx.dmg[i] = 0;
+    ctx.knockX[i] = 0;
+    ctx.knockZ[i] = 0;
     ctx.squadOf[i] = -1;
     if (!isAlive(u, i)) continue;
     const cell = cellOf(u.z[i]) * ctx.cols + cellOf(u.x[i]);
@@ -108,6 +112,19 @@ function findFoes(state) {
       if (!b.n || !isEnemy(state, squads[k].side, squads[j].side)) continue;
       const gap = Math.hypot(b.cx - a.cx, b.cz - a.cz) - a.rad - b.rad;
       if (gap < a.gap) { a.gap = gap; a.foe = j; }
+    }
+  }
+}
+
+/** Calls fn(state, j, distance, arg) for every unit within r of (x,z) as the step began. */
+export function eachNear(state, x, z, r, fn, arg) {
+  const { cols, head, next } = ctx;
+  for (let row = cellOf(z - r); row <= cellOf(z + r); row++) {
+    for (let col = cellOf(x - r); col <= cellOf(x + r); col++) {
+      for (let j = head[row * cols + col]; j >= 0; j = next[j]) {
+        const d = Math.hypot(ctx.px[j] - x, ctx.pz[j] - z);
+        if (d <= r && state.units.hp[j] > 0) fn(state, j, d, arg);
+      }
     }
   }
 }

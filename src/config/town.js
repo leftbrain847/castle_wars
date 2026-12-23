@@ -6,7 +6,7 @@ import { KINDS, WALL_HP } from './battle.js';
 // needs = finished buildings or a stage that must come first; portable = packs onto a cart.
 // spot: 'inside' (free ground inside the outer ring), 'ring' (snaps to the outer wall) or 'gate' (snaps to a gate).
 export const BUILDINGS = {
-  yurt:        { name: 'Yurt', what: 'The first home',          cost: 0,   work: 1,   r: 3.8, hp: 600,  homes: 8,  max: 1,  needs: [], portable: true, spot: 'inside', heart: true },
+  yurt:        { name: 'Yurt', what: 'The first home',          cost: 0,   work: 1,   r: 3.8, hp: 600,  homes: 12,  max: 1,  needs: [], portable: true, spot: 'inside', heart: true },
   tent:        { name: 'Tent', what: 'A home for three',          cost: 10,  work: 12,  r: 2.2, hp: 60,   homes: 3,  max: 30, needs: [], portable: true, spot: 'inside' },
   house:       { name: 'House', what: 'A solid home for eight',         cost: 25,  work: 40,  r: 3.6, hp: 180,  homes: 8,  max: 40, needs: ['stage:stakes'], spot: 'inside' },
   well:        { name: 'Well', what: 'Water for the town',          cost: 20,  work: 25,  r: 1.6, hp: 150,  homes: 0,  max: 3,  needs: [], spot: 'inside' },
@@ -45,7 +45,7 @@ export const STAGES = ['yurt', 'stakes', 'palisade', 'stone', 'keep', 'moat', 'g
 const price = (kind) => ({ cost: KINDS[kind].cost, squad: KINDS[kind].squad });
 // What a finished building lets a side field. Enemies read this same table.
 export const RECRUITS = {
-  spear:     { name: 'Spearmen',     what: 'Long spears that stop a charge.',        from: 'barracks',      ...price('spear') },
+  spear:     { name: 'Spearmen',     what: 'Long spears that stop a charge.',        from: 'barracks', ...price('spear') },
   sword:     { name: 'Swordsmen',    what: 'Tough fighters for close work.',         from: 'barracks',      ...price('sword'), needs: ['stage:palisade'] },
   archer:    { name: 'Archers',      what: 'Shoot from a long way off.',             from: 'range',         ...price('archer') },
   cavalry:   { name: 'Cavalry',      what: 'Fast riders that run down archers.',     from: 'stables',       ...price('cavalry') },
@@ -61,7 +61,8 @@ export const MUSTER = {
 };
 
 export const TOWN = {
-  startXp: 140,
+  startXp: 180,
+  xpPerFolk: 0.014,    // XP a second from each person housed beyond what the yurt or keep holds: a bigger town pays its way
   startFolk: 8,
   startRing: 15,       // wide enough for a barracks beside the yurt
   startGates: 1,
@@ -83,6 +84,8 @@ export const TOWN = {
     hammerSec: 6,      // hammering before the next trip for wood or stone
     hammerPerMetre: 1, // and at least this many seconds per metre from the middle
     perJob: 5,         // most builders on one job
+    amble: 7,          // how far they wander over open ground
+    farStroll: 0.15,   // chance of a stroll that means crossing a wall; the rest stay on their own side
     idleSec: [3, 9],   // stands about this long between strolls
     builders: 0.7,     // share of the town that will drop everything to build
     r: 0.35,
@@ -91,6 +94,7 @@ export const TOWN = {
     accel: 4,
     look: 1.8,         // how far ahead a walker starts to steer round something
     danger: 6,         // enemies this close outside the wall send people to the heart
+    flee: 35,          // townsfolk run from an enemy this close to them or to their work
     stuckSec: 3,       // no headway for this long and a walker tries the other way
     strollSec: 40,     // a wander that takes longer is dropped
     leaveSec: 60,      // people leaving are gone by now even if they are held up
@@ -114,12 +118,17 @@ export const TOWN = {
 
 export const CROWD = {
   arriveSec: 17,       // one newcomer this often while there is room
+  overHomes: 0.5,      // people keep coming until this share more than there are homes for
+  overLeast: 3,        // but always at least this many more
+  overSlow: 3,         // with every home full they come this many times slower, and slower still after that
+  growBy: 60,          // word gets round: at this many people newcomers come twice as fast
   granaryFaster: 0.2,  // each granary shortens the wait by this share
   granaryFloor: 0.4,   // the wait never drops below this share
   soldierReach: 40,    // soldiers this far outside the outer wall still take up room
   calmBy: 0.05,        // crowding must fall this far below a mood before it is announced again
   pathShare: 2.2,      // a footprint uses this many times its own area, for paths and yards
-  roughSleeper: 10,    // square metres taken by someone with no home
+  personSpace: 4,      // square metres each person takes up, housed or not
+  roughSleeper: 10,    // and this many more for someone with no home
   soldierSpace: 0.6,   // square metres taken by one soldier of this castle
   levels: [            // level = space used / flat ground inside the walls
     { at: 0,    mood: 'roomy',   buildSpeed: 1,    problemRate: 1 },
@@ -137,7 +146,8 @@ export const EXPAND = {
   costPerM: 0.25,      // marking out the new line; the wall itself is bought after
   minFlat: 0.35,       // share of the new ground that must be usable
   suggestStep: 10,     // the first step out; wider towns are offered wider ones, so big buildings fit between the walls
-  suggestShare: 0.65,  // later steps as a share of the ring they start from
+  suggestShare: 0.5,  // later steps as a share of the ring they start from
+  innerGate: 1.5,      // clear ground wanted beside a gate cut through an older wall
   secondGateAt: 30,    // a ring this wide gets a second gate
   gateTurn: 5,         // degrees a gate is nudged at a time to get off water or a cliff
   why: {

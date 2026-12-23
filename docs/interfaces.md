@@ -56,6 +56,7 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 - **Squads:** also `x, z, h` (where the squad is), `kind` (number), `n` (alive), `morale` 0..1. `order: 'hold'` with a flag means it has arrived.
 - **Rings** gain `segs`, hit points of 24 equal parts (part 0 starts at +z and they run toward +x). A part at 0 is a hole. `ring.hp` stays their sum.
 - **Battle events:** `clash`, `arrow_loose`, `arrow_hit`, `arrow_miss`, `wall_hit`, `breach`, `keep_hit`, `building_hit`, `building_down`, `death { kind, side, by }`, `xp`, `broken`, `rallied`. The noisy ones are limited per step.
+- **Siege and beasts:** a trebuchet's `act` is `load`, then `shoot`. Events: `stone_throw`, `stone_land { r }`, `charge`, `trample { panic? }`.
 - **Damage:** `damageHeart(state, castle, dmg)` and `damageBuilding(state, castle, building, dmg)` in `src/sim/walls.js`. A ring made without `segs` gets them on the next step; raising `ring.hp` mends the worst parts first.
 - **Making things:** `addSquad(state, { side, kind, x, z, h, count })`, `addUnit`, `emit(state, type, x, z, extra)`. Chance: `state.rng()`, `.range(a, b)`, `.int(n)`.
 - **Recruiting:** the town answers `{ ok, kind, count, x, z }` and the sim makes the squad. A side with no castle gives `x, z` and pays `KINDS[kind].cost` if the kind is in its `unlocked`.

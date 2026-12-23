@@ -70,12 +70,16 @@ export const SQUAD = Object.freeze({
   stuckGap: 10, stuckS: 4, // this far behind the anchor for this long: plan the path again
 });
 
+// Paths planned in one step, over all squads; the rest wait their turn, so a wave does not hitch the frame.
+export const PATHS_PER_STEP = 1;
+
 export const MOVE = Object.freeze({
   maxSlope: MAP.maxWalkSlope, // rise over run; steeper is not walkable
   climbSlow: 0.6, // share of speed lost at maxSlope
   runIn: 12, // melee units run the last metres
   push: 0.8, // share of an overlap removed per step
   maxPush: 0.5, // metres a step
+  big: 2, // radius from which friends give all the way
   dryStep: 1, dryRings: 40, // search for dry ground for a unit found in water
 });
 
@@ -92,9 +96,11 @@ export const FIGHT = Object.freeze({
 
 // attacker -> defender
 export const MATCHUP = Object.freeze({
-  spear: Object.freeze({ cavalry: 1.8, elephant: 1.6 }),
-  sword: Object.freeze({ spear: 1.4 }),
-  cavalry: Object.freeze({ archer: 1.7 }),
+  spear: Object.freeze({ cavalry: 1.5, elephant: 1.3 }),
+  sword: Object.freeze({ spear: 1.2, cavalry: 0.6, elephant: 0.45 }),
+  archer: Object.freeze({ elephant: 0.35, cavalry: 0.7 }),
+  cavalry: Object.freeze({ archer: 2, sword: 1.6, elephant: 0.9 }),
+  elephant: Object.freeze({ cavalry: 2.5, archer: 1.5, sword: 1.2 }),
 });
 
 export const ARCHERY = Object.freeze({
@@ -109,6 +115,7 @@ export const ARCHERY = Object.freeze({
   scatterMin: 0.5, scatterMax: 1.5,
   rangePerM: 2.5, rangeHeightMax: 8, // metres of range per metre of height, capped at this height
   hitNear: 0.35, // beyond the unit's radius
+  shrug: Object.freeze({ ram: 0.9, trebuchet: 0.5 }), // share of arrows that glance off
   stepBack: 5, // archers give ground to an enemy this close
   stepBackLeash: 14, // but no further than this from their squad
 });
@@ -120,8 +127,6 @@ export const WALL = Object.freeze({
   through: 2,
   arcStep: 0.35, // radians per waypoint when going round
   reach: 2, // extra reach against a wall, so a second rank can help
-  // share of a melee blow a wall takes
-  melee: Object.freeze({ stakes: 1, palisade: 0.6, stone: 0.15 }),
   onWallBand: 3, // inside the ring, this close to it, counts as on the wall
   hotS: 8, // a segment stays "attacked" this long
   wallHeight: 3,
@@ -140,6 +145,7 @@ export const MORALE = Object.freeze({
   near: 20, // radius for counting friends and foes
   outnumber: 1.5, outnumberPerS: 0.02, outnumberMax: 0.08,
   elephantNear: 15, elephantPerS: 0.04,
+  leaveGap: 60, // a broken squad with no home, this far from any enemy, is gone
   calm: 25, // no enemy this close
   quietS: 8, // and nobody lost for this long
   recoverPerS: 0.03,
@@ -148,6 +154,73 @@ export const MORALE = Object.freeze({
   fleeMaxS: 120,
 });
 
+const per = (stakes, palisade, stone) => Object.freeze({ stakes, palisade, stone });
+
+// share of a blow a wall takes, by the kind that strikes (others use `foot`)
+export const BLOWS = Object.freeze({
+  foot: per(0.0055, 0.0037, 0.0037),
+  cavalry: per(0.003, 0.0015, 0.001),
+  elephant: per(0.06, 0.035, 0.008),
+  ram: per(0.06, 0.042, 0.055),
+});
+
+export const SIEGE = Object.freeze({
+  loadShare: 0.75, // of the period; the rest is the throw
+  releaseAt: 0.3, // share of the throw at which the stone leaves
+  speed: 30, minFlight: 1.5,
+  height: 4,
+  splash: 5, falloff: 0.7, // share of the damage lost at the rim
+  scatter: 1, scatterPerM: 0.045, // metres off per metre thrown
+  settle: 0.8, settleMin: 0.3, sameSpot: 6, // each shot at one spot is this much tighter
+  wallNear: 2.5,
+  wall: per(0.6, 0.6, 0.2), // share of the stone's damage a wall takes
+  vsSiege: 2,
+  building: 0.6, keep: 0.6,
+  advance: 0.85, // an attacking engine closes to this share of its range
+  giveUpS: 750, // a squad this long at one siege loses heart and goes
+});
+
+export const CHARGE = Object.freeze({
+  run: 8, // metres at speed before a hit is a charge
+  bonus: 2.2,
+  fast: 1.2, // times walking pace counts as at speed
+  runIn: 30,
+  knock: 1.6,
+  light: Object.freeze(['spear', 'sword', 'archer', 'worker']),
+  braces: Object.freeze(['spear']),
+  braceFace: 0.4, // cosine: how squarely the spear must face the horse
+  braceDmg: 3, // the horse runs onto the point
+  through: 11, // metres ridden on before turning
+});
+
+export const BEAST = Object.freeze({
+  arc: 0.2, // cosine of the half angle trampled in front
+  trample: 4, // most men struck by one blow, besides the target
+  knock: 1.8,
+  foot: Object.freeze(['spear', 'sword', 'archer', 'captain', 'worker', 'cavalry']),
+  archerEvery: 2, archerRange: 35, archerDmg: 9,
+  panicBelow: 0.3, panicPerS: 0.2, panicS: 8, panicDmg: 25, panicEvery: 0.6, panicSight: 25,
+  fear: Object.freeze({ spear: 0.25, sword: 0.6, archer: 0.8, cavalry: 1.2, captain: 0.3, worker: 1 }),
+});
+
 export const EVENT_CAP = Object.freeze({
+  stone_throw: 4, stone_land: 4, charge: 3, trample: 2,
   clash: 4, arrow_loose: 4, arrow_hit: 4, arrow_miss: 4, wall_hit: 3, keep_hit: 2, building_hit: 3,
+});
+
+// Where new squads stand beside the castle.
+export const MUSTER_PLACE = Object.freeze({
+  halfMin: 3,      // a squad covers at least this far from its middle
+  halfShare: 0.75, // of spacing times the square root of its size
+  gap: 1.5,        // clear ground between two squads
+  along: 3,        // step along the circle while looking
+  rows: 5,         // circles to try, one behind the other
+  rowStep: 9,
+  maxSlope: 0.45,
+});
+
+// Squads with no flag guard the castle they stand by.
+export const HOME_GUARD = Object.freeze({
+  near: 45, // a squad this close to its own outer ring belongs to the guard
+  out: 30,  // it goes for enemies this far outside the ring
 });
