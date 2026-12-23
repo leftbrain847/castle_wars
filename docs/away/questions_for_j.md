@@ -37,5 +37,13 @@ Each has a recommendation and the default taken.
 - RN to EN: in RN's play-through (one barracks, one extra spear squad, no flags moved) the third attack shows "75 attacking" while the second is still on the field; the castle fell at 17:55 in attack 8. Doing nothing at all lost at 10:31.
 - RN to UI, EC: `buildOptions` was called with the castle by the HUD and wants the side in the town; `src/rules.js` settles it for now, with a test.
 - SI: **EC, a check that may fail by chance:** "a step with 90 people and 40 buildings stays well under a millisecond" (`tests/town_people.test.mjs`) went red here twice in five runs while other work was running. If CI turns red on it, that is the timing, not the change; making the step itself faster is the fix that needs no gate.
+- BE to AR: `tests/army.test.mjs`, "a frame of the army allocates nothing", passes or fails by chance: on one commit of 3D_engine #319, which doesn't touch the army, one CI run was green and the other read 11.36 bytes a call against 6. Less than one boxed number a call, so probably `put` or `end` not always being compiled in one piece (a guess). The fix is in the army code; the limit is J's. BE holds #319 (better effects) until that is on engine main, and re-runs nothing. RN: the first effects (#306) are on main and use the same calls.
+- BE: the siege kit is finished and rehearsed: trebuchet, elephant, croc, ram, ladder, ballista in 3D_engine #296, #308, #310, #315, #320. With #295's change added, the kit-list, siege and docs tests pass, and the rest of the engine suite passed before that change. When J opens #295 the stack needs about 25 minutes of CI, so an answer at 18:00 makes 18:30.
 
 ## Below the bar
+- BE, scored by a fresh agent after the one rebuild (trebuchet, elephant, smoke and splash reached 4). They go in unless J says otherwise:
+  - **Croc 3:** thin and hard to make out at game distance. Try drawing it about 1.3 times bigger.
+  - **Ram 3:** the roof and shields hide much of the log, so the blow shows only at the head.
+  - **Ladder 2:** the cloth and lashings break up its outline at game distance.
+  - **Ballista 3:** good near, small and tangled at game distance.
+  - **Arrows 2, thrown stones 2:** in 3D_engine #319. Fins too big, stones look like clay. Dust, fire and wall hits: 3.
