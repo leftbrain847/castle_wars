@@ -6,7 +6,7 @@ import { KINDS, WALL_HP } from './battle.js';
 // needs = finished buildings or a stage that must come first; portable = packs onto a cart.
 // spot: 'inside' (free ground inside the outer ring), 'ring' (snaps to the outer wall) or 'gate' (snaps to a gate).
 export const BUILDINGS = {
-  yurt:        { name: 'Yurt', what: 'The first home',          cost: 0,   work: 1,   r: 3.8, hp: 600,  homes: 8,  max: 1,  needs: [], portable: true, spot: 'inside', heart: true },
+  yurt:        { name: 'Yurt', what: 'The first home',          cost: 0,   work: 1,   r: 3.8, hp: 600,  homes: 12,  max: 1,  needs: [], portable: true, spot: 'inside', heart: true },
   tent:        { name: 'Tent', what: 'A home for three',          cost: 10,  work: 12,  r: 2.2, hp: 60,   homes: 3,  max: 30, needs: [], portable: true, spot: 'inside' },
   house:       { name: 'House', what: 'A solid home for eight',         cost: 25,  work: 40,  r: 3.6, hp: 180,  homes: 8,  max: 40, needs: ['stage:stakes'], spot: 'inside' },
   well:        { name: 'Well', what: 'Water for the town',          cost: 20,  work: 25,  r: 1.6, hp: 150,  homes: 0,  max: 3,  needs: [], spot: 'inside' },
@@ -62,7 +62,7 @@ export const MUSTER = {
 
 export const TOWN = {
   startXp: 180,
-  xpPerFolk: 0.014,    // XP a second from each person housed beyond the first startFolk: a bigger town pays its way
+  xpPerFolk: 0.014,    // XP a second from each person housed beyond what the yurt or keep holds: a bigger town pays its way
   startFolk: 8,
   startRing: 15,       // wide enough for a barracks beside the yurt
   startGates: 1,
@@ -94,6 +94,7 @@ export const TOWN = {
     accel: 4,
     look: 1.8,         // how far ahead a walker starts to steer round something
     danger: 6,         // enemies this close outside the wall send people to the heart
+    flee: 35,          // townsfolk run from an enemy this close to them or to their work
     stuckSec: 3,       // no headway for this long and a walker tries the other way
     strollSec: 40,     // a wander that takes longer is dropped
     leaveSec: 60,      // people leaving are gone by now even if they are held up
@@ -117,6 +118,9 @@ export const TOWN = {
 
 export const CROWD = {
   arriveSec: 17,       // one newcomer this often while there is room
+  overHomes: 0.5,      // people keep coming until this share more than there are homes for
+  overLeast: 3,        // but always at least this many more
+  overSlow: 3,         // with every home full they come this many times slower, and slower still after that
   growBy: 60,          // word gets round: at this many people newcomers come twice as fast
   granaryFaster: 0.2,  // each granary shortens the wait by this share
   granaryFloor: 0.4,   // the wait never drops below this share

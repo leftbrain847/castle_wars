@@ -123,3 +123,13 @@ test('housing newcomers earns XP; people sleeping rough earn none', () => {
   run(s, 10);
   assert.ok(s.sides[0].xp > 0.5, `${s.sides[0].xp}`);
 });
+test('a town with no new homes slows, then stops growing a little past its homes', () => {
+  const s = townGame();
+  const c = s.castles[0];
+  run(s, 60);
+  const early = c.town.people.length;
+  assert.ok(early > TOWN.startFolk, `${early} after a minute`);
+  run(s, 60 * 9);
+  const { people, homes } = crowding(c);
+  assert.ok(people > homes && people <= Math.ceil(homes * (1 + CROWD.overHomes)), `${people}/${homes}`);
+});
