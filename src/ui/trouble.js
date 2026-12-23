@@ -22,7 +22,7 @@ export function troubleCard({ parent, view, order, onTrouble = () => {} }) {
       show(el, p);
       if (!p) return;
       const [says, verb] = UI.problems[p.kind] ?? ['', 'Fix it'], cost = Math.ceil(p.cost ?? 0);
-      text(name, p.name ?? p.kind); text(line, p.what ?? says); text(fix, `${verb} · ${cost} XP`);
+      text(name, p.name ?? p.kind); text(line, `${p.what ?? says}${Number.isFinite(p.endsAt) ? ` ${Math.max(0, Math.ceil(p.endsAt - state.t))} s left.` : ''}`); text(fix, `${verb} · ${cost} XP`);
       fix.disabled = state.sides[0].xp < cost;
       show(left, Number.isFinite(p.endsAt));
       setVar(left, '--v', Math.max(0, Math.min(1, (p.endsAt - state.t) / Math.max(0.1, p.endsAt - began))).toFixed(2));

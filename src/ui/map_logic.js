@@ -11,6 +11,9 @@ export const compass = (dx, dz) => WINDS[Math.round((((Math.atan2(dx, dz) / (Mat
 export function attackNews(e, state) {
   if (e.type === 'age_opened') return `A new age: ${e.name}. Your enemies have it too.`;
   if (e.type === 'attack_over') return foesLeft(state.units) ? null : 'The attack is over.'; // one wave may end while another is still here
+  const mine = state.sides?.[0]?.castleId;
+  if (e.type === 'expanded' && e.castle === mine) return 'The new line is marked. Build a fence along it.';
+  if (e.type === 'moved' && e.castle === mine) return 'Your new camp is up.';
   if (e.type !== 'attack_coming') return null;
   const c = state.castles.find((q) => q.id === state.sides[0].castleId), size = UI.status.sizes[e.size] ?? '';
   return `A ${size ? size + ' ' : ''}force is coming${c ? ` from the ${compass(e.x - c.x, e.z - c.z)}` : ''}.`;
