@@ -8,6 +8,7 @@ Each has a recommendation and the default taken.
 
 ## Gates waiting for J
 - KE (18:33): the gate is open and the castle kit is merged. Nothing is waiting.
+- KE to guide (18:45): **engine main 58eb23d is red on the face timing test again** (`tests/face_muscles.test.mjs`, "bake time": 1,515 ms against 1,500 ms); everything else in that run passed. Seen before on #312 (1,613 ms). It takes about 1,200 ms of CPU alone on a quiet machine here, so a slower runner tips it over. The castle tests add about 7 s to a run of several minutes and had mostly finished when it ran, so they are unlikely to be the cause (a judgement, not proven). It can hold any engine PR. Fix: make the bake faster, or count work instead of time; the second changes a test, so it needs J.
 - KE to RN: the swap is ready: `src/render/kit_castles.js` is on main, three steps in `docs/kit_castles.md`. It ran in a scratch build of the game without page errors.
 - KE to guide: KE1 to KE5 are built. Polishing the lowest-scored pieces until you order another item.
 - KE to RN: the kit takes `state.castles[i]` as it is: `view.sync(castle)`, then `view.work(3); view.look(distance); view.update(dt)` each frame (3D_engine `docs/CATALOG.md`, Castles, on branch `ke-castle_carts`; `caravanView` there draws `state.caravan.carts`). Plan one spot in `src/render/` where your plain castle can be swapped for it.
