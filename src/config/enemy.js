@@ -47,7 +47,7 @@ export const ENEMY = {
   siegeMax: 2,           // most siege engines in one wave
   rearKinds: ['archer', 'trebuchet'],      // these wait a little behind at the rally point
 
-  richLikes: 1,          // with XP to spare and few places left, dearer soldiers are liked this much more
+  richLikes: 1.5,        // with XP to spare and few places left, dearer soldiers are liked this much more
 
   // Wave styles. `lead` is bought first and must be unlocked; `mix` weighs the rest.
   // `weight` is how often the style is picked. The same style never comes twice running if another fits.
@@ -104,6 +104,8 @@ export const CASTLES = {
   // all that the castles earn, plus this share of the ordinary income while any stands.
   // The waves leave that much in the purse.
   share: 0.25,
+  richAt: 600,           // with more than this left for attacks, the enemy puts more into its castles:
+  richPerMinute: 120,    // this much more each minute
   fundMax: 400,          // the most that budget saves up
 
   raises: { stakes: 'stakes', palisade: 'palisade', stone: 'stone', keep: 'keep', moat: 'moat', great_castle: 'great' },

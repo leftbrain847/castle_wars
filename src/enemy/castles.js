@@ -63,7 +63,9 @@ function earnCastles(state, side, fort, dt) {
   const base = Math.min(p.maxPerMinute, p.perMinute + (p.risePerMinute * (state.t - d.founded)) / 60);
   const own = fort.list.length * C.income;
   side.xp += (own * scale * dt) / 60;
-  fort.fund = Math.min(C.fundMax, fort.fund + ((own + base * C.share) * scale * dt) / 60);
+  // More in hand than the attacks can use: the rest goes into the castles.
+  const spare = side.xp - fort.fund > C.richAt ? C.richPerMinute : 0;
+  fort.fund = Math.min(C.fundMax, fort.fund + ((own + base * C.share + spare) * scale * dt) / 60);
 }
 
 /** End of the director's step, after the waves have bought: a new castle, garrisons, growth. */
