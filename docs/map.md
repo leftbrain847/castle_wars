@@ -65,3 +65,6 @@ A failed layout is retried with a derived seed. After `MAP.tries` the gentle fal
 | `score` | 0..1, 0 when refused: height, water, few ways and enough room, less for sprawling ground and for a first ring that hangs off it |
 
 The first call on a map prepares it (tens of milliseconds, once); later calls take about 0.1 ms or less on a desktop.
+
+## Seeing maps
+`node scripts/map_sheet.mjs out.png [first seed] [columns] [rows]` draws a sheet of maps from above: red dots are castle sites, the white one the best of them for a first castle. `tests/map_500.test.mjs` checks 500 maps can be played.
