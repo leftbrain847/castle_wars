@@ -80,7 +80,7 @@ export function buildOptions(state, sideId = 0) {
   if (!(castle.moat >= 1)) rows.push(row(state, castle, 'moat', 'walls'));
   if (castle.crocs < WORKS.crocs.max) rows.push(row(state, castle, 'crocs', 'walls'));
   if (!(castle.town.great >= 1)) rows.push(row(state, castle, 'great_castle', 'walls'));
-  return rows.concat(recruitOptions(state, sideId));
+  return rows.concat(recruitOptions(state, castle));
 }
 
 function findSpot(state, castle, order) {
