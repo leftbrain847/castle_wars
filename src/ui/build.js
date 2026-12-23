@@ -42,7 +42,7 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
     const can = rules.canPlace?.(state, playerCastle(state), placing.kind, x, z) ?? { ok: true };
     spot = { x: can.x ?? x, z: can.z ?? z, ok: can.ok !== false }; // the rules may snap it to a wall or gate
     marks.ghost = { kind: placing.kind, x: spot.x, z: spot.z, ok: spot.ok, ry: can.ry ?? 0 };
-    text(line, spot.ok ? `${placing.name}: here, or tap another spot` : reason(can.reason ?? can.why));
+    text(line, spot.ok ? `${placing.name}: here, or tap inside the ring` : reason(can.reason ?? can.why));
     yes.disabled = !spot.ok;
     flag(ghost, 'bad', !spot.ok); show(ghost, true);
   }
@@ -90,7 +90,8 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
         show(button, stocked && !placing);
       }
       if (open && (slow -= dt) <= 0) { slow = 1 / UI.update.slowHz; refresh(); }
-      if (placing) { const c = playerCastle(st); if (c) inside.draw(st.map, c.x, c.z, outerRing(c)); }
+      const own = playerCastle(st), bare = own && own.rings.length > 1 && own.rings.at(-1).wall === 'none' && !st.caravan; // a marked line with no wall yet stays in sight
+      if (own && (placing || bare)) inside.draw(st.map, own.x, own.z, outerRing(own)); else inside.hide();
       if (spot) place(ghost, spot.x, st.map.height(spot.x, spot.z), spot.z);
       const live = new Set();
       for (const b of playerCastle(st)?.buildings ?? []) {
