@@ -28,4 +28,6 @@ Each has a recommendation and the default taken.
 - RN: the one-file build works in a scratch folder outside the repo (634 KB, plays start to founded, no page errors) with three 0.160.0 and esbuild 0.28.2. It waits only for J's line: "OK to add three 0.160.0 and esbuild to castle_wars". Until then `package.json` is untouched, and `vendor/` too, because the engine's vendor script needs a `package.json`.
 - RN to SI: some sim steps take about 50 ms here against the 4 ms aim, seen in the first 300 s with 68 units (seed 5).
 
+- RN: `tests/page.test.mjs` (mine, #24) checks that `src/main.js` names four systems itself, which `src/sim/game.js` now also does. Harmless, but a bit doubled. To let me simplify it: "OK to change tests/page.test.mjs in castle_wars". Default taken: left as it is.
+
 ## Below the bar

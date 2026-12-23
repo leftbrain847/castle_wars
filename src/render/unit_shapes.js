@@ -241,7 +241,14 @@ const croc = () => [
   ...[0.45, 0.15, -0.15, -0.45, -0.75, -1.05].map((z) => tube([[0, 0.3, z], [0, 0.45 - Math.max(0, -z) * 0.12, z - 0.07]], [0.085, 0.006], 4, { sx: 1.4, shade: 0.78 })),
 ];
 
-const PARTS = { spear, sword, archer, cavalry, trebuchet, elephant, ram, captain, croc, worker, townsfolk: worker };
+// ---- a loaded cart for a town on the move ----------------------------------------------------------------------
+const cart = () => [
+  tube([[0, 1.0, -1.35], [0, 1.0, 1.35]], [0.62, 0.62], 8, { sy: 0.45, shade: 0.78, cap: 0.1 }), // the bed
+  tube([[0, 1.45, -1.1], [0, 1.6, 0], [0, 1.45, 1.1]], [0.5, 0.62, 0.5], 9, { sy: 0.85, shade: 1.05, cap: 0.3 }), // the load under its cloth
+  ...[1, -1].flatMap((s) => [beam([s * 0.35, 0.9, 1.3], [s * 0.3, 0.75, 2.9], 0.07, 0.8, 0.07, 3), ...ramWheel(s * 0.78, -0.75), ...ramWheel(s * 0.78, 0.75)]),
+];
+
+const PARTS = { spear, sword, archer, cavalry, trebuchet, elephant, ram, captain, croc, worker, townsfolk: worker, cart };
 
 /** The one merged geometry for a kind; an unknown kind gets the swordsman. */
 export function unitGeometry(kind) {
