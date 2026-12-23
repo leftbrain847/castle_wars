@@ -208,7 +208,7 @@ export const MOVE = {
 };
 
 export const PROBLEMS = {
-  firstAfter: 90, every: [90, 170],   // seconds from one ending to the next, shorter when crowded
+  firstAfter: 130, every: [90, 170],   // seconds from one ending to the next, shorter when crowded
   minGap: 75,          // but never sooner than this, however crowded
   retryAfter: 20,      // wait this long after a battle or a move before looking again
   quietRadius: 90,     // enemies this close to the castle count as an attack
@@ -218,7 +218,7 @@ export const PROBLEMS = {
   kinds: {
     fire:     { name: 'Fire',       what: 'Flames! Send buckets before it spreads.',   cost: 12, limit: 25, weight: 3,
                 burnShare: 0.6, heartFloor: 0.4, waterShare: 0.6, waterWithin: 25, fireproof: ['keep', 'tower', 'gatehouse', 'well'] },
-    thirst:   { name: 'Thirst',     what: 'The barrels are dry and everyone is parched.', cost: 10, limit: 45, weight: 3, leave: 3, waterWithin: 30 },
+    thirst:   { name: 'Thirst',     what: 'The barrels are dry and everyone is parched.', cost: 10, limit: 45, weight: 3, leave: 3, waterWithin: 60 },
     sickness: { name: 'Sickness',   what: 'A cough is going round. Fetch some herbs.',  cost: 14, limit: 40, weight: 2, minFolk: 10, lose: 2, slow: 0.6, slowFor: 30 },
     theft:    { name: 'Theft',      what: 'Light fingers in the stores! Hire a lookout.', cost: 6, limit: 25, weight: 2, minXp: 30, stealShare: 0.12, stealMax: 40 },
     feud:     { name: 'A feud',     what: 'Two families are squabbling. Buy them supper.', cost: 8, limit: 40, weight: 2, minFolk: 8, slow: 0.7, slowFor: 45 },
