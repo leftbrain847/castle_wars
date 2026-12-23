@@ -36,7 +36,7 @@ const levelIndex = (level) => {
 // Called several times a frame by the HUD: one pass over the buildings and no more.
 export function crowding(castle) {
   const { town, x, z } = castle;
-  const { r } = outerRing(castle);
+  const r = outerRing(castle)?.r ?? 0;
   let homes = 0;
   let used = 0;
   for (const b of castle.buildings) {
