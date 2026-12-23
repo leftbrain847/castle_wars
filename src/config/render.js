@@ -27,6 +27,11 @@ export const TREES = { max: 1400, every: 5.5, seeThrough: 0.34, clearNear: 26, l
   maxSlope: 0.8, seed: 41,
   keepClear: 4,       // metres of open ground round a castle's outer wall and buildings
 };
+export const COUNTRY = { // the engine's ground and woods
+  kinds: { sand: 1, shore: 0.85, bed: 0.6, rock: 1 }, // how strongly each of the map's kinds is painted
+  land: {},           // any of the engine's LAND settings
+  trees: { scale: 1, sink: 0.05, tall: 0.2, bush: 0.12, keepClear: 4, focus: 7, squad: 6, near: 24 }, // focus, squad: metres of trees that fade round the look point and round each squad
+};
 export const UNITS_LOOK = {
   cap: 1200,          // most figures of one kind drawn at once
   scale: 1.25,        // bigger than life against the castle, so they read on a phone (J's guide default)

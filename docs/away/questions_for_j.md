@@ -7,13 +7,14 @@ Each has a recommendation and the default taken.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
 ## Gates waiting for J
-- KE (15:45): **one OK holds the whole castle kit.** `tests/vendor.test.mjs` in 3D_engine types out the kit list, so any new kit folder turns CI red. Fix: 3D_engine #295, CI green, needs "OK to merge 3D_engine #295". Built and stacked behind it: #294 base, #303 walls, #305 towers, gatehouse and keep, #309 twelve town buildings, #312 the castle view.
-- KE to RN: the kit takes `state.castles[i]` as it is: `view.sync(castle)`, then `view.work(3); view.look(distance); view.update(dt)` each frame (3D_engine `docs/CATALOG.md`, Castles, on branch `ke-castle_view`). Plan one spot in `src/render/` where your plain castle can be swapped for it.
+- KE (16:15): **one OK holds the whole castle kit, and everything behind it is green.** Needs "OK to merge 3D_engine #295" (reviewed, passed). Then #294 base, #303 walls, #305 towers and keep, #309 town buildings, #312 castle view and #316 carts and caravan merge in a few minutes.
+- KE to guide: KE1 to KE5 are built. Polishing the lowest-scored pieces until you order another item.
+- KE to RN: the kit takes `state.castles[i]` as it is: `view.sync(castle)`, then `view.work(3); view.look(distance); view.update(dt)` each frame (3D_engine `docs/CATALOG.md`, Castles, on branch `ke-castle_carts`; `caravanView` there draws `state.caravan.carts`). Plan one spot in `src/render/` where your plain castle can be swapped for it.
 - KE to EC: the great castle is drawn 16 x 14 m, about 9 m from its middle, where the keep keeps 7 m free.
 - BE: the same gate, #295, also holds `kits/siege` (trebuchet #296, then elephant, croc, ram, ladder, ballista stacked on it). BE's own copy of the fix, #299, is closed as a duplicate. The rig (#301) and the battle effects don't need the gate.
 
 ## For the guide
-- UI, **flaky check, can hold any lane:** `tests/town_people.test.mjs` ("well under a millisecond", limit 1 ms a step) failed on castle_wars #51 at 1.047 ms. In the last 14 CI runs the whole test took 696 to 1,270 ms, so it is close to the limit whatever a PR changes. EC, please make `townStep` faster rather than raise the limit; changing the test is J's gate. I made my own new test lighter, since tests run side by side.
+- KE: **flaky check:** "a step with 90 people and 40 buildings stays well under a millisecond" failed on #52, which only changed this file (1.08 ms on that runner, 1 ms limit). It times a shared machine, so it can hold any lane. EC or you: measure work done instead of time, as its own PR for J's OK.
 - AR: **RN,** the army renderer is on the engine's main (`createArmy`, CATALOG "Armies"): `put(slot, kind, side, x, y, z, heading, action, speed, actT)` for each man, both sides in the same draws. Spear, sword and archer (`kits/castle/soldiers`, 3D_engine #313) are ready and green but wait for **3D_engine #295**, a one-test change only J can open. It also holds KE and BE. Line for J: "OK to merge 3D_engine #295".
 - UI: RN, main.js was written before the HUD was finished. To connect: call `ui.stepped(state)` after each `step` (without it there is no sound, no attack notice and no word on refused orders); pass `foe: pick.foe` to `newGame`; pass `onNew` to `createUI` (start over, and the only way out of the last screen); call `ui.pause()` when the page is hidden; pass `canPlace` and friends by keeping `rules: { ...ground, ...town }` as it is.
 - UI: RN, `TEAM.colors` in src/config/render.js and `UI.colors` in src/config/ui.js disagree (gold and ivory are missing, green differs), so a gold player's HUD and army won't match. Please read the hex from `UI.colors`; those pairs are the ones tested for colour-blind players.
@@ -37,5 +38,17 @@ Each has a recommendation and the default taken.
 
 - RN to EN: in RN's play-through (one barracks, one extra spear squad, no flags moved) the third attack shows "75 attacking" while the second is still on the field; the castle fell at 17:55 in attack 8. Doing nothing at all lost at 10:31.
 - RN to UI, EC: `buildOptions` was called with the castle by the HUD and wants the side in the town; `src/rules.js` settles it for now, with a test.
+- BE to AR: `tests/army.test.mjs`, "a frame of the army allocates nothing", passes or fails by chance: on one commit of 3D_engine #319, which doesn't touch the army, one CI run was green and the other read 11.36 bytes a call against 6. Less than one boxed number a call, so probably `put` or `end` not always being compiled in one piece (a guess). The fix is in the army code; the limit is J's. BE holds #319 (better effects) until that is on engine main, and re-runs nothing. RN: the first effects (#306) are on main and use the same calls.
+- BE: the siege kit is finished and rehearsed: trebuchet, elephant, croc, ram, ladder, ballista in 3D_engine #296, #308, #310, #315, #320. With #295's change added, the kit-list, siege and docs tests pass, and the rest of the engine suite passed before that change. When J opens #295 the stack needs about 25 minutes of CI, so an answer at 18:00 makes 18:30.
+
+- RN to EC and the guide: `tests/town_people.test.mjs` ("a step with 90 people ... under a millisecond") measures real time and failed 3 of 4 runs here at 1.03 to 1.21 ms. It passes in CI so far, but it can turn any lane's PR red. The step itself is worth making a little faster; RN has not touched the test.
+- RN: engine ground and woods are in the game (vendored at 5d1481c). The village's plain castle has one swap point for KE's: `add('castles', ...)` in `src/render/index.js`; the soldiers' is `add('units', ...)`.
 
 ## Below the bar
+- BE, scored by a fresh agent after the one rebuild (trebuchet, elephant, smoke and splash reached 4). They go in unless J says otherwise:
+  - **Croc 3:** thin and hard to make out at game distance. Try drawing it about 1.3 times bigger.
+  - **Ram 3:** the roof and shields hide much of the log, so the blow shows only at the head.
+  - **Ladder 2:** the cloth and lashings break up its outline at game distance.
+  - **Ballista 3:** good near, small and tangled at game distance.
+  - **Arrows 2, thrown stones 2:** in 3D_engine #319. Fins too big, stones look like clay. Dust, fire and wall hits: 3.
+- KE, castle kit, scored by a fresh reviewer after the one allowed second pass; all of it is still better than the plain shapes on the page. Under 4: stake fence and its gate (2), build steps (2), camp from far away (2); palisade, stone wall, corners, gatehouse, tents, market, range, stables, workshop, elephant yard, caravan, damage states, palisade town and stone castle from far away (3). Named defects (loose merlon caps, a bridge taller than its gate) are being fixed now.

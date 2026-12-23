@@ -5,7 +5,7 @@ One line per merge: time (ET) | lane | repo and PR | what.
 15:28 | SI | castle_wars (match runner) | headless fights, sieges and balance tables
 15:27 | EN | castle_wars #3 | enemies give orders like the player: interface
 15:29 | EN | castle_wars #13 | EN1 and EN3: waves bought from a purse, same unlocks as the player
-15:30 | EN | castle_wars (ages) | EN5: eight ages, data and clock only, not wired in
+15:30 | EN | castle_wars #15 | EN5: eight ages, data and clock only, not wired in
 15:25 | MG | castle_wars #9 | paths over ground and round walls, one arrow field per flag
 15:27 | MG | castle_wars #10 | fallen walls let attackers in, shut gates don't
 15:34 | MG | castle_wars #18 | the real random map, always playable; docs/map.md
@@ -24,6 +24,8 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 15:54 | MG | castle_wars #37 | MG4: where enemy castles can stand
 15:58 | MG | castle_wars #42 | MG2: siteReport, live on the choose-your-ground screen
 16:04 | MG | castle_wars #44 | MG5: 500 maps tested, and a sheet of map pictures
+16:08 | RN | castle_wars #47 | the whole loop: build, fight, lose, start again; build list fixed
+16:11 | EN | castle_wars (bots) | EN4: five bots play the player's side; scripts/bot_report.mjs prints dull and impossible starts
 15:20 | UI | castle_wars #4 | the HUD's calls and fields in docs/interfaces.md
 15:24 | UI | castle_wars #8 | UI1: colour pick and choose-your-ground
 15:28 | UI | castle_wars #12 | UI2: tap a squad, plant a flag
