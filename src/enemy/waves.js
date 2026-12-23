@@ -34,11 +34,18 @@ function canRaise(state, side, kinds) {
 export function warn(state, side, castle, kinds) {
   const d = state.director, wave = d.wave + 1, size = d.size;
   if (d.coming || state.t < d.nextAt - W.warn[size]) return;
-  if (!canRaise(state, side, kinds)) { d.nextAt = state.t + W.retry + W.warn[size]; return; }
+  if (stillFighting(d, state.t) || !canRaise(state, side, kinds)) { d.nextAt = state.t + W.retry + W.warn[size]; return; }
   d.nextAt = Math.max(d.nextAt, state.t + W.warn[size]);
   d.coming = { wave, size, points: musterPoints(d, state.map, castle, wave, size) };
   const { x, z } = d.coming.points[0];
   state.events.push({ type: 'attack_coming', x, z, size, wave, inSeconds: d.nextAt - state.t });
+}
+
+// One attack at a time: the next waits for the last to be beaten, but not for ever,
+// so a siege that drags on does not keep the player safe from the rest.
+function stillFighting(d, now) {
+  const last = d.waves[d.waves.length - 1];
+  return !!last && now - last.began < W.waitForLast;
 }
 
 function musterPoints(d, map, castle, wave, size) {

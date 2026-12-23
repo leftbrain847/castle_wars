@@ -41,3 +41,11 @@ test('a squad that stopped, or outlived its attack, is sent in again', () => {
   for (let t = 0; t < ENEMY.march.pushEvery + 1; t += 0.1) sent.push(...fakeStep(state).orders);
   assert.ok(sent.some((o) => o.type === 'flag' && o.squad === squad.id && o.order === 'attack'));
 });
+
+test('the next attack waits for the last to be beaten, but not for ever', () => {
+  const starts = (life) => run(newState(), 20, { life }).filter((s) => s.events.some((e) => e.type === 'attack_started')).map((s) => s.t);
+  const quick = starts(30), slow = starts(1e9);
+  assert.ok(quick[1] - quick[0] < ENEMY.waves.gap[1] + 1, 'a beaten attack holds nothing up');
+  assert.ok(slow[1] - slow[0] >= ENEMY.waves.waitForLast);
+  assert.ok(slow[1] - slow[0] < ENEMY.waves.waitForLast + ENEMY.waves.warn.large + ENEMY.waves.retry + 1, 'and it does come');
+});

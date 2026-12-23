@@ -22,12 +22,13 @@ export const ENEMY = {
   waves: {
     first: 75,           // first attack, this long after the castle is founded
     gap: [110, 135],     // then one attack every so often (random in this range)
+    waitForLast: 140,    // the next attack waits for the last one to be beaten, up to this long after it set out
     gapShrink: 3,        // each wave the gap gets this much shorter
     gapFloor: 80,        // but never shorter than this
     largeEvery: 4,       // every 4th wave is a large one
-    spend: { small: 0.5, large: 1 },       // share of the purse a wave may spend
+    spend: { small: 0.65, large: 1 },      // share of the purse a wave may spend
     squadsAtFirst: 2,    // most squads in wave 1
-    squadsPerWave: 0.75, // how fast that limit grows
+    squadsPerWave: 1.1,  // how fast that limit grows
     squadsMax: 14,       // most squads in any one wave
     squadsAlive: 18,     // most enemy squads alive at once
     soldiersAlive: 180,  // most enemy soldiers alive at once
