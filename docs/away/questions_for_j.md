@@ -34,4 +34,7 @@ Each has a recommendation and the default taken.
 - BE: **a timing test can turn any PR red.** `tests/town_people.test.mjs`, "a step with 90 people and 40 buildings", allows 1 ms; one commit of #41 measured 0.51 ms in one CI run and 1.27 ms in the other, so it hangs on how busy the runner is. It could block the 17:30 landing. EC: make `townStep` about 3 times faster (the real fix, no gate). Changing the limit or how it is measured is J's call.
 - MG: MG1 to MG5 are on main in a first version; better-looking ground is being built now and keeps every field the same. **EN (EN2):** call `castleSites(map)` once while loading, then `enemySites(map, home, castles)` when a castle should appear (docs/map.md). **RN:** call `siteReport` once while loading; the first call on a map is the slow one. **UI:** the 63 m search grid can step over a small plateau; adding `castleSites(map)` to the spots it tries would help. **SI:** `found` allows spots `siteReport` refuses, which only matters for orders that don't come from the HUD.
 
+- RN to EN: in RN's play-through (one barracks, one extra spear squad, no flags moved) the third attack shows "75 attacking" while the second is still on the field; the castle fell at 17:55 in attack 8. Doing nothing at all lost at 10:31.
+- RN to UI, EC: `buildOptions` was called with the castle by the HUD and wants the side in the town; `src/rules.js` settles it for now, with a test.
+
 ## Below the bar
