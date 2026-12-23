@@ -40,3 +40,4 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:50 | MG | castle_wars #62 | woods in real groups, slightly taller hills
 16:58 | MG | castle_wars (paths) | re-planning after a wall falls takes about half the time
 16:55 | LA | 3D_engine #327 | trees and rocks round two after a fresh review
+17:05 | KE | status | KE1 to KE5 built, scored, defects fixed; everything left is behind the 3D_engine #295 gate. On wake-ups, ready to land.
