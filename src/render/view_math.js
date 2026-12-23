@@ -162,6 +162,11 @@ export function createView(map, C = VIEW) {
       }
       return view.yaw + turn;
     },
+    /** How far back the camera must be for a circle of r metres to fit in a w by h picture, HUD margins included. */
+    distFor(r, w = lastW, h = lastH) {
+      const up = Math.tan(rad(fovFor(w, h)) / 2), across = up * (w / Math.max(1, h));
+      return clamp((r * C.fit) / Math.min(across, up), C.dist.min, C.dist.max);
+    },
     /** clear: also turn to the side from which no hill stands in the way. */
     goTo(x, z, { dist = view.dist, clear = false } = {}) {
       vx = vz = 0; hold.on = false; travelling = true;
