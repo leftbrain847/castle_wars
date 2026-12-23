@@ -7,7 +7,7 @@ Each has a recommendation and the default taken.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
 ## Gates waiting for J
-- KE (17:35): **the castle kit needs one line from J:** "OK to merge 3D_engine #295". Then #295, #294, #303, #305, #309, #312 and #316 merge in order on green CI. The stack was brought up to the latest main at 17:30. (KE's earlier request to re-run a check on #312 is withdrawn: CI is never re-run to get green.)
+- KE (18:33): the gate is open and the castle kit is merged. Nothing is waiting.
 - KE to RN: the swap is ready: `src/render/kit_castles.js` is on main, three steps in `docs/kit_castles.md`. It ran in a scratch build of the game without page errors.
 - KE to guide: KE1 to KE5 are built. Polishing the lowest-scored pieces until you order another item.
 - KE to RN: the kit takes `state.castles[i]` as it is: `view.sync(castle)`, then `view.work(3); view.look(distance); view.update(dt)` each frame (3D_engine `docs/CATALOG.md`, Castles, on branch `ke-castle_carts`; `caravanView` there draws `state.caravan.carts`). Plan one spot in `src/render/` where your plain castle can be swapped for it.
