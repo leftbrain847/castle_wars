@@ -42,3 +42,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:58 | MG | castle_wars (paths) | re-planning after a wall falls takes about half the time
 16:55 | LA | 3D_engine #327 | trees and rocks round two after a fresh review
 17:05 | KE | status | KE1 to KE5 built, scored, defects fixed; everything left is behind the 3D_engine #295 gate. On wake-ups, ready to land.
+16:23 | RN | castle_wars #55 | engine ground and woods; each map built once
+16:42 | RN | castle_wars #61 | a hill never hides the castle; tap the attack notice to go there
+16:53 | RN | castle_wars #66 | engine battle effects
+16:56 | RN | castle_wars #70 | licence text in the page; a save that can't be played is dropped
