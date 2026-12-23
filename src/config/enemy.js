@@ -75,3 +75,80 @@ export const ENEMY = {
     maxSlope: 0.6,       // steeper than this cannot be walked (rise over run)
   },
 };
+
+// Enemy castles: when they appear, how they grow and raid, and what taking one pays.
+export const CASTLES = {
+  first: 300,            // first enemy castle, this long after the player founds
+  every: [270, 330],     // then one about this often (random in this range)
+  max: 3,                // most enemy castles standing at once
+  retry: 45,             // no good spot, or the spot was refused: try again after this long
+
+  site: {
+    near: 150, far: 300,   // distance from the player's castle
+    edge: 40,              // kept this far inside the map's edge
+    apart: 100,            // room between two enemy castles
+    clear: 24,             // the ground must be dry and gentle out to this radius
+    maxSlope: 0.2,         // rise over run; steeper is not built on
+    choice: 3,             // picked from this many of the map's best sites
+    samples: 24,           // spots compared each time
+    highPull: 0.5,         // how much each metre of height favours a spot
+    forgetNear: 20,        // a refused spot is not tried again within this distance
+  },
+
+  income: 20,            // extra XP a minute each standing enemy castle earns its side
+
+  // Growth and garrisons have a budget of their own, so the waves are never starved:
+  // all that the castles earn, plus this share of the ordinary income while any stands.
+  // The waves leave that much in the purse.
+  share: 0.25,
+  fundMax: 400,          // the most that budget saves up
+
+  raises: { stakes: 'stakes', palisade: 'palisade', stone: 'stone', keep: 'keep', moat: 'moat', great_castle: 'great' },
+
+  grow: {
+    first: 20,           // first building, this long after the castle appears
+    every: 30,           // then at most one order this often
+    tries: 3,            // refused this many times, it moves on to the next thing
+    retry: 20,           // wait after a refusal; doubles with each refusal in a row
+    maxWait: 300,        // but never waits longer than this
+    patience: 240,       // gives up saving for one thing after this long
+    // In order, then round again. Names and prices are the town's (src/config/town.js).
+    plan: [
+      { kind: 'barracks' },
+      { kind: 'stakes' },
+      { kind: 'tent' },
+      { kind: 'watchtower' },
+      { kind: 'range' },
+      { kind: 'palisade' },
+      { kind: 'house' },
+      { kind: 'watchtower' },
+      { kind: 'expand', step: 10 },
+      { kind: 'stakes' },
+      { kind: 'workshop' },
+      { kind: 'stone' },
+      { kind: 'house' },
+      { kind: 'keep' },
+    ],
+  },
+
+  garrison: {
+    squads: 2,                          // squads kept beside each castle
+    kinds: ['spear', 'archer', 'sword'], // taken in turn, skipping the locked ones
+    every: 30,                          // wait between two recruits at one castle
+    out: 8,                             // they stand this far outside the outer ring
+  },
+
+  raid: {
+    chance: 0.5,         // a small wave sets out from an enemy castle instead of the map's edge
+    out: 20,             // gathering this far outside its ring
+    join: 1,             // garrison squads from each castle that march with a large wave
+  },
+
+  jackpot: {
+    base: 150,           // XP for taking an enemy castle
+    perStage: 75,        // plus this for each stage it had grown
+    purseShare: 0.35,    // plus this share of the enemy's purse, taken from them
+  },
+
+  ruinsKept: 8,          // fallen castles remembered for drawing
+};

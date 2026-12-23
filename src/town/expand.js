@@ -1,5 +1,5 @@
 // Drawing the next ring outward. The old ring stays as an inner wall.
-import { CROWD, EXPAND, TOWN } from '../config/town.js';
+import { BUILDINGS, CROWD, EXPAND, TOWN } from '../config/town.js';
 import { measureGround } from './crowd.js';
 import { buildable, dist, emit, makeRing, no, ok, outerRing, pay, ringLength, sideOf } from './util.js';
 
@@ -86,6 +86,16 @@ function newGates(map, castle, r) {
   return gates;
 }
 
+// A new way out needs a way through the older walls too, or the town walks right round them.
+function openInner(map, castle, ring, gates) {
+  for (const gate of gates) {
+    if (ring.gates.some((g) => Math.cos(g - gate) > 0.5) || !gateGround(map, castle, ring.r, gate)) continue;
+    const x = castle.x + Math.sin(gate) * ring.r, z = castle.z + Math.cos(gate) * ring.r;
+    if (castle.buildings.some((b) => dist(b.x, b.z, x, z) < BUILDINGS[b.kind].r + EXPAND.innerGate)) continue;
+    ring.gates.push(gate);
+  }
+}
+
 const clearsMoat = (castle) => outerRing(castle).r + TOWN.moatWidth + EXPAND.minStep;
 
 function defaultRadius(castle) {
@@ -159,6 +169,7 @@ export function expand(state, castle, r) {
     outerRing(castle).moat = true; // it stays as an inner moat; the new wall starts dry
     castle.moat = 0;
   }
+  for (const ring of castle.rings) openInner(state.map, castle, ring, gates);
   castle.rings.push(makeRing(want, gates));
   measureGround(state, castle);
   emit(state, 'expanded', castle.x, castle.z, { castle: castle.id, r: want });
