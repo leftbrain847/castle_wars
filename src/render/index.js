@@ -12,10 +12,13 @@ import { createFolk } from './folk.js';
 import { createEffects } from './effects.js';
 import { createCountry, createWoods } from './country.js';
 import { waterLevelOf } from './land_mesh.js';
-import { createStrongholds } from './strongholds.js';
+import { createCastles } from './kit_castles.js';
 import { createLight } from './light.js';
 
 const isPhone = () => { try { return matchMedia('(max-width: 940px)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent); } catch { return false; } };
+
+// drawn once behind the title and taken away, so the first castle finds its shaders ready
+const TENT = { castles: [{ id: -1, side: 0, x: 0, z: 0, rings: [], buildings: [{ id: 1, kind: 'tent', x: 0, z: 0, ry: 0, done: 1, hp: 60 }], town: { work: [] } }], units: { n: 0 } };
 
 /** Each piece is made by one entry, in order, so a loading screen can show progress and leave a frame between them. */
 export function pictureSteps({ canvas, state, names, from = null, phone = isPhone() }) {
@@ -32,7 +35,7 @@ export function pictureSteps({ canvas, state, names, from = null, phone = isPhon
     }],
     ['Raising the hills', () => { if (!same) add('land', createCountry(state.map)); }],
     ['Planting the forest', () => { if (!same) add('trees', createWoods(state.map)); P.trees.clear(state.castles); }],
-    ['Building walls', () => { add('castles', createStrongholds({ map: state.map, sides: state.sides })); P.castles.update(state); }],
+    ['Building walls', () => { add('castles', createCastles({ map: state.map, sides: state.sides })); P.castles.update(state.castles.length ? state : TENT); }],
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
       add('units', createArmies({ files: SOLDIER_DATA, kinds: names.kindList, acts: names.acts, blows: names.blows, sides: state.sides, waterLevel: waterLevelOf(state.map, LAND_LOOK), slots: state.units.x.length, folkSlots: FOLK.cap }));
@@ -66,8 +69,9 @@ export function createPicture({ P, scene }) {
       P.blend.at(alpha, dt, out);
       P.land.update(camera, t); P.trees.update(focus, camera, dt, state.squads); P.light.update(focus, view.dist);
       P.folkBlend.at(alpha, dt, near); P.units.draw(out, state.units.n, state.units, near, P.folk.slots, dt, camera, h);
-      P.castles.draw(dt, camera, state.caravan, state.castles.find((c) => c.id === state.caravan?.castle)?.side ?? 0, first); first = false; P.effects.update(state.shots, alpha, dt, state.units);
+      P.castles.frame(camera, dt); P.effects.update(state.shots, alpha, dt, state.units);
       renderer.render(scene, camera);
+      if (first) { first = false; P.castles.update(state); } // the tent behind the title has done its work
     },
     pick: (px, py) => rayGround(px, py, w, h, P.map, {}, view),
 /** next: the state the following picture will show; the ground is kept when it is the same map. The renderer always is. */

@@ -43,7 +43,7 @@ export const TOY_TREES = {
   fadeRate: 5, // per second
   leaf: { px: 128, metres: 1.4, depth: 0.16 }, // the leaf-clump mottle on the crowns: texture size, size of one tile, strength
   sway: 0.09, swaySpeed: 1.3, // metres at the top of the crown; radians per second
-  patch: { color: '#1c2112', alpha: 0.42, radius: 1.05, lift: 0.1, bias: 0.15 }, // bias: metres toward the camera in depth only
+  patch: { color: '#1c2112', alpha: 0.42, radius: 1.05, lift: 0.1, bias: 0.15, rough: [0.3, 0.6], steep: [0.5, 0.9], fade: 0.85 }, // bias: metres toward the camera in depth only; rough (m of bulge) and steep (slope): where it shrinks to nothing; fade: how much of it goes with a see-through crown
 };
 
 const rand = (seed) => { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -304,12 +304,14 @@ if ( ttC.w < -0.5 ) { // the contact patch lies along the ground
   vec2 ttW = mat2( instanceMatrix[ 0 ].x, instanceMatrix[ 0 ].z, instanceMatrix[ 2 ].x, instanceMatrix[ 2 ].z ) * transformed.xz;
   float ttBump = fract( aTree.x ); // the ground stands this far above the slope's plane somewhere under the patch
   transformed.y += ( dot( ttW, aTree.zw ) + ttBump ) / length( instanceMatrix[ 1 ].xyz );
-  vTree = vec4( 1.0 / ( 1.0 + 1.5 * ttBump + 2.0 * max( 0.0, length( aTree.zw ) - 0.2 ) ), 0.0, 0.0, -1.0 ); // fainter on rough or steep ground
+  float ttRough = max( smoothstep( uPatchEnd.x, uPatchEnd.y, ttBump ), smoothstep( uPatchEnd.z, uPatchEnd.w, length( aTree.zw ) ) );
+  transformed *= 1.0 - ttRough; // on a cliff's edge a flat patch would stand out in the air
+  vTree = vec4( ( 1.0 - uPatchFade * aTree.y ) / ( 1.0 + 1.5 * ttBump + 2.0 * max( 0.0, length( aTree.zw ) - 0.2 ) ), 0.0, 0.0, -1.0 ); // fainter on rough or steep ground, and under a crown you can see through
 }`).replace('#include <project_vertex>', `#include <project_vertex>
 if ( ttC.w < -0.5 ) { // nearer in depth only, so small rises in the ground don't cut the patch
   mvPosition.xyz *= 1.0 - uBias / length( mvPosition.xyz );
   gl_Position = projectionMatrix * mvPosition;
-}`).replace('#include <common>', '#include <common>\nuniform float uBias; uniform float uDrift; uniform float uClump; uniform float uLeafScale; varying vec3 vLeaf; varying vec3 vLeafN;');
+}`).replace('#include <common>', '#include <common>\nuniform float uBias; uniform vec4 uPatchEnd; uniform float uPatchFade; uniform float uDrift; uniform float uClump; uniform float uLeafScale; varying vec3 vLeaf; varying vec3 vLeafN;');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\nuniform vec4 uPatch; uniform sampler2D uLeaf; uniform float uLeafDepth; varying vec3 vLeaf; varying vec3 vLeafN;\nuniform float uRim; varying vec4 vTree; varying float vFade; varying vec2 vPatch; varying vec3 vGhost;`)
     .replace('#include <color_fragment>', `#include <color_fragment>
@@ -392,12 +394,12 @@ export function createToyTrees(list = [], { seed = 1, config, cap = Math.max(204
   C.levels.forEach((L, l) => plans.forEach((p, i) => shapeInto(p, L, tops[l], data, width, (l * shapes + i) * 4, C, C.squat.share[l])));
   const texture = new THREE.DataTexture(data, width, rows, THREE.RGBAFormat, THREE.FloatType); texture.needsUpdate = true;
 
-  const uniforms = { uShape: { value: texture }, uTime: { value: 0 }, uSway: { value: new THREE.Vector2(C.sway, C.swaySpeed) }, uDrift: { value: C.drift }, uClump: { value: C.clumpDrift }, uRim: { value: C.rim }, uPatch: { value: new THREE.Vector4() }, uBias: { value: C.patch.bias }, uLeaf: { value: leafTexture(C.leaf.px, seed) }, uLeafScale: { value: 1 / C.leaf.metres }, uLeafDepth: { value: C.leaf.depth } };
+  const uniforms = { uShape: { value: texture }, uTime: { value: 0 }, uSway: { value: new THREE.Vector2(C.sway, C.swaySpeed) }, uDrift: { value: C.drift }, uClump: { value: C.clumpDrift }, uRim: { value: C.rim }, uPatch: { value: new THREE.Vector4() }, uBias: { value: C.patch.bias }, uPatchEnd: { value: new THREE.Vector4(...C.patch.rough, ...C.patch.steep) }, uPatchFade: { value: C.patch.fade }, uLeaf: { value: leafTexture(C.leaf.px, seed) }, uLeafScale: { value: 1 / C.leaf.metres }, uLeafDepth: { value: C.leaf.depth } };
   const pc = new THREE.Color(C.patch.color); uniforms.uPatch.value.set(pc.r, pc.g, pc.b, C.patch.alpha);
   // Blended but kept in the opaque pass, after the ground and the units (renderOrder): see-through crowns and the soft
   // contact patch mix into what is already there.
   const material = new THREE.MeshStandardMaterial({ roughness: 0.94, metalness: 0, envMapIntensity: 0.55, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
-  material.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms); material.customProgramCacheKey = () => 'toy_trees_2';
+  material.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms); material.customProgramCacheKey = () => 'toy_trees_3';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms, true); depth.customProgramCacheKey = () => 'toy_trees_depth_2';
 

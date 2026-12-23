@@ -96,4 +96,3 @@ export const EFFECTS = {
 };
 
 export const ARMIES = { scale: 1.25, tris: { foot: 130000, riders: 50000, people: 50000 } }; // the triangles each may use before the farthest get simpler
-export const CASTLES = { workMs: 3, towers: 2, cartHp: 160, heartHp: 700, gateShutsAt: 30 }; // ms a frame for new pieces; a round tower on every second corner of a stone ring; metres outside the wall at which an enemy shuts the gates

@@ -19,7 +19,7 @@ export const DRESSING = {
   bladeBase: 0.5,                   // how dark a blade is at the root (the tip is 1.14)
   highFrom: 7, highTo: 15,          // grass tufts turn to the high tone between these heights (m), as the ground does
   // scattering
-  family: { foot: 11, rim: 14, open: 40, chance: 0.85 }, // metres between family centres: cliff foot, plateau rim, open grass
+  family: { steep: 0.6, foot: 11, rim: 14, open: 40, chance: 0.85 }, // metres between family centres: cliff foot, plateau rim, open grass
   cliffRise: 5,                     // a cliff rises or falls at least this much (m) within cliffReach
   cliffReach: 5,
   reeds: { above: 0.4, below: 0.5, patch: 0.57 },          // depth band round the water line (m); share of shore with reeds
@@ -34,7 +34,7 @@ export const DRESSING = {
   shadowFrom: 1.0,                  // boulders this big (m) cast shadows
   hold: 0.1, cell: 32, cullPad: 10, moveStep: 2.5, turnStep: 0.035,
   sway: 0.13, swaySpeed: 1.7,
-  patch: { color: '#20231a', alpha: 0.48, radius: 1.45, lift: 0.07, from: 0.5 }, // from: smaller stones (m) have no contact patch
+  patch: { color: '#20231a', alpha: 0.48, radius: 1.45, lift: 0.07, from: 0.5, steep: [0.4, 0.7] }, // from: smaller stones (m) have no contact patch; steep: ground slope over which it shrinks to nothing
   grain: { px: 128, metres: 1.7, depth: 0.55 },
 };
 
@@ -88,7 +88,7 @@ export function scatterDressing(grid, { waterLevel = -1.2, sand = null, path = n
       const s = i === 0 ? big : i < 3 ? big * (0.4 + 0.2 * R()) : big * (0.12 + 0.18 * R());
       const a = turn + i * 2.39996, d = i === 0 ? 0 : big * (0.95 + 0.25 * (i > 2) + 0.7 * R());
       const px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
-      if (!free(px, pz) || wet(px, pz) || Math.hypot(...slopes(px, pz)) > 0.9 || Math.abs(height(px, pz) - height(x, z)) > 2.5 + Math.hypot(gx, gz) * d) continue;
+      if (!free(px, pz) || wet(px, pz) || Math.hypot(...slopes(px, pz)) > C.family.steep || Math.abs(height(px, pz) - height(x, z)) > 2.5 + Math.hypot(gx, gz) * d) continue;
       push('boulder', px, pz, s, R, { sink: (i === 0 ? 0.1 : R() < 0.3 ? 0.34 : 0.12) + Math.min(0.2, Math.hypot(...slopes(px, pz)) * 0.45) });
     }
   };
@@ -278,7 +278,7 @@ function grainTexture(px, seed) {
 }
 
 const VERT_HEAD = /* glsl */`
-uniform highp sampler2D uShape; uniform float uTime; uniform vec2 uSway; uniform float uReach; uniform float uSoft; uniform float uPatchFrom;
+uniform highp sampler2D uShape; uniform float uTime; uniform vec2 uSway; uniform float uReach; uniform float uSoft; uniform float uPatchFrom; uniform vec2 uPatchSteep;
 attribute vec4 aData; // row, gone beyond (m), ground slope x, z
 attribute vec4 aLook; // colour; w: moss (the fraction) and, in whole hundredths, how far the stone is sunk
 `;
@@ -294,6 +294,7 @@ if ( ldK.y > 3.5 ) { // the contact patch lies along the ground, above the sunk 
   vec2 ldW = mat2( instanceMatrix[ 0 ].x, instanceMatrix[ 0 ].z, instanceMatrix[ 2 ].x, instanceMatrix[ 2 ].z ) * transformed.xz;
   transformed.y += dot( ldW, aData.zw ) / sqrt( ldScale2 ) + floor( aLook.w ) * 0.01;
   if ( ldScale2 < uPatchFrom * uPatchFrom ) transformed = vec3( 0.0 );
+  transformed *= 1.0 - smoothstep( uPatchSteep.x, uPatchSteep.y, length( aData.zw ) ); // on a cliff's edge a flat patch would stand out in the air
 }
 if ( ldP.w > 0.0 ) {
   float ldPh = uTime * uSway.y + ldAt.x * 0.21 + ldAt.z * 0.17;
@@ -363,16 +364,16 @@ export function createDressing(list = [], { seed = 1, config, cap = Math.max(256
   const colour = (hex) => new THREE.Color(hex);
   const uniforms = {
     uShape: { value: texture }, uTime: { value: 0 }, uSway: { value: new THREE.Vector2(C.sway, C.swaySpeed) }, uReach: { value: 1 }, uSoft: { value: C.fade.soft }, uEye: { value: new THREE.Vector3() },
-    uMoss: { value: colour(C.colors.moss) }, uMossShare: { value: C.mossShare }, uPatchFrom: { value: C.patch.from }, uSeedTone: { value: colour(C.colors.seed) }, uSpeck: { value: colour(C.colors.speck) },
+    uMoss: { value: colour(C.colors.moss) }, uMossShare: { value: C.mossShare }, uPatchFrom: { value: C.patch.from }, uPatchSteep: { value: new THREE.Vector2(...C.patch.steep) }, uSeedTone: { value: colour(C.colors.seed) }, uSpeck: { value: colour(C.colors.speck) },
     uGrain: { value: grainTexture(C.grain.px, seed) }, uGrainScale: { value: 1 / C.grain.metres }, uGrainDepth: { value: C.grain.depth }, uPatch: { value: new THREE.Vector4() },
   };
   const pc = colour(C.patch.color); uniforms.uPatch.value.set(pc.r, pc.g, pc.b, C.patch.alpha);
   // blended in the opaque pass, after the ground: the soft patch mixes into it, everything else writes alpha 1
   const material = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
-  material.onBeforeCompile = (s) => patchDressingShader(s, uniforms); material.customProgramCacheKey = () => 'land_dressing_2';
+  material.onBeforeCompile = (s) => patchDressingShader(s, uniforms); material.customProgramCacheKey = () => 'land_dressing_3';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  depth.onBeforeCompile = (s) => patchDressingShader(s, uniforms, true); depth.customProgramCacheKey = () => 'land_dressing_depth_2';
+  depth.onBeforeCompile = (s) => patchDressingShader(s, uniforms, true); depth.customProgramCacheKey = () => 'land_dressing_depth_3';
 
   // ---- the items, in typed arrays
   const N = Math.min(cap, list.length), px = new Float32Array(N), pz = new Float32Array(N), py = new Float32Array(N), size = new Float32Array(N), gone = new Float32Array(N);
