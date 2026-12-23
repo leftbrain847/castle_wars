@@ -23,13 +23,16 @@ export function gather(u, i, dt) {
   else if (u.speed[i] === 0 && u.act[i] !== ACT.attack) u.runup[i] = 0;
 }
 
-/** Is t a spear standing and facing i? */
-function braced(u, i, t) {
+/** Is t a spear standing, facing i itself or with its squad's front toward it? */
+function braced(state, i, t) {
+  const u = state.units;
   if (!CHARGE.braces.includes(KIND_BY_ID[u.kind[t]].name) || u.speed[t] > 0) return false;
   const dx = u.x[i] - ctx.px[t];
   const dz = u.z[i] - ctx.pz[t];
   const d = Math.hypot(dx, dz) || 1;
-  return (Math.sin(u.h[t]) * dx + Math.cos(u.h[t]) * dz) / d >= CHARGE.braceFace;
+  if ((Math.sin(u.h[t]) * dx + Math.cos(u.h[t]) * dz) / d >= CHARGE.braceFace) return true;
+  const squad = state.squads[ctx.squadOf[t]];
+  return squad !== undefined && (Math.sin(squad.h) * dx + Math.cos(squad.h) * dz) / d >= CHARGE.braceFace;
 }
 
 /** A hit after a long enough run is a charge: true when it was one (or was stopped by spears). */
@@ -40,7 +43,7 @@ export function charges(state, i, t, strike) {
   u.speed[i] = 0;
   u.act[i] = ACT.attack;
   u.actT[i] = KIND_BY_ID[u.kind[i]].period * 0.5; // the blow has landed: this is the follow through
-  if (braced(u, i, t)) {
+  if (braced(state, i, t)) {
     // the horse runs onto the point and stops dead
     ctx.dmg[i] += KIND_BY_ID[u.kind[t]].dmg * CHARGE.braceDmg;
     ctx.dmgBy[i] = u.side[t];

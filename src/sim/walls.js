@@ -2,6 +2,7 @@
 import { WALL, BLOWS, WALL_SEGS, WALL_HP, KIND_BY_ID } from '../config/battle.js';
 import { damageRing, segAt, emit } from './state.js';
 import { emitCapped, isEnemy } from './ctx.js';
+import { moatOf, moatBlocks, moatWay, isWet } from './moat.js';
 
 const TAU = Math.PI * 2;
 const NEVER = -1000;
@@ -69,6 +70,7 @@ export function passable(state, castle, ring, side, angle) {
 
 /** Whether a move from a to b crosses a wall it may not. Returns true when blocked. */
 export function blocked(state, side, ax, az, bx, bz) {
+  if (moatBlocks(state, ax, az, bx, bz)) return true;
   const { castles } = state;
   for (let c = 0; c < castles.length; c++) {
     const castle = castles[c];
@@ -101,18 +103,42 @@ export function walledOff(state, ax, az, bx, bz) {
   return false;
 }
 
-/** The way through, for someone at angle `from`: a friend's gate or a breach, else the nearest gate to break. */
-function opening(state, castle, ring, side, from) {
+/**
+ * The stretch an enemy at angle `from` should make for: a hole, or the place where walking and hacking
+ * together cost least. `hack` is what a whole stretch is worth in metres of walking.
+ */
+function weakest(ring, from, hack) {
+  const work = Number.isFinite(hack) ? hack : WALL.hack.palisade;
+  let best = from;
+  let bestCost = Infinity;
+  for (let s = 0; s < ring.segs.length; s++) {
+    const mid = segMid(ring, s);
+    const gate = hasGate(ring, s);
+    if (ring.segs[s] > 0 && !gate && !Number.isFinite(hack)) continue;
+    const left = Math.min(1, ring.segs[s] / (ring.hpMax || 1));
+    const angle = gate ? gateIn(ring, s) : mid;
+    const cost = Math.abs(turn(from, angle)) * ring.r + left * work * (gate ? WALL.gateEase : 1);
+    if (cost < bestCost) { bestCost = cost; best = angle; }
+  }
+  return best;
+}
+
+function gateIn(ring, seg) {
+  for (let g = 0; g < ring.gates.length; g++) if (segAt(ring, ring.gates[g]) === seg) return ring.gates[g];
+  return segMid(ring, seg);
+}
+const hasGate = (ring, seg) => {
+  for (let g = 0; g < ring.gates.length; g++) if (segAt(ring, ring.gates[g]) === seg) return true;
+  return false;
+};
+
+/** The way through, for someone at angle `from`. */
+function opening(state, castle, ring, side, from, hack) {
   // already in front of a hole: straight through, or big bodies shove each other off the middle of it for ever
   if (ring.segs[segAt(ring, from)] <= 0 && isEnemy(state, side, castle.side)) return from;
+  if (isEnemy(state, side, castle.side)) return weakest(ring, from, hack);
   let best = null;
   let bestD = Infinity;
-  for (let s = 0; s < ring.segs.length; s++) {
-    if (ring.segs[s] > 0) continue;
-    const d = Math.abs(turn(from, segMid(ring, s)));
-    if (d < bestD) { bestD = d; best = segMid(ring, s); }
-  }
-  if (best !== null && isEnemy(state, side, castle.side)) return best;
   for (let g = 0; g < ring.gates.length; g++) {
     const d = Math.abs(turn(from, ring.gates[g]));
     if (d < bestD) { bestD = d; best = ring.gates[g]; }
@@ -120,7 +146,7 @@ function opening(state, castle, ring, side, from) {
   return best ?? from;
 }
 
-const way = { x: 0, z: 0, castle: null, ring: -1, seg: -1 };
+const way = { x: 0, z: 0, castle: null, ring: -1, seg: -1, fill: null };
 
 function onCircle(castle, angle, r) {
   way.x = castle.x + Math.sin(angle) * r;
@@ -141,8 +167,13 @@ function cuts(castle, r, x, z, gx, gz) {
  * The next place to walk to on the way to (gx,gz). `seg` >= 0 in the answer means a standing
  * wall segment of an enemy is in the way there and should be hit. Returns a shared object.
  */
-export function route(state, side, x, z, gx, gz) {
-  way.x = gx; way.z = gz; way.castle = null; way.ring = -1; way.seg = -1;
+export function route(state, side, x, z, gx, gz, hack = Infinity) {
+  way.x = gx; way.z = gz; way.castle = null; way.ring = -1; way.seg = -1; way.fill = null;
+  const wet = moatWay(state, side, x, z, gx, gz);
+  if (wet) {
+    way.x = wet.x; way.z = wet.z; way.fill = wet.fill;
+    return way;
+  }
   const { castles } = state;
   let pick = null;
   let pickN = -1;
@@ -163,7 +194,7 @@ export function route(state, side, x, z, gx, gz) {
   if (!pick) return roundWalls(state, x, z, gx, gz);
   const ring = pick.rings[pickN];
   const here = angleOf(pick, x, z);
-  const at = opening(state, pick, ring, side, here);
+  const at = opening(state, pick, ring, side, here, hack);
   const open = passable(state, pick, ring, side, at);
   const d = turn(here, at);
   const s = pickIn ? -1 : 1;
@@ -190,10 +221,13 @@ function roundWalls(state, x, z, gx, gz) {
     for (let n = castle.rings.length - 1; n >= 0; n--) {
       const ring = castle.rings[n];
       if (!standing(ring) || Math.hypot(x - castle.x, z - castle.z) < ring.r) continue;
-      if (!cuts(castle, ring.r, x, z, gx, gz)) continue;
+      const moat = moatOf(castle);
+      const wide = moat && isWet(state, castle) && Math.hypot(x - castle.x, z - castle.z) >= moat.outer;
+      const round = wide ? moat.outer + 1 : ring.r + WALL.standOff;
+      if (!cuts(castle, wide ? moat.outer : ring.r, x, z, gx, gz)) continue;
       const here = angleOf(castle, x, z);
       const d = turn(here, angleOf(castle, gx, gz));
-      onCircle(castle, here + (d < 0 ? -WALL.arcStep : WALL.arcStep), ring.r + WALL.standOff);
+      onCircle(castle, here + (d < 0 ? -WALL.arcStep : WALL.arcStep), round);
       return way;
     }
   }

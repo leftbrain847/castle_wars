@@ -5,6 +5,7 @@ import { ctx, isEnemy } from './ctx.js';
 import { enemyCastleAt } from './walls.js';
 import { halt } from './move.js';
 import { rangeBonus } from './targeting.js';
+import { garrisons } from './garrison.js';
 
 /** Plants a squad's flag. Broken squads do not listen. */
 export function setFlag(state, squadId, x, z, order = 'march') {
@@ -173,6 +174,19 @@ function isEngaged(squad, info) {
   return Math.hypot(foe.cx - post.x, foe.cz - post.z) - foe.rad <= reach + slack;
 }
 
+/** Nothing left to fight: fall in where they stand. */
+function reform(squad, info) {
+  squad.order = 'hold';
+  squad.flag = null;
+  squad.goal = null;
+  squad.marching = false;
+  squad.x = info.cx;
+  squad.z = info.cz;
+  squad.settled = false;
+  squad.dealt = -1;
+  squad.wait = 0;
+}
+
 /** Where an attacking squad goes when it has no enemy in front of it. */
 function hunt(state, squad, info) {
   let best = null;
@@ -184,7 +198,7 @@ function hunt(state, squad, info) {
     if (d < bestD) { bestD = d; best = castle; }
   }
   if (best) { squad.siege = best.id; return; }
-  if (info.foe < 0) return;
+  if (info.foe < 0) return reform(squad, info);
   const foe = ctx.info[info.foe];
   setFlag(state, squad.id, foe.cx, foe.cz, 'attack');
 }
@@ -235,6 +249,7 @@ function march(state, squad, info, dt) {
 export function updateSquads(state, dt) {
   const { squads } = state;
   grantPaths(state);
+  garrisons(state);
   for (let k = 0; k < squads.length; k++) {
     const squad = squads[k];
     const info = ctx.info[k];
