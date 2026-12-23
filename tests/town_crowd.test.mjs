@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { performance } from 'node:perf_hooks';
 import { load, save } from '../src/sim/index.js';
 import { crowding, crowdStep, measureGround } from '../src/town/crowd.js';
+import { addPeople } from '../src/town/people.js';
 import { BUILDINGS, CROWD, TOWN } from '../src/config/town.js';
 import { addEnemies, fakeMap, run, townGame } from './town_help.mjs';
 
@@ -111,4 +112,14 @@ test('a big town is quick to step', () => {
   const t = performance.now();
   for (let i = 0; i < 1000; i++) { s.t += 0.1; crowdStep(s, c, 0.1); crowding(c); }
   assert.ok((performance.now() - t) / 1000 < 0.5);
+});
+test('housing newcomers earns XP; people sleeping rough earn none', () => {
+  const s = townGame({ xp: 0 });
+  const c = s.castles[0];
+  addPeople(s, c, 10);
+  run(s, 5);
+  assert.equal(s.sides[0].xp, 0);
+  for (let i = 0; i < 2; i++) c.buildings.push({ id: 90 + i, kind: 'tent', x: 8, z: 6 * i, ry: 0, done: 1, hp: 60 });
+  run(s, 10);
+  assert.ok(s.sides[0].xp > 0.5, `${s.sides[0].xp}`);
 });

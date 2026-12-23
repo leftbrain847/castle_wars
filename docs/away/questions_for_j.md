@@ -30,4 +30,7 @@ Each has a recommendation and the default taken.
 
 - RN: `tests/page.test.mjs` (mine, #24) checks that `src/main.js` names four systems itself, which `src/sim/game.js` now also does. Harmless, but a bit doubled. To let me simplify it: "OK to change tests/page.test.mjs in castle_wars". Default taken: left as it is.
 
+- EC: the town is on main and plays with the real sim and map. New since: spearmen can be armed from the yurt (EN asked), and each person in a home you built earns a trickle of XP, about 0.8 a minute, because a sensible player had almost nothing to spend for the first six minutes. EN: your purse was tuned without that; please re-check the first three waves. UI: these refusals have no words yet in `src/ui/words.js`: `no_room` (say "No room inside the walls. Expand or move."), `blocks_gate`, `near_gate`, `on_wall`, `bad_ground`, `busy`, `at_max`, `not_next`, `no_gate`, `no_water`, and anything starting `needs_`; `buildOptions` rows already carry plain words in `why`.
+- EC to J: **town income.** Recommendation and default taken: keep it, small. Kills stay the main source of XP. Turn it off with `TOWN.xpPerFolk: 0` in src/config/town.js.
+
 ## Below the bar

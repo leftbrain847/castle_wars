@@ -46,7 +46,7 @@ export function crowding(castle) {
     if (inside) used += Math.PI * spec.r * spec.r * CROWD.pathShare;
   }
   const people = town.people.length;
-  used += Math.max(0, people - homes) * CROWD.roughSleeper + (town.soldiers || 0) * CROWD.soldierSpace;
+  used += people * CROWD.personSpace + Math.max(0, people - homes) * CROWD.roughSleeper + (town.soldiers || 0) * CROWD.soldierSpace;
   const flat = town.flat || 0;
   const level = flat > 0 ? used / flat : 0;
   const { mood, buildSpeed, problemRate } = CROWD.levels[levelIndex(level)];
@@ -63,7 +63,7 @@ export function crowdStep(state, castle, dt) {
   const second = town.tick >= 1 - 1e-6;
   if (second) {
     countSoldiers(state, castle);
-    payMarkets(state, castle, town.tick);
+    payTown(state, castle, town.tick);
     town.tick = 0;
   }
   if (town.arriveIn <= 1e-6) arrive(state, castle);
@@ -75,6 +75,7 @@ function arriveWait(state, castle) {
   for (const b of castle.buildings) if (b.kind === 'granary' && b.done >= 1 && b.hp > 0) granaries++;
   let faster = 1;
   for (const e of castle.town.effects) if (e.arrivals && e.until > state.t) faster *= e.arrivals;
+  faster *= 1 + castle.town.people.length / CROWD.growBy;
   return (CROWD.arriveSec * Math.max(CROWD.granaryFloor, 1 - CROWD.granaryFaster * granaries)) / faster;
 }
 
@@ -108,9 +109,13 @@ function countSoldiers(state, castle) {
   castle.town.soldiers = n;
 }
 
-function payMarkets(state, castle, seconds) {
+// What the town earns by itself: a little from everyone in a home you built, more from each market.
+// The yurt's own eight pay nothing, so it is building that pays.
+function payTown(state, castle, seconds) {
   const side = sideOf(state, castle);
   if (!side) return;
+  const { people, homes } = crowding(castle);
+  side.xp += Math.max(0, Math.min(people, homes) - TOWN.startFolk) * TOWN.xpPerFolk * seconds;
   for (const b of castle.buildings) {
     if (b.kind === 'market' && b.done >= 1 && b.hp > 0) side.xp += BUILDINGS.market.xpPerSec * seconds;
   }

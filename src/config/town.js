@@ -44,8 +44,9 @@ export const STAGES = ['yurt', 'stakes', 'palisade', 'stone', 'keep', 'moat', 'g
 
 const price = (kind) => ({ cost: KINDS[kind].cost, squad: KINDS[kind].squad });
 // What a finished building lets a side field. Enemies read this same table.
+// also = other buildings that will do: anyone can be handed a spear, so a bare camp is never defenceless.
 export const RECRUITS = {
-  spear:     { name: 'Spearmen',     what: 'Long spears that stop a charge.',        from: 'barracks',      ...price('spear') },
+  spear:     { name: 'Spearmen',     what: 'Long spears that stop a charge.',        from: 'barracks', also: ['yurt', 'keep'], ...price('spear') },
   sword:     { name: 'Swordsmen',    what: 'Tough fighters for close work.',         from: 'barracks',      ...price('sword'), needs: ['stage:palisade'] },
   archer:    { name: 'Archers',      what: 'Shoot from a long way off.',             from: 'range',         ...price('archer') },
   cavalry:   { name: 'Cavalry',      what: 'Fast riders that run down archers.',     from: 'stables',       ...price('cavalry') },
@@ -61,7 +62,8 @@ export const MUSTER = {
 };
 
 export const TOWN = {
-  startXp: 140,
+  startXp: 180,
+  xpPerFolk: 0.014,    // XP a second from each person housed beyond the first startFolk: a bigger town pays its way
   startFolk: 8,
   startRing: 15,       // wide enough for a barracks beside the yurt
   startGates: 1,
@@ -114,12 +116,14 @@ export const TOWN = {
 
 export const CROWD = {
   arriveSec: 17,       // one newcomer this often while there is room
+  growBy: 60,          // word gets round: at this many people newcomers come twice as fast
   granaryFaster: 0.2,  // each granary shortens the wait by this share
   granaryFloor: 0.4,   // the wait never drops below this share
   soldierReach: 40,    // soldiers this far outside the outer wall still take up room
   calmBy: 0.05,        // crowding must fall this far below a mood before it is announced again
   pathShare: 2.2,      // a footprint uses this many times its own area, for paths and yards
-  roughSleeper: 10,    // square metres taken by someone with no home
+  personSpace: 4,      // square metres each person takes up, housed or not
+  roughSleeper: 10,    // and this many more for someone with no home
   soldierSpace: 0.6,   // square metres taken by one soldier of this castle
   levels: [            // level = space used / flat ground inside the walls
     { at: 0,    mood: 'roomy',   buildSpeed: 1,    problemRate: 1 },
@@ -137,7 +141,7 @@ export const EXPAND = {
   costPerM: 0.25,      // marking out the new line; the wall itself is bought after
   minFlat: 0.35,       // share of the new ground that must be usable
   suggestStep: 10,     // the first step out; wider towns are offered wider ones, so big buildings fit between the walls
-  suggestShare: 0.65,  // later steps as a share of the ring they start from
+  suggestShare: 0.5,  // later steps as a share of the ring they start from
   secondGateAt: 30,    // a ring this wide gets a second gate
   gateTurn: 5,         // degrees a gate is nudged at a time to get off water or a cliff
   why: {
