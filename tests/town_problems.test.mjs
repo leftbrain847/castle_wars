@@ -156,3 +156,10 @@ test('the same seed brings the same troubles, through a save and load', () => {
   assert.deepEqual(back.problems, s.problems);
   assert.deepEqual(back.castles, s.castles);
 });
+test('a town in sight of a lake never runs dry', () => {
+  const { s, c } = setup({ map: fakeMap({ water: (x) => x > 50 }) });
+  c.buildings = c.buildings.filter((b) => b.kind !== 'well');
+  const seen = run(s, 1200).filter((e) => e.type === 'problem').map((e) => e.kind);
+  assert.ok(seen.length > 3);
+  assert.ok(!seen.includes('thirst'), seen.join());
+});

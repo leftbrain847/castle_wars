@@ -9,11 +9,12 @@ import { freeSpot, nearest, rallySpot, reach } from './ground.js';
 const W = ENEMY.waves;
 export const sizeOf = (wave) => (wave % W.largeEvery === 0 ? 'large' : 'small');
 
+// Enemy squads out in the field. Those guarding a castle at home do not take up an attack's places.
 function alive(state) {
-  const u = state.units;
+  const u = state.units, home = new Set((state.director.fort?.list ?? []).flatMap((r) => r.squads));
   let soldiers = 0;
-  for (let i = 0; i < u.n; i++) if (u.hp[i] > 0 && u.side[i] !== 0) soldiers += 1;
-  const squads = state.squads.filter((s) => s.side !== 0 && headCount(u, s.id) > 0).length;
+  for (let i = 0; i < u.n; i++) if (u.hp[i] > 0 && u.side[i] !== 0 && !home.has(u.squad[i])) soldiers += 1;
+  const squads = state.squads.filter((s) => s.side !== 0 && !home.has(s.id) && headCount(u, s.id) > 0).length;
   return { soldiers, squads };
 }
 
@@ -144,7 +145,7 @@ export function command(state, side, castle, orders) {
   for (let i = d.waves.length - 1; i >= 0; i--) {
     const wave = d.waves[i];
     look(state, wave);
-    if (!wave.squads.length || state.t - wave.began >= W.maxTime) {
+    if (beaten(state, wave) || state.t - wave.began >= W.maxTime) {
       d.waves.splice(i, 1);
       state.events.push({ type: 'attack_over', x: wave.x, z: wave.z, wave: wave.wave, size: wave.size });
       continue;
@@ -169,6 +170,9 @@ function push(state, side, castle, orders) {
     orders.push({ type: 'flag', side: side.id, squad: squad.id, x: castle.x, z: castle.z, order: 'attack' });
   }
 }
+
+// Nobody left, or only men on the run: a lone survivor must not hold up the next attack.
+const beaten = (state, wave) => wave.squads.every((s) => s.fell && state.squads.find((q) => q.id === s.id)?.broken);
 
 // Drops dead squads and updates each survivor's average position.
 function look(state, wave) {

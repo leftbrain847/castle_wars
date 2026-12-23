@@ -166,12 +166,13 @@ function shop(memory, state, castle, style, rules) {
   if (memory.refusals.length >= BOT.refusedPerMinute) return [];
   const share = memory.warning && style.warnedArmy !== undefined ? style.warnedArmy : style.army;
   const full = rules.crowding?.(castle)?.canRecruit === false;
-  const soldiers = () => (share > 0 && !full ? nextSoldiers(memory, state, style.mix) : null);
+  const soldiers = () => (share > 0 && !full && !(memory.hired >= style.most) ? nextSoldiers(memory, state, style.mix) : null);
   const town = () => nextBuild(memory, state, castle, style.plan, rules);
   const armyTurn = memory.army < share * (memory.army + memory.town + 1);
   const first = armyTurn ? soldiers() : town();
   const bought = first ?? (armyTurn ? town() : soldiers());
   if (!bought) return [];
+  if (bought.order.type === 'recruit') memory.hired += 1;
   memory[bought.order.type === 'recruit' ? 'army' : 'town'] += bought.cost;
   return [bought.order];
 }
@@ -256,7 +257,7 @@ export function makeBot(name, { seed = 1, site = 'best', rules = {} } = {}) {
   if (!style) throw new Error(`unknown bot ${name}`);
   const memory = {
     rng: (seed ^ hash(name)) | 0, next: 0, tried: 0, spots: null, warning: null,
-    army: 0, town: 0, blocked: {}, refusals: [], sent: {}, seen: {},
+    army: 0, town: 0, hired: 0, blocked: {}, refusals: [], sent: {}, seen: {},
   };
   return {
     name,

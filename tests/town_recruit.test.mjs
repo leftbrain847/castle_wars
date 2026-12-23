@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { townOrder } from '../src/town/index.js';
-import { recruitOptions, refreshUnlocks } from '../src/town/recruit.js';
-import { BUILDINGS, RECRUITS } from '../src/config/town.js';
+import { addPeople } from '../src/town/people.js';
+import { armySize, recruitOptions, refreshUnlocks } from '../src/town/recruit.js';
+import { BUILDINGS, MUSTER, RECRUITS } from '../src/config/town.js';
 import { fakeMap, run, townGame } from './town_help.mjs';
 
 const put = (c, kind, dx = 8, dz = 0) => c.buildings.push({ id: 100 + c.buildings.length, kind, x: c.x + dx, z: c.z + dz, ry: 0, done: 1, hp: BUILDINGS[kind].hp });
@@ -81,4 +82,21 @@ test('an enemy castle needs both its own barracks and the unlock, and its list i
   assert.equal(s.sides[1].xp, 100 - RECRUITS.spear.cost);
   refreshUnlocks(s, theirs);
   assert.ok(s.sides[1].unlocked.has('cavalry'));
+});
+test('a town keeps only as many squads as its people can feed, and more people allow more', () => {
+  const { s, c } = barracksTown({ xp: 5000 });
+  c.town.flat = 1e6; // room is not the question here
+  const { limit } = armySize(s, c);
+  assert.equal(limit, MUSTER.army.base + Math.floor(c.town.people.length / MUSTER.army.peoplePerSquad));
+  let last;
+  for (let i = 0; i < 12; i++) last = run(s, 0.1, [{ type: 'recruit', kind: 'spear' }]).find((e) => e.type === 'refused') ?? last;
+  assert.equal(armySize(s, c).squads, limit);
+  assert.equal(last.why, 'army_full');
+  const xp = s.sides[0].xp;
+  assert.equal(hire(s, 'spear').ok, false);
+  assert.equal(s.sides[0].xp, xp);
+  addPeople(s, c, MUSTER.army.peoplePerSquad);
+  assert.equal(hire(s, 'spear').ok, true);
+  addPeople(s, c, 100);
+  assert.equal(armySize(s, c).limit, MUSTER.army.most);
 });

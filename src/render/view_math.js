@@ -153,17 +153,21 @@ export function createView(map, C = VIEW) {
     },
     stopGlide() { settle(); },
 
+    /** The heading, near the present one, from which nothing stands between the eye and (x, z). */
+    clearYaw(x, z, dist = view.dist) {
+      const K = C.clear, usual = pitchAt(dist); let best = Infinity, turn = 0;
+      for (let i = 0; i < K.sides; i++) {
+        const t = ((i + 1) >> 1) * (i & 1 ? 1 : -1) * ((2 * Math.PI) / K.sides), yaw = view.yaw + t, sx = Math.cos(yaw) * K.wide, sz = -Math.sin(yaw) * K.wide, cost = Math.max(clearPitch(x, z, yaw, dist), clearPitch(x + sx, z + sz, yaw, dist), clearPitch(x - sx, z - sz, yaw, dist)) - usual + (Math.abs(t) / (Math.PI / 2)) * K.turnCost;
+        if (cost < best - 1e-6) { best = cost; turn = t; }
+      }
+      return view.yaw + turn;
+    },
     /** clear: also turn to the side from which no hill stands in the way. */
     goTo(x, z, { dist = view.dist, clear = false } = {}) {
       vx = vz = 0; hold.on = false; travelling = true;
       view.x = clamp(x, -half, half); view.z = clamp(z, -half, half);
       view.dist = clamp(dist, C.dist.min, C.dist.max);
-      if (!clear) return; const K = C.clear, usual = pitchAt(view.dist); let best = Infinity, turn = 0;
-      for (let i = 0; i < K.sides; i++) {
-        const t = ((i + 1) >> 1) * (i & 1 ? 1 : -1) * ((2 * Math.PI) / K.sides), yaw = view.yaw + t, sx = Math.cos(yaw) * K.wide, sz = -Math.sin(yaw) * K.wide, cost = Math.max(clearPitch(view.x, view.z, yaw, view.dist), clearPitch(view.x + sx, view.z + sz, yaw, view.dist), clearPitch(view.x - sx, view.z - sz, yaw, view.dist)) - usual + (Math.abs(t) / (Math.PI / 2)) * K.turnCost;
-        if (cost < best - 1e-6) { best = cost; turn = t; }
-      }
-      view.yaw += turn;
+      if (clear) view.yaw = view.clearYaw(view.x, view.z, view.dist);
     },
 
     step(dt) {
