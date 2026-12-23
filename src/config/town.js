@@ -134,7 +134,8 @@ export const CROWD = {
   soldierReach: 40,    // soldiers this far outside the outer wall still take up room
   calmBy: 0.05,        // crowding must fall this far below a mood before it is announced again
   pathShare: 2.2,      // a footprint uses this many times its own area, for paths and yards
-  personSpace: 4,      // square metres each person takes up, housed or not
+  personSpace: 4,      // square metres each person takes up, housed or not,
+  grander: { palisade: 1.5, stone: 2.25, keep: 3, moat: 3.5, great: 4 }, // times this at each stage: a grand town wants gardens and squares
   roughSleeper: 10,    // and this many more for someone with no home
   soldierSpace: 0.6,   // square metres taken by one soldier of this castle
   levels: [            // level = space used / flat ground inside the walls

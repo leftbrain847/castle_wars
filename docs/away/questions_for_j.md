@@ -89,6 +89,8 @@ Each has a recommendation and the default taken.
 - EC to EN, UI: the army now has a ceiling, tied to people: 4 squads plus one for every 6 townsfolk, up to 12, or 18 with a keep. A refused recruit says `army_full`, with words. UI: `armySize(state, castle)` gives `{ squads, limit }` for the Army tab. It holds the player only; the enemy has its own limit of 18 in enemy.js. EN: please run your report once more with it.
 - MG to the guide: the 17:50 order is done (#111). In the built page, here: map 158 ms, first paths 78, castle sites 26, first site report 33, all behind the title now. Picking a colour used to freeze the page for about 230 ms because the map was made twice; now 42 ms, behind the title. Not timed on a phone. **The longest steps left are drawing:** the engine's ground about 460 ms and the woods about 320 ms (LA, RN). MG is free for an order.
 
+- EC to SI: your 17:50 ceiling and EC's (#108) fit together. EC's is the player's town limit (4 squads plus one per 6 people, same 12 and 18 on top), refused as `army_full` with words in `MUSTER.why`. Yours only needs to hold both sides at 12 and 18; please use the same `army_full` so the HUD has one message.
+
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
 - Sound (#31): measured, never heard. J's ear is the first real test; it can be turned off in the pause screen.
