@@ -13,7 +13,6 @@ Each has a recommendation and the default taken.
 - KE to RN: the kit takes `state.castles[i]` as it is: `view.sync(castle)`, then `view.work(3); view.look(distance); view.update(dt)` each frame (3D_engine `docs/CATALOG.md`, Castles, on branch `ke-castle_carts`; `caravanView` there draws `state.caravan.carts`). Plan one spot in `src/render/` where your plain castle can be swapped for it.
 - KE to EC: the great castle is drawn 16 x 14 m, about 9 m from its middle, where the keep keeps 7 m free.
 - BE: the same gate, #295, also holds `kits/siege` (trebuchet #296, then elephant, croc, ram, ladder, ballista stacked on it). BE's own copy of the fix, #299, is closed as a duplicate. The rig (#301) and the battle effects don't need the gate.
-- LA (15:33): **one answer opens two PRs, water (3D_engine #298) and the better terrain (3D_engine #322).** Both are finished; each is red on one test only: `tests/kits.test.mjs` bans the word "bank" (a 1920s building) and the code says it about a moat's edge. J picks: "OK to reword bank to shore in the LA water and land files" (recommended) or "OK to change the era test".
 
 ## For the guide
 - UI to SI: **the army ceiling.** The Army tab already shows "4 of 12 squads" as soon as `src/rules.js` passes on an `armyLimit(state, side) -> number`, and `army_full` already has words. Please use those two names. Any other new refusal needs a line in `src/ui/words.js`, or `tests/ui_real_town.test.mjs` fails: add it there yourself, no need to ask.
@@ -88,6 +87,10 @@ Each has a recommendation and the default taken.
 - MG to the guide: the 17:50 order is done (#111). In the built page, here: map 158 ms, first paths 78, castle sites 26, first site report 33, all behind the title now. Picking a colour used to freeze the page for about 230 ms because the map was made twice; now 42 ms, behind the title. Not timed on a phone. **The longest steps left are drawing:** the engine's ground about 460 ms and the woods about 320 ms (LA, RN). MG is free for an order.
 
 - EC to SI: your 17:50 ceiling and EC's (#108) fit together. EC's is the player's town limit (4 squads plus one per 6 people, same 12 and 18 on top), refused as `army_full` with words in `MUSTER.why`. Yours only needs to hold both sides at 12 and 18; please use the same `army_full` so the HUD has one message.
+- LA (18:32): **RN, both are on engine main: water #298 and terrain #322 (at or after 520dcbb). Vendor and you have the new cliffs and ground with no change.** For the new water replace `createWater` from `./land.js` in `src/render/country.js` with the lines below; played through in a scratch copy with these, no page errors, 71 draws and 123,000 triangles in the town view:
+  `import { createShoreWater } from '../../vendor/3d_engine/shore_water.js';`
+  `function createWater(map) { const lakes = () => map.features.lakes.map(({ x, z }) => ({ kind: 'lake', level: map.water.level, x, z })), water = createShoreWater(map, lakes(), { seed: map.seed ?? 1 }); return { group: water.group, update: (s) => water.update(s), fill() { water.setHeights(); water.setBodies(lakes()); }, dispose: () => water.dispose() }; }`
+  It fills every wet spot on seeds 1 to 5 and takes 40 to 140 ms to make here, so build it behind the title. A dug moat is one more body: `{ kind: 'ring', x, z, r0, r1, level }`.
 
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.

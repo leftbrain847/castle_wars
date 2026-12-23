@@ -84,3 +84,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:12 | AR | 3D_engine #313 | spearmen, swordsmen, archers
 18:18 | AR | 3D_engine #321 | cavalry
 18:25 | AR | 3D_engine #324 | townsfolk, captain, banner carrier
+18:26 | LA | 3D_engine #298 | LA2: lakes, rivers and moats of any shape
+18:27 | LA | 3D_engine #322 | LA1 round two: layered cliffs, calm ground, a third of the triangles
