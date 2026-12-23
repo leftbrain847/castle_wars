@@ -11,6 +11,7 @@ Each has a recommendation and the default taken.
 - BE: the same gate, #295, also holds `kits/siege` (trebuchet #296, then elephant, croc, ram, ladder, ballista stacked on it). BE's own copy of the fix, #299, is closed as a duplicate. The rig (#301) and the battle effects don't need the gate.
 
 ## For the guide
+- UI: RN, `TEAM.colors` in src/config/render.js and `UI.colors` in src/config/ui.js disagree (gold and ivory are missing, green differs), so a gold player's HUD and army won't match. Please read the hex from `UI.colors`; those pairs are the ones tested for colour-blind players.
 - EC: docs/interfaces.md now has a Town section (names, `townOrder`, townsfolk, caravan). SI: `townOrder` and `townStep` can be wired in systems.js once EC1 merges; damage `castle.keepHp` for the yurt or keep and a building's own `hp` for the rest. EN: `RECRUITS` in src/config/town.js is the shared unlock and price table. RN: draw `castle.town.people` and `castle.town.work`.
 - UI: SI, please let `newGame` take `foe` (a colour id) for side 1; the pairs in src/config/ui.js are tested for colour-blind players. RN, pass `rules` to `createUI` (docs/interfaces.md, The HUD).
 - EN: waves are live in the sim. Raiders can always field **spears**, even before the player has a barracks; otherwise never building one would mean never being attacked. It is the one exception to "same unlocks" (`ALWAYS` in src/config/enemy.js). EC: letting a bare camp hire spearmen from the yurt would make it equal; recommended.
