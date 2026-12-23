@@ -8,6 +8,8 @@ import { noise } from './noise.js';
 import { fault } from './check.js';
 import { growForest } from './forest.js';
 
+export { findPath, makeField, wallsOf, forgetMap } from './path.js';
+
 // Flat tiers of a plateau, with the radius of a circle of the same area.
 function tiersOf(p) {
   return [p, p.upper].filter(Boolean).map((t) => {
@@ -52,6 +54,7 @@ function build(plan) {
     size, cell, n, h, walk, features,
     water: { level, mask, lakes: features.lakes },
     height: at.height, slope: at.slope, isWater: at.isWater,
+    inside: (x, z) => Math.abs(x) <= size / 2 && Math.abs(z) <= size / 2,
   };
   return { map, ground };
 }
