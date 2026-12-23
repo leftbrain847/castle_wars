@@ -5,6 +5,49 @@ export const MAP = {
   waterLevel: -1.2,   // one level for every lake
   maxWalkSlope: 0.6,  // rise over run a person can climb
   tries: 12,          // new layouts to try before the gentle fallback
+  meadow: { base: 0.25, roll: 4.5, rollSpan: 110, ripple: 0.35, rippleSpan: 14 },
+  // Outlines are bent by smooth noise so nothing is a circle: `bend` metres over `span` metres.
+  outline: { bend: 26, span: 48, blend: 14 },
+  plateaus: {
+    count: [3, 5], radius: [38, 50], height: [9, 18],
+    lobes: 3, lobeSize: [0.45, 0.68], lobeOut: [0.6, 0.85],
+    cliff: 6.5,       // ground metres from the cliff foot to the lip
+    crag: 1.4,        // roughness of the cliff face
+    topRipple: 0.25,
+    gap: 56,          // least room between two plateaus
+    edge: 62,         // least room between a plateau and the map edge
+    tierChance: 0.45, tierRadius: [56, 62], tierBase: [9, 11], tierRise: [5.5, 7], upper: [21, 25],
+  },
+  ramps: {
+    count: [1, 3], width: [8.5, 11.5],
+    run: 3.2,         // length per metre of rise
+    minRun: 24,
+    inset: 9,         // how far a ramp cuts back into the top
+    bend: [0.22, 0.45], // sideways bow, as a share of length
+    flare: 0.7,       // how much wider the foot is than the head
+    side: 0.75,       // rise over run of the banks
+    wobble: 0.45,     // uneven edges, as a share of the half width
+    apart: 1.5,       // least angle between two ramps of one plateau
+    dry: 20,          // least room between a ramp's middle and a lake
+  },
+  hills: { count: [5, 8], radius: [34, 68], height: [3.5, 7], flat: 0.22 },
+  dunes: { count: [1, 2], long: [55, 85], short: [36, 55], height: [1.8, 2.5], wave: 28, climb: 0.62 },
+  lakes: {
+    count: [2, 4], radius: [24, 38],
+    gap: 9,           // from the first plateau's cliff foot to its lake
+    shore: 18,        // width of the bank that slopes into the water
+    grade: 0.2, depth: 3.5,
+    edge: 30,
+  },
+  forest: {
+    cap: 900, darts: 11000, gap: [4.5, 9.5], scale: [0.75, 1.3],
+    clumpSpan: 85, clump: [0.45, 0.62], gladeSpan: 30, glade: [0.54, 0.68],
+    maxSlope: 0.4, clear: 4, // trees keep this far from cliffs
+    pine: 0.45, wood: 0.35,  // share of pines; density above which ground counts as wood
+  },
+  kinds: { shoreRise: 1.2, high: 8.6, sand: 0.3, ragged: 0.45 },
+  // What a map must offer to be played.
+  play: { landShare: 0.6, topShare: 0.95, flatRadius: 25, flatRange: 1.5, waterDist: 60 },
 };
 // Ground kinds, stored per grid point in map.kinds.
 export const KIND = { grass: 0, high: 1, sand: 2, rock: 3, shore: 4, bed: 5, wood: 6 };
