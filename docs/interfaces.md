@@ -77,3 +77,10 @@ Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 - `crowding(castle) -> { people, homes, level }`: `level` 1 is full.
 - `expandReport(state, castleId, r)` and `moveReport(state, castleId, x, z) -> { ok, why, cost, back }`: `back` is XP returned for stone left behind.
 - `state.problems[] = { id, kind, name, what, cost, x, z, endsAt }`, `state.director = { nextAt, size: 'small' | 'medium' | 'large' }` in sim seconds, `state.caravan = { castle, x, z, toX, toZ }`.
+
+## Paths (lane MG): `src/map/path.js`
+- `makeField(map, target, blocks) -> { dir(x, z, out), dist(x, z) }`: one arrow field for everyone heading to a flag. Use this for squads. Make a new one only when the flag or the walls change. `dir` returns false where the target can't be reached.
+- `findPath(map, a, b, blocks)`: one walker's waypoints, starting with `a`. If `b` can't be reached, it ends at the nearest place that can. Null if there is no way at all.
+- `wallsOf(castle, gatesOpen)`: the `blocks` for a castle's rings. Its own side passes the gates; send `false` for everyone else, who then get in only where a `segs` part is at 0.
+- `forgetMap(map)`: call after changing heights or `walk` (a dug moat).
+- The first call on a map builds its grid, so make one while loading.

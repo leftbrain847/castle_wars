@@ -8,6 +8,7 @@ const DI = [1, 1, 0, -1, -1, -1, 0, 1];
 const DJ = [0, 1, 1, 1, 0, -1, -1, -1];
 const NONE = 255;
 const EPS = 1e-9;
+const TAU = Math.PI * 2;
 
 // ---------- ground (cached per map) ----------
 
@@ -85,7 +86,19 @@ function inBlock(b, x, z) {
     const sx = Math.sin(gates[n]), sz = Math.cos(gates[n]);
     if (dx * sx + dz * sz > 0 && Math.abs(dx * sz - dz * sx) < open) return false;
   }
-  return true;
+  return !(b.segs && inBreach(b, dx, dz, d));
+}
+
+// Has the wall fallen here? segs are hit points of equal parts, part 0 starting at +z and running
+// towards +x (as in the sim's rings). Room is kept from parts still standing on either side.
+function inBreach(b, dx, dz, d) {
+  const parts = b.segs.length, wide = TAU / parts;
+  const angle = (Math.atan2(dx, dz) + TAU) % TAU;
+  const at = Math.min(parts - 1, Math.floor(angle / wide));
+  if (b.segs[at] > 0) return false;
+  const along = (angle - at * wide) * d, room = PATHS.clearance;
+  return (along >= room || b.segs[(at + parts - 1) % parts] <= 0)
+    && (wide * d - along >= room || b.segs[(at + 1) % parts] <= 0);
 }
 
 function inWall(blocks, x, z) {
@@ -131,7 +144,7 @@ function wallBetween(blocks, ax, az, bx, bz) {
 
 const signature = (blocks) => blocks.map((b) => (b.solid
   ? `d${b.x},${b.z},${b.r}`
-  : `r${b.x},${b.z},${b.r},${b.thick},${b.gateWidth},${(b.gates ?? []).join(':')}`)).join(';');
+  : `r${b.x},${b.z},${b.r},${b.thick},${b.gateWidth},${(b.gates ?? []).join(':')},${(b.segs ?? []).map((hp) => (hp > 0 ? 1 : 0)).join('')}`)).join(';');
 
 // The ground with one wall layout on it: which edges are shut and which nodes connect.
 function layer(g, blocks) {
@@ -184,7 +197,7 @@ function layer(g, blocks) {
     for (let d = 0; all && d < 8; d++) all = cost[k * 8 + d] !== Infinity;
     open[k] = all ? 1 : 0;
   }
-  w = { blocks: blocks.map((b) => ({ ...b, gates: b.gates && [...b.gates] })), shut, area, open };
+  w = { blocks: blocks.map((b) => ({ ...b, gates: b.gates && [...b.gates], segs: b.segs && [...b.segs] })), shut, area, open };
   if (g.walls.size >= PATHS.keepWalls) g.walls.delete(g.walls.keys().next().value);
   g.walls.set(key, w);
   return w;
@@ -391,13 +404,22 @@ function smooth(g, blocks, points, costs) {
 
 // ---------- public ----------
 
+/**
+ * A castle's standing walls as blocks. Its own people pass its gates; for everyone else send
+ * gatesOpen = false, and they get in only where the wall has fallen.
+ */
+export const wallsOf = (castle, gatesOpen = true) => castle.rings
+  .filter((ring) => ring.wall !== 'none')
+  .map((ring) => ({ x: castle.x, z: castle.z, r: ring.r, segs: ring.segs, gates: gatesOpen ? ring.gates : [] }));
+
 /** Call after changing a map's heights, walk or forest (a dug moat, say), so paths see the new ground. */
 export const forgetMap = (map) => grounds.delete(map);
 
 /**
  * Waypoints [{x,z}, ...] from a (first) to b (last). If b cannot be stood on or reached, the last
  * point is the reachable one nearest to it. Null if there is no way at all from a.
- * blocks: ring walls { x, z, r, gates, gateWidth, thick } and discs { x, z, r, solid: true }.
+ * blocks: ring walls { x, z, r, gates, gateWidth, thick, segs } and discs { x, z, r, solid: true }.
+ * A part of segs at 0 is a hole that can be walked through. See wallsOf for a castle's rings.
  */
 export function findPath(map, a, b, blocks, opts) {
   const g = groundOf(map);
