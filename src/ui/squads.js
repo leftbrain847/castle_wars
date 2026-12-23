@@ -50,8 +50,8 @@ export function squadLayer({ root, view, marks, order, onPick = () => {} }) {
   }
   function flagPin() {
     const f = h('div', { class: 'cw-pin cw-flag' }, s('svg', { viewBox: '0 0 40 56' },
-      s('ellipse', { cx: 8, cy: 52, rx: 8, ry: 3, fill: 'rgba(0,0,0,.35)' }), s('rect', { x: 6, y: 2, width: 4, height: 50, rx: 2, fill: '#fff' }),
-      s('path', { d: 'M10 4C18 0 25 9 37 5V24C25 28 18 19 10 23Z', fill: 'var(--team)', stroke: '#fff', 'stroke-width': 2 })));
+      s('ellipse', { cx: 8, cy: 52, rx: 8, ry: 3, fill: 'rgba(0,0,0,.35)' }), s('rect', { x: 6, y: 2, width: 4, height: 50, rx: 2, fill: '#fff', stroke: 'rgba(12,16,20,.45)', 'stroke-width': 1 }),
+      s('path', { d: 'M10 4C18 0 25 9 37 5V24C25 28 18 19 10 23Z', fill: 'var(--team)', stroke: 'var(--on-team)', 'stroke-width': 1.6 })));
     field.append(f);
     return f;
   }

@@ -27,7 +27,7 @@ export const UI = {
     },
   },
 
-  status: { soonS: 30, toastS: 3.2, sizes: { small: 'small', medium: 'medium', large: 'large' } },
+  status: { soonS: 25, toastS: 3.2, sizes: { small: 'small', medium: 'medium', large: 'large' } },
 
   build: {
     tabs: [['town', 'Town'], ['walls', 'Walls'], ['army', 'Army']],
@@ -58,6 +58,22 @@ export const UI = {
     nudge: { crowded: 'The town is getting crowded. Tap the people count to expand or move.', full: 'The town is full. Tap the people count to expand or move.' },
     caravan: { pack: 'Loading the carts', walk: 'On the road', unpack: 'Setting up camp' },
   },
+
+  // What each town problem means, and what fixing it is called.
+  problems: {
+    fire: ['Something is burning down.', 'Put it out'], thirst: ['People are leaving to find water.', 'Fetch water'],
+    sickness: ['The sick can’t work, and it spreads.', 'Send a healer'], theft: ['Someone is after your stores.', 'Set a guard'],
+    feud: ['Two families have stopped working.', 'Settle it'], festival: ['They want to celebrate. Newcomers would hear of it.', 'Pay for it'],
+  },
+
+  minimap: {
+    px: 104, base: 108, // size on screen; pixels in the painted ground
+    // by map.kinds number: grass, high, sand, rock, shore, bed, wood
+    kinds: ['#8b9670', '#a8a284', '#cbb98c', '#8a857c', '#c0b38f', '#3f8299', '#6d7a5a'], water: '#3f8299',
+    light: 0.09, // how strongly slopes are shaded
+  },
+
+  speeds: [1, 2],
 
   site: {
     // The best spots are found by asking siteReport on a grid, a few each frame so the map never stutters.

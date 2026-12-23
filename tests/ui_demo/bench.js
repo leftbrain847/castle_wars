@@ -1,5 +1,6 @@
 // A bench for the HUD alone: a flat painted map stands in for the game. Serve the repo root and open tests/ui_demo/.
 import { createUI } from '../../src/ui/index.js';
+import { makeMap } from '../../src/map/index.js';
 import { makeFake, fakeRules } from './fake.js';
 
 const cv = document.getElementById('c'), g = cv.getContext('2d'), cam = { x: 0, z: 0, k: 1.6 }; // k: pixels a metre
@@ -11,8 +12,8 @@ const view = {
 };
 const ground = (cx, cy) => ({ x: cam.x + (cx - innerWidth / 2) / cam.k, z: cam.z + (cy - innerHeight / 2) / cam.k / TILT, clientX: cx, clientY: cy });
 let state = null, paint = null;
-const ui = createUI({ root: document.getElementById('stage'), view, rules: fakeRules, newSeed: () => 7 });
-globalThis.bench = { ui, view, cam, orders: [], get state() { return state; }, start(opt) { state = makeFake({ after: (s) => ui.stepped(s), attack: !location.search.includes('calm'), ...opt }); paint = picture(state.map); } };
+const ui = createUI({ root: document.getElementById('stage'), view, rules: fakeRules, newSeed: () => 7, onNew: () => { bench.renewed = true; } });
+globalThis.bench = { ui, view, cam, orders: [], get state() { return state; }, start(opt) { state = makeFake({ map: makeMap(opt.seed ?? 7), after: (s) => ui.stepped(s), attack: !location.search.includes('calm'), ...opt }); paint = picture(state.map); } };
 
 function picture(map) {
   const n = 320, c = new OffscreenCanvas(n, n), q = c.getContext('2d'), im = q.createImageData(n, n);

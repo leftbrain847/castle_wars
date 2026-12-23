@@ -22,8 +22,8 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
   show(price, false);
   const top = h('header', { class: 'cw-top' }, h('h1', {}, move ? 'Find new ground' : 'Choose your ground'), h('p', {}, 'Drag to look around. Tap a spot to weigh it up.'));
   const pin = h('div', { class: 'cw-pin' }, s('svg', { viewBox: '0 0 44 58', class: 'cw-sitepin' },
-    s('path', { d: 'M22 57 L7 36 Q1 28 2 21 Q4 2 22 1.5 Q40 2 42 21 Q43 28 37 36 Z', fill: 'var(--team)', stroke: '#fff', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }),
-    s('path', { d: 'M10 27 Q22 6 34 27 L32 32 L12 32 Z M19.5 32 L19.5 24 L24.5 24 L24.5 32 Z', fill: '#fff', 'fill-rule': 'evenodd' })));
+    s('path', { d: 'M22 57 L7 36 Q1 28 2 21 Q4 2 22 1.5 Q40 2 42 21 Q43 28 37 36 Z', fill: 'var(--team)', stroke: 'var(--on-team)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }),
+    s('path', { d: 'M10 27 Q22 6 34 27 L32 32 L12 32 Z M19.5 32 L19.5 24 L24.5 24 L24.5 32 Z', fill: 'var(--on-team)', 'fill-rule': 'evenodd' })));
   pin.style.visibility = 'hidden';
   const el = h('div', {}, pin, top, card);
   root.append(el);

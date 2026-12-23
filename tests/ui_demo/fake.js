@@ -32,8 +32,8 @@ export const fakeRules = {
   },
 };
 /** A real game from the sim on the stand-in map, with an enemy band walking in once you have founded. */
-export function makeFake({ color = 'blue', foe = 'red', seed = 1, after = null, attack = true }) {
-  const map = fakeMap(), state = newGame({ seed, color, systems: { makeMap: () => map } });
+export function makeFake({ map = fakeMap(), color = 'blue', foe = 'red', seed = 1, after = null, attack = true }) {
+  const state = newGame({ seed, color, systems: { makeMap: () => map } });
   state.sides[1].color = foe;
   let due = 0;
   const waiting = [];
