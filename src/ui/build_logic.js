@@ -1,6 +1,6 @@
 // Turns the town's build and recruit lists into rows for the sheet. Pure: no DOM.
 import { UI } from '../config/ui.js';
-import { BUILDINGS, RECRUITS } from '../config/town.js';
+import { BUILDINGS, RECRUITS, TOWN, WALLS, WORKS } from '../config/town.js';
 import { reason } from './words.js';
 
 const C = UI.build;
@@ -23,6 +23,19 @@ export function sheetRows(state, rules) {
   if (!out.army.length) for (const o of rules.recruitOptions?.(state, castle) ?? []) out.army.push(row(o, 'army', xp));
   for (const g of Object.keys(out)) out[g] = [...out[g].filter((r) => r.ok), ...out[g].filter((r) => !r.ok)];
   return out;
+}
+
+/** An unfinished job, for the "stop" bar: { name, back, left }. Null once it is done or gone. */
+export function jobInfo(job) {
+  if (!job || !(job.done < 1)) return null;
+  const kind = job.to ?? job.kind, name = (BUILDINGS[kind] ?? WALLS[kind] ?? WORKS[kind])?.name ?? kind;
+  return { name, back: Math.round((job.paid ?? 0) * TOWN.refundOnCancel), left: Math.ceil((1 - job.done) * 100) };
+}
+/** The order that stops it; the town counts wall jobs by their place in its list, so ask at the moment of the tap. */
+export function cancelOrder(castle, job) {
+  if (castle.buildings.includes(job)) return { type: 'cancel', castle: castle.id, id: job.id };
+  const work = castle.town.work.indexOf(job);
+  return work < 0 ? null : { type: 'cancel', castle: castle.id, work };
 }
 
 export const clock = (s) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };

@@ -134,6 +134,7 @@ export const CSS = `
 .cw-ghost{width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:grid;place-items:center;color:var(--on-team);background:var(--team);box-shadow:0 0 0 4px rgba(255,255,255,.92),0 6px 16px rgba(10,14,18,.45)}
 .cw-ghost .cw-i{width:28px;height:28px}.cw-ghost.bad{background:#3a3f45;color:#fff;box-shadow:0 0 0 4px var(--foe-lit)}
 .cw-work{width:30px;height:30px;margin:-30px 0 0 -15px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle closest-side,var(--panel) 72%,transparent 74%),conic-gradient(var(--team-lit) calc(var(--v,0)*360deg),rgba(255,255,255,.35) 0)}
+.cw-ui .cw-work{pointer-events:auto;background:radial-gradient(circle closest-side,var(--panel) 72%,transparent 74%),conic-gradient(var(--team-lit) calc(var(--v,0)*360deg),rgba(255,255,255,.35) 0)}.cw-work::after{content:"";position:absolute;inset:-8px;border-radius:50%}
 .cw-work .cw-i{width:15px;height:15px}
 
 @media (orientation:landscape) and (max-height:520px){
