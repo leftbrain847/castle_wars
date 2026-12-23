@@ -46,6 +46,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:42 | RN | castle_wars #61 | a hill never hides the castle; tap the attack notice to go there
 16:53 | RN | castle_wars #66 | engine battle effects
 16:56 | RN | castle_wars #70 | licence text in the page; a save that can't be played is dropped
+17:10 | LA | 3D_engine #328 | no floating contact shadows at cliff edges
 15:20 | UI | castle_wars #4 | the HUD's calls and fields
 15:24 | UI | castle_wars #8 | UI1: colour pick and choose-your-ground
 15:28 | UI | castle_wars #12 | UI2: tap a squad, plant a flag
