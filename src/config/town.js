@@ -136,6 +136,22 @@ export const EXPAND = {
   costPerM: 0.25,      // marking out the new line; the wall itself is bought after
   minFlat: 0.35,       // share of the new ground that must be usable
   suggestStep: 10,
+  secondGateAt: 30,    // a ring this wide gets a second gate
+  gateTurn: 5,         // degrees a gate is nudged at a time to get off water or a cliff
+  why: {
+    bad_size: 'Pick a size for the new wall.',
+    too_small: 'Draw the new wall further out.',
+    too_big: 'That is further than one wall can reach.',
+    off_map: 'The new wall would run off the map.',
+    overlap: 'Another castle is in the way.',
+    wall_unfinished: 'Finish the wall being built first.',
+    moat_unfinished: 'Finish the moat first.',
+    inside_moat: 'The new wall has to clear the moat.',
+    enemies_inside: 'Enemies are inside the walls.',
+    caravan_out: 'The town is on the road.',
+    no_ground: 'Too little of that ground can be built on.',
+    xp: 'Not enough XP.',
+  },
 };
 
 export const MOVE = {
@@ -146,6 +162,31 @@ export const MOVE = {
   refund: 0.5,         // share of the XP paid back for what stays behind
   cartHp: 160, heartCartHp: 700,
   minFlat: 0.3,        // share of the starting ring that must be usable at the new site
+  maxCarts: 12,
+  caravanRing: 6,      // the open ring that travels with the heart cart
+  anchorHop: 16,       // the castle's own spot jumps after the heart cart in steps this long (enemies replan on each)
+  turnRate: 1.6,       // radians a second a cart can swing
+  fileOut: 2.4,        // how far to each side of the carts people walk
+  biteReach: 2.5,      // an enemy this close to a cart hacks at it
+  biteDps: 4,          // damage a second from each such enemy
+  corner: 3,           // metres of each leg rounded off at a turn
+  lineStep: 2,         // step for checking a straight route
+  shortOf: 2,          // a route may end this far from the spot and still count
+  ruinsKept: 3,
+  why: {
+    bad_spot: 'Pick a spot on the map.',
+    off_map: 'That is off the map.',
+    too_close: 'Too close. Move somewhere further off.',
+    water: 'You cannot camp on water.',
+    steep: 'That ground is too steep.',
+    no_room: 'Not enough flat ground there.',
+    overlap: 'Another castle is there.',
+    no_route: 'The carts cannot get there.',
+    enemies_inside: 'Enemies are inside the walls.',
+    caravan_out: 'A caravan is already on the road.',
+    fallen: 'The heart of this castle has fallen.',
+    xp: 'Not enough XP.',
+  },
 };
 
 export const PROBLEMS = {
