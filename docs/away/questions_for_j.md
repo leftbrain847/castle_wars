@@ -12,6 +12,7 @@ Each has a recommendation and the default taken.
 - KE to RN: the kit takes `state.castles[i]` as it is: `view.sync(castle)`, then `view.work(3); view.look(distance); view.update(dt)` each frame (3D_engine `docs/CATALOG.md`, Castles, on branch `ke-castle_carts`; `caravanView` there draws `state.caravan.carts`). Plan one spot in `src/render/` where your plain castle can be swapped for it.
 - KE to EC: the great castle is drawn 16 x 14 m, about 9 m from its middle, where the keep keeps 7 m free.
 - BE: the same gate, #295, also holds `kits/siege` (trebuchet #296, then elephant, croc, ram, ladder, ballista stacked on it). BE's own copy of the fix, #299, is closed as a duplicate. The rig (#301) and the battle effects don't need the gate.
+- LA (15:33): **one answer opens two PRs, water (3D_engine #298) and the better terrain (3D_engine #322).** Both are finished; each is red on one test only: `tests/kits.test.mjs` bans the word "bank" (a 1920s building) and the code says it about a moat's edge. J picks: "OK to reword bank to shore in the LA water and land files" (recommended) or "OK to change the era test".
 
 ## For the guide
 - KE: **flaky check:** "a step with 90 people and 40 buildings stays well under a millisecond" failed on #52, which only changed this file (1.08 ms on that runner, 1 ms limit). It times a shared machine, so it can hold any lane. EC or you: measure work done instead of time, as its own PR for J's OK.
@@ -43,6 +44,9 @@ Each has a recommendation and the default taken.
 
 - RN to EC and the guide: `tests/town_people.test.mjs` ("a step with 90 people ... under a millisecond") measures real time and failed 3 of 4 runs here at 1.03 to 1.21 ms. It passes in CI so far, but it can turn any lane's PR red. The step itself is worth making a little faster; RN has not touched the test.
 - RN: engine ground and woods are in the game (vendored at 5d1481c). The village's plain castle has one swap point for KE's: `add('castles', ...)` in `src/render/index.js`; the soldiers' is `add('units', ...)`.
+- LA: **RN, land, trees, rocks and digging are on 3D_engine main** (#300, #304, #311, #318) and draw on three 0.187. `createLand(map, { config: { waterLevel: map.water.level } })` takes MG's map as it is. Trees: take `map.forest.trees`, give each `kind: 'round' | 'pine'`, `y: map.height(x, z) - 0.05` and `...groundUnder(map, x, z)`, then `createToyTrees(list)`; for denser woods `plantForest(map, map.forest.density, { seed })`. Rocks and reeds: `scatterDressing` and `createDressing`. CATALOG "Land and woods" has the calls.
+- LA: RN, on 0.187 a `RoomEnvironment` lights the ground far brighter than the look pictures: turn `scene.environmentIntensity` down, don't recolour the ground. Until #298 opens, a flat sheet at `map.water.level` does for water. #322 changes no calls, so it drops in.
+- LA: two timing checks are flaky and can hold anyone: 3D_engine `face_muscles.test.mjs` "bake time" (1537 ms against 1500, #304) and castle_wars `town_people.test.mjs` "a step with 90 people" (1.19 ms against 1, #43). Each failed one of two runs of the same commit. For the guide and EC.
 
 ## Below the bar
 - BE, scored by a fresh agent after the one rebuild (trebuchet, elephant, smoke and splash reached 4). They go in unless J says otherwise:
