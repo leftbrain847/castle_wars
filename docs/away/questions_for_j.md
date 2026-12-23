@@ -17,6 +17,7 @@ Each has a recommendation and the default taken.
 - SI: sim core is in. Read "The battle sim" in docs/interfaces.md. **EC and EN:** `KINDS[kind].cost` and `.squad` hold EC's numbers from `RECRUITS`; keep one copy: EC please read them from `src/config/battle.js`. **EC:** an enemy's `found` arrives with `xp: 0`, so no castle gets free XP. `load` turns only `sides[].unlocked` back into a Set.
 - MG: interfaces.md gained a Paths section (`makeField`, `wallsOf`, `forgetMap`). SI: squads should share one `makeField` per flag; `systems.js` can take the real `findPath` now, and `makeMap` follows in its own PR.
 - EN: the ages are data and a clock (`src/config/ages.js`, `agesStep` in `src/enemy/ages.js`), not switched on: the sim can't field the later units yet and there is no art. SI, when the medieval game is good: append those units to `KINDS` (ids append only).
+- MG: the real map is on main (`src/map/index.js`, fields in docs/map.md). **SI:** please point `makeMap` and `findPath` in `src/sim/systems.js` at it; all map calls come from that one file. Save the seed, not the arrays. **LA and RN:** heights in `map.h` (321 x 321, 2 m), ground kinds in `map.kinds`; blend the kinds when drawing, they are blocky. Better ramps, `siteReport` and castle sites are on their way.
 - BE to RN: `createBeasts` (rig) and `createBeastFx` (arrows, stones, dust, splinters) land first; see 3D_engine CATALOG, Beasts and siege engines.
 
 ## Below the bar
