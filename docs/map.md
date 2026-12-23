@@ -49,7 +49,7 @@ A failed layout is retried with a derived seed. After `MAP.tries` the gentle fal
 ## Castle sites (`src/map/castle_sites.js`, numbers in `SITES`)
 `castleSites(map)` lists 6 to 10 places where a castle can stand, best first. The first call on a map takes 11 to 33 ms here, later ones nothing, so make one while loading. Each is `{x, z, r, height, kind}`: `x, z` the centre (a grid point), `r` the radius of flat room round it (22 to 60 m), `height` the ground there, `kind` `plateau`, `hill` or `meadow`. Everything within `r` is dry, buildable (`TOWN.maxSlope`), within `SITES.rise` of the centre's height and part of the main walkable area, so one can walk from any site to any other. Centres keep `SITES.edge` from the map's edge and `SITES.spacing` from each other (the later, smaller steps are used only if fewer than 6 fit). The roomiest spots are taken first, turn about from high and low ground.
 
-`enemySites(map, home, taken = [])` gives them in the order an enemy should use them. `home` is the player's castle and `taken` the others standing: `{x, z}`, plus `rings` or `r` so that a grown castle gets more room. Sites are at least 170 m from all of them, ranked by a fair distance from the player and strong ground. If fewer than 2 are that far off, the distance eases to 140 then 110 m and those sites carry `close: true`. The list can be empty when every site is crowded. The player may found anywhere, not only on a site.
+`enemySites(map, home, taken = [])` gives them in the order an enemy should use them. `home` is the player's castle and `taken` the others standing: `{x, z}`, plus `rings` or `r` so that a grown castle gets more room; a bare site can be passed too. Sites are at least 170 m from all of them, ranked by a fair distance from the player and strong ground. If fewer than 2 are that far off, the distance eases to 140 then 110 m and those sites carry `close: true`. The list can be empty when every site is crowded. The player may found anywhere, not only on a site.
 
 ## siteReport
 `siteReport(map, x, z)` (`src/map/site.js`, numbers in `SITE` in `src/config/map.js`) judges a spot for a castle. It reads the ground itself, not `map.features`. Call `forgetSites(map)` after heights, water, walking or forest change.
@@ -60,7 +60,7 @@ A failed layout is retried with a derived seed. After `MAP.tries` the gentle fal
 | `water` | metres to the nearest water, 0 in it, `Infinity` with none |
 | `room` | m² of level ground joined to the spot, within 3 m of its height and 60 m |
 | `forest` | mean tree density in a 60 m square, 0..1 |
-| `ways` | 0 to 12. On high ground, the places a path drops off it (a very wide one counts twice or more). On land that runs on and on, the share of 24 straight approaches that are clear, out of 12 |
+| `ways` | 0 to 12. On high ground, the slopes that can be walked all the way down (a very wide one counts twice or more). On land that runs on and on, the share of 24 straight approaches that are clear, out of 12 |
 | `ok`, `why` | refused: within 32 m of the edge (or off the map), in water, steeper than 0.25 at the centre, under 60% of the first ring level, or cut off from the main land |
 | `score` | 0..1, 0 when refused: height, water, few ways and enough room, less for sprawling ground and for a first ring that hangs off it |
 

@@ -9,6 +9,7 @@ export const MAP = {
     base: 0.25, roll: 4.5, rollSpan: 110, ripple: 0.35, rippleSpan: 14,
     rise: 2.2, riseSpan: 52, riseFrom: [0.66, 0.9],  // scattered small rises, flat ground between them
     swell: 0.4, swellSpan: 72,                       // long gentle swells
+    turn: 0.62, warp: 16, warpSpan: 37,              // turns and bends the noise so its square grid never shows
   },
   // Outlines are bent by smooth noise so nothing is a circle: `bend` metres over `span` metres.
   outline: { bend: 26, span: 48, blend: 14 },
@@ -17,7 +18,7 @@ export const MAP = {
     lobes: 3, lobeSize: [0.45, 0.68], lobeOut: [0.6, 0.85],
     cliff: 6.5,       // usual ground metres from the cliff foot to the lip
     steep: 4.5, slack: 14, slackSpan: 34, // the foot-to-lip run varies from steep to slack stretches
-    slackRun: 1.5,    // most run per metre of height, so slack stretches stay too steep to climb
+    slackRun: 1,      // most run per metre of height, so slack stretches stay too steep to climb
     jag: 5, jagSpan: 15,       // buttresses and bites along the rim
     ledge: 0.85, ledgeSpan: 27, // how strongly some stretches break into a shoulder
     round: 0.9, roundIn: 7,    // the lip rounds down by up to this, over this many metres
@@ -121,6 +122,7 @@ export const SITE = {
   ways: {
     most: 12,          // "open all round"
     drop: 2,           // ground this far below the spot is off its height
+    down: 0.8, least: 2, // a way in must lead down this share of the spot's height, and this far past `drop`
     reach: 150,        // ground at this height that runs further, or covers more than `area`, is open land
     area: 24000,
     width: 28,         // a way down longer than this counts as more than one

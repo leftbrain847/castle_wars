@@ -176,6 +176,7 @@ function findSites(map) {
 
 // How much further off to stay from a castle that has grown past its first ring.
 const grown = (castle) => {
+  if (castle.kind) return 0; // one of our own sites: its r is open room, not walls
   const r = Math.max(castle.r ?? 0, ...(castle.rings ?? []).map((ring) => ring.r));
   return Math.max(0, r - TOWN.startRing);
 };

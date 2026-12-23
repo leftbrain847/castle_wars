@@ -6,8 +6,12 @@ import { layRamp } from './ramps.js';
 
 const half = MAP.size / 2;
 
-const meadowAt = (x, z, seed) => {
+const turnX = Math.cos(MAP.meadow.turn), turnZ = Math.sin(MAP.meadow.turn);
+
+const meadowAt = (px, pz, seed) => {
   const m = MAP.meadow;
+  const x = px * turnX - pz * turnZ + m.warp * (noise(px / m.warpSpan, pz / m.warpSpan, seed + 33) - 0.5);
+  const z = px * turnZ + pz * turnX + m.warp * (noise(px / m.warpSpan, pz / m.warpSpan, seed + 35) - 0.5);
   return m.base
     + m.rise * smooth(m.riseFrom[0], m.riseFrom[1], noise(x / m.riseSpan, z / m.riseSpan, seed + 21))
     + m.swell * smooth(0.3, 0.8, noise(x / m.swellSpan, z / m.swellSpan, seed + 27))
