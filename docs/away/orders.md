@@ -8,11 +8,24 @@ Only the guide changes this file.
 - Battle control: "Squads and flags". Day snapshot public if it passes every check: "Yes, public". Back: "Around 6 PM tonight".
 - 15:09 "The pictures are great. Take a look at the guide 0.0.08 chat regarding how to render better and follow suit. I want the character to pick where they start their build and at any time they can expand or move the castle (pressure to do so should come as the population grows)."
 - 15:09 "a timer that unlocks more advanced tech every x minutes Civ style. Add this in as a once you have free time idea and have it go all the way up to modern warfare. What you have access to your enemies have access to (whether or not you can afford to use it)."
-- No PR numbers and no dependencies approved yet.
+- 15:42 "OK: castle_wars may add three 0.187.0 and esbuild 0.28.2"
+- 15:42 "OK to merge 3D_engine #297" (merged)
+- 15:42 "Looking to have an MVP pushed to the daily builds page in the next hour or two just to lock something in (I understand I have to run the workflow) and then I'll run another one later to get the full build (or whatever's ready to ship) around 8pm."
+- 15:44 "I'll check in around 6pm with a plan to run the. First workflow shortly after. I wouldn't be surprised if you have the full thing built by then but that'll be an MVP ship moment"
 
 ## Orders
 - 15:20 | all | Land your first item plain and early; SI1, MG1 and AR1 unblock the most.
 - 15:20 | RN | Until three and esbuild appear under J's calls, build RN2's drawing modules and leave package.json alone.
+- 15:45 | all | **Two landings today.** MVP snapshot on main by 16:45, full build by 19:45. Both are the same file, `snapshots/2026-12-23 - Castle Wars.html`; it may be replaced until midnight, never after. Until the MVP lands, anything it needs from you comes before your queue.
+- 15:45 | RN | The 15:20 hold is lifted: add exactly three 0.187.0 and esbuild 0.28.2, with the lockfile, nothing else. Then, in this order: a one-file build; the MVP below; `node scripts/snapshot.mjs <page> --public`; the sprint site check CI runs, locally; an independent review (it goes public, so high risk); merge on green; `check_day.py leftbrain847/castle_wars --project "Castle Wars" --public` says OK. Plain shapes are fine where an engine piece isn't on main yet. Never wait for one.
+- 15:45 | RN | **The MVP is:** pick a colour, choose the ground, yurt goes up, build and recruit, tap a squad and plant a flag, waves come, kills give XP, the keep can fall, start again. On a phone held upright, no console errors, no dead buttons. Play it through to a loss and look at the pictures before opening the PR. Leave out what doesn't work yet instead of showing it broken.
+- 15:45 | RN | Team colours come from `UI.colors` in src/config/ui.js, everywhere.
+- 15:45 | SI | If not done: use the real map in `src/sim/systems.js`, wire `townOrder` and `townStep`, and let `newGame` take `foe`. The MVP needs all three, so they come first. Then run a whole match headless on the real map and fix what breaks.
+- 15:45 | UI | Be ready for RN's page: whatever it reports broken in the HUD is your next item.
+- 15:45 | EN | Tune the first ten minutes: a new player who builds something sensible survives the first three waves; one who does nothing loses.
+- 15:45 | AR, LA, KE, BE | A first usable version of each piece merged by 18:30, so RN can put it in the 19:45 build. Later than that waits for tomorrow's living version.
+- 15:46 | all | J runs the first refresh shortly after 18:00. The MVP still lands by 16:45, so something is locked in.
+- 15:46 | RN | Then replace the MVP snapshot by 17:40 with the best of what has merged, under the same checks and review, only if it plays better than the one that is up. Start nothing on the page after 17:20 that can't be finished by then. The 19:45 landing stands.
 
 ## Takeovers
 

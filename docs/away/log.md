@@ -12,3 +12,5 @@ One line per merge: time (ET) | lane | repo and PR | what.
 - 15:30 | RN | castle_wars #14 | Camera, touch, smooth motion between sim steps
 - 15:38 | RN | castle_wars #23 | Land, castles, soldiers, shots, dust and light drawn plainly
 - 15:41 | RN | castle_wars #24 | The game runs: title, colour, choose your ground, play (from source)
+15:33 | SI | castle_wars #19 | src/sim/game.js: the real game with town and enemies connected
+15:38 | SI | castle_wars #22 | SI2 and SI3: squads, fighting, arrows, walls, morale
