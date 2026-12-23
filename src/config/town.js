@@ -99,6 +99,22 @@ export const EXPAND = {
   costPerM: 0.25,      // marking out the new line; the wall itself is bought after
   minFlat: 0.35,       // share of the new ground that must be usable
   suggestStep: 10,
+  secondGateAt: 30,    // a ring this wide gets a second gate
+  gateTurn: 5,         // degrees a gate is nudged at a time to get off water or a cliff
+  why: {
+    bad_size: 'Pick a size for the new wall.',
+    too_small: 'Draw the new wall further out.',
+    too_big: 'That is further than one wall can reach.',
+    off_map: 'The new wall would run off the map.',
+    overlap: 'Another castle is in the way.',
+    wall_unfinished: 'Finish the wall being built first.',
+    moat_unfinished: 'Finish the moat first.',
+    inside_moat: 'The new wall has to clear the moat.',
+    enemies_inside: 'Enemies are inside the walls.',
+    caravan_out: 'The town is on the road.',
+    no_ground: 'Too little of that ground can be built on.',
+    xp: 'Not enough XP.',
+  },
 };
 
 export const MOVE = {
