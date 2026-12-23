@@ -35,7 +35,7 @@ export function pictureSteps({ canvas, state, names, from = null, phone = isPhon
     ['Building walls', () => { add('castles', createStrongholds({ map: state.map, sides: state.sides })); P.castles.update(state); }],
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
-      add('units', createArmies({ files: SOLDIER_DATA, kinds: names.kindList, acts: names.acts, blows: names.blows, sides: state.sides, waterLevel: waterLevelOf(state.map, LAND_LOOK) }));
+      add('units', createArmies({ files: SOLDIER_DATA, kinds: names.kindList, acts: names.acts, blows: names.blows, sides: state.sides, waterLevel: waterLevelOf(state.map, LAND_LOOK), slots: state.units.x.length, folkSlots: FOLK.cap }));
       add('effects', createEffects({ map: state.map, sides: state.sides })); P.blend.take(state.units);
       P.folk = createFolk(FOLK.cap); P.folkBlend = createBlend(FOLK.cap); P.folkBlend.take(P.folk.take(state));
     }],

@@ -15,11 +15,11 @@ import { FOLK_ACTS_DRAWN } from './folk.js';
 const read = ([json, bin]) => readArmyData(json, bin);
 
 /** kinds: the sim's KIND_BY_ID (names and periods); acts: its act names by number; blows: { attack, shoot } as shares of the period. */
-export function createArmies({ files, kinds, acts, blows, sides, waterLevel }) {
+export function createArmies({ files, kinds, acts, blows, sides, waterLevel, slots, folkSlots }) { // slots: how many places the sim's unit list has; every army must know them all, or it drops men with high numbers
   const colours = sides.map((s) => teamColor(s.color)), group = new THREE.Group(); group.name = 'armies';
   const data = { foot: read(files.foot), riders: read(files.riders), people: read(files.people) };
   const make = (d, o) => { const a = createArmy(d, { sides: colours, scale: ARMIES.scale, ...o }); group.add(a.group); return a; };
-  const foot = make(data.foot, { max: ARMIES.foot, trisBudget: ARMIES.tris.foot }), riders = make(data.riders, { max: ARMIES.riders, trisBudget: ARMIES.tris.riders, cfg: { triCaps: CASTLE_CAVALRY.triCaps } }), people = make(data.people, { max: ARMIES.people, trisBudget: ARMIES.tris.people, cfg: { triCaps: CASTLE_PEOPLE.officerCaps } });
+  const foot = make(data.foot, { max: slots, trisBudget: ARMIES.tris.foot }), riders = make(data.riders, { max: slots, trisBudget: ARMIES.tris.riders, cfg: { triCaps: CASTLE_CAVALRY.triCaps } }), people = make(data.people, { max: slots + folkSlots, trisBudget: ARMIES.tris.people, cfg: { triCaps: CASTLE_PEOPLE.officerCaps } });
   const men = driveArmies([{ army: foot, data: data.foot }, { army: riders, data: data.riders }, { army: people, data: data.people }]);
   const herd = createBeasts(SIEGE_KINDS, { sides: colours }), beasts = driveBeasts(herd, SIEGE_MOVES); group.add(herd.group);
 
