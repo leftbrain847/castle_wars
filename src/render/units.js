@@ -49,7 +49,7 @@ function send(attribute, range, count) {
   attribute.needsUpdate = true;
 }
 
-export function createUnits({ kindNames, actNames, sides, C, plastic, shadow = SHADOW, waterLevel = LAND_LOOK.waterLevel }) {
+export function createUnits({ kindNames, actNames, sides, C, plastic, shadow = SHADOW, waterLevel = LAND_LOOK.waterLevel, moatWater = () => null }) {
   const group = new THREE.Group(); group.name = 'units';
   const material = new THREE.MeshStandardMaterial({ roughness: plastic.roughness, metalness: plastic.metalness, vertexColors: true });
   const paint = sides.map((s) => new THREE.Color(teamColor(s.color)));
@@ -95,7 +95,7 @@ export function createUnits({ kindNames, actNames, sides, C, plastic, shadow = S
       const r = byKind[units.kind[i]] === undefined ? made.get('sword') || null : byKind[units.kind[i]];
       if (!r || r.n >= cap) continue;
       const body = r.body, s = r.scale, x = blended.x[i], z = blended.z[i], h = blended.h[i];
-      const y = body.floats ? Math.max(blended.y[i], waterLevel) : blended.y[i];
+      const y = body.floats ? moatWater(x, z) ?? Math.max(blended.y[i], waterLevel) : blended.y[i]; // a moat's water lies under the ground the rules see
       around.center.set(x, y + 2, z); // the margin keeps shadows that reach into the picture from popping
       if (!frustum.intersectsSphere(around)) continue;
 

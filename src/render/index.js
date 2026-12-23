@@ -37,7 +37,7 @@ export function pictureSteps({ canvas, state, names, from = null, phone = isPhon
     ['Building walls', () => { add('castles', createCastles({ map: state.map, sides: state.sides })); P.castles.update(state); }],
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
-      add('units', createUnits({ kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK) }));
+      add('units', createUnits({ kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK), moatWater: P.land.moats.waterAt }));
       add('rubble', createRubble({ map: state.map })); P.rubble.update(state.director?.ruins); add('rings', createGroundRings({ map: state.map, sides: state.sides })); add('effects', createEffects({ map: state.map, sides: state.sides })); P.blend.take(state.units);
       P.folk = createFolk(FOLK.cap); P.folkBlend = createBlend(FOLK.cap); P.folkBlend.take(P.folk.take(state));
       add('folkUnits', createUnits({ kindNames: FOLK_KINDS, actNames: FOLK_ACTS, sides: state.sides, C: { ...UNITS_LOOK, cap: FOLK.cap }, plastic: PLASTIC, shadow: SHADOW }));
@@ -61,7 +61,7 @@ export function createPicture({ P, scene }) {
       camera.aspect = w / h; camera.fov = view.fovFor ? view.fovFor(w, h) : VIEW.fov; camera.updateProjectionMatrix();
     },
     stepped(state) {
-      P.blend.take(state.units); P.folkBlend.take(P.folk.take(state)); P.castles.update(state); P.trees.clear(state.castles); P.rubble.update(state.director?.ruins);
+      P.blend.take(state.units); P.folkBlend.take(P.folk.take(state)); P.castles.update(state); P.trees.clear(state.castles); P.rubble.update(state.director?.ruins); P.land.moats.update(state);
       for (const e of state.events ?? []) P.effects.event(e);
     },
     draw(state, alpha, dt, marks = null) {

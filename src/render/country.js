@@ -6,19 +6,24 @@ import { createDressing, scatterDressing } from '../../vendor/3d_engine/land_dre
 import { COUNTRY, LAND_LOOK } from '../config/render.js';
 import { KIND } from '../config/map.js';
 import { createBeyond, groundMarks } from './ground_marks.js';
+import { createMoats } from './moats.js';
 import { createWater } from './land.js';
 import { gridSize, waterLevelOf } from './land_mesh.js';
 
 export function createCountry(map) {
   const n = gridSize(map), sand = new Float32Array(n * n), rock = new Float32Array(n * n), of = COUNTRY.kinds;
   const paint = () => { for (let k = 0; k < n * n; k++) { const q = map.kinds[k]; sand[k] = q === KIND.sand ? of.sand : q === KIND.shore ? of.shore : q === KIND.bed ? of.bed : 0; rock[k] = q === KIND.rock ? of.rock : 0; } }; paint();
-  const marks = groundMarks(map), land = engineLand({ n, cell: map.cell, size: map.size, h: map.h }, { sand, rock, path: marks.path, seed: map.seed ?? 1, config: { ...marks.tint, waterLevel: waterLevelOf(map, LAND_LOOK), ...COUNTRY.land, colors: { ...marks.tint?.colors, ...COUNTRY.land.colors } } }), water = createWater(map), beyond = createBeyond(map, land.material);
+  const drawn = map.h.slice(); // what is drawn: moats are dug here, never in the map the rules use
+  const marks = groundMarks(map), land = engineLand({ n, cell: map.cell, size: map.size, h: drawn }, { sand, rock, path: marks.path, seed: map.seed ?? 1, config: { ...marks.tint, waterLevel: waterLevelOf(map, LAND_LOOK), ...COUNTRY.land, colors: { ...marks.tint?.colors, ...COUNTRY.land.colors } } }), water = createWater(map), beyond = createBeyond(map, land.material);
   land.group.add(water.group, beyond.mesh);
+  const span = (b) => [b.x0, b.z0, b.x1, b.z1].map((v, i) => Math.max(0, Math.min(n - 1, (i < 2 ? Math.floor : Math.ceil)((v + map.size / 2) / map.cell))));
+  const moats = createMoats({ map, waterMaterial: water.material, ground: { h: drawn, redraw: (box) => land.setHeights(box), reset(box) { const [i0, j0, i1, j1] = span(box); for (let j = j0; j <= j1; j++) drawn.set(map.h.subarray(j * n + i0, j * n + i1 + 1), j * n + i0); } } });
+  land.group.add(moats.group);
   return {
-    group: land.group,
+    moats, group: land.group,
     update(camera, seconds) { land.update(camera); water.update(seconds); },
-    rebuild(x0, z0, x1, z1) { paint(); const r = { x0, z0, x1, z1 }; land.setHeights(r); land.setKinds(r); water.fill(); },
-    dispose() { beyond.dispose(); water.dispose(); land.dispose(); },
+    rebuild(x0, z0, x1, z1) { paint(); const r = { x0, z0, x1, z1 }; const [i0, j0, i1, j1] = span(r); for (let j = j0; j <= j1; j++) drawn.set(map.h.subarray(j * n + i0, j * n + i1 + 1), j * n + i0); land.setHeights(r); land.setKinds(r); water.fill(); moats.again(); },
+    dispose() { moats.dispose(); beyond.dispose(); water.dispose(); land.dispose(); },
   };
 }
 
