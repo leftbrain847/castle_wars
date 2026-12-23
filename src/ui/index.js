@@ -17,9 +17,9 @@ import { gameMenu } from './menu.js';
 import { attackNews } from './map_logic.js';
 export { describeSave } from './map_logic.js';
 
-/** `onNew()` is called when the player asks to give up this game and start over. */
+/** `onNew()` is called when the player asks to give up this game and start over; left out, the page reloads. */
 /** `rules` are the read-only questions the HUD may ask: { siteReport, ... }. A missing one hides what needs it. */
-export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] }) {
+export function createUI({ root, view, rules = {}, onNew = () => location.reload(), newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] }) {
   const el = h('div', { class: 'cw-ui' });
   const style = h('style', {}, CSS);
   root.append(style, el);
@@ -50,6 +50,18 @@ export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = (
     squads = build = grow = map = status = null;
   }
 
+  // Without `stepped`, `update` listens for itself: at normal speed a frame is shorter than a step, so little is missed.
+  let wired = false, heardAt = -1;
+  function hear(state) {
+    if (state.events.length) sound.hear(state.events, view.focus(), across(state));
+    for (const e of state.events) {
+      const news = attackNews(e, state);
+      if (news) status?.say(news);
+      if (e.type !== 'refused' || (e.order?.side ?? 0) !== 0) continue;
+      if (site && e.order?.type === 'found') site.refused(reason(e.why)); else { status?.say(reason(e.why)); sound.play('no'); }
+    }
+  }
+
   const ui = {
     el, marks, sound, rate: 1,
     choose({ saved = null } = {}) {
@@ -61,16 +73,9 @@ export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = (
     takeOrders() { return orders.splice(0); },
     tap(t) { if (site) site.tap(t); else if (grow?.busy) grow.tap(t); else if (build?.placing) build.tap(t); else squads?.tap(t); },
     /** Call after every sim step: the state's events are only there for that step. */
-    stepped(state) {
-      if (state.events.length) sound.hear(state.events, view.focus(), across(state));
-      for (const e of state.events) {
-        const news = attackNews(e, state);
-        if (news) status?.say(news);
-        if (e.type !== 'refused' || (e.order?.side ?? 0) !== 0) continue;
-        if (site && e.order?.type === 'found') site.refused(reason(e.why)); else { status?.say(reason(e.why)); sound.play('no'); }
-      }
-    },
+    stepped(state) { wired = true; hear(state); },
     update(state, dt = 0) {
+      if (!wired && (state.t !== heardAt || state.status === 'site')) { heardAt = state.t; hear(state); }
       if (game !== state) { game = state; leavePlay(); site?.destroy(); site = null; } // another game: nothing of the last one stays
       const c = colorById(state.sides[0].color), f = colorById(state.sides[1]?.color ?? foeOf(c).id);
       if (themed !== c.id + f.id) setTheme(c, f);

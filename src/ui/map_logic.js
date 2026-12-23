@@ -1,5 +1,6 @@
 // Directions, the painted map, and a saved game in a few words. Pure: no DOM.
 import { UI } from '../config/ui.js';
+import { foesLeft } from './build_logic.js';
 import { rgb } from './palette.js';
 
 const WINDS = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west']; // z grows southward
@@ -9,7 +10,7 @@ export const compass = (dx, dz) => WINDS[Math.round((((Math.atan2(dx, dz) / (Mat
 /** The notice for an attack or a new age, or null. */
 export function attackNews(e, state) {
   if (e.type === 'age_opened') return `A new age: ${e.name}. Your enemies have it too.`;
-  if (e.type === 'attack_over') return 'The attack is over.';
+  if (e.type === 'attack_over') return foesLeft(state.units) ? null : 'The attack is over.'; // one wave may end while another is still here
   if (e.type !== 'attack_coming') return null;
   const c = state.castles.find((q) => q.id === state.sides[0].castleId), size = UI.status.sizes[e.size] ?? '';
   return `A ${size ? size + ' ' : ''}force is coming${c ? ` from the ${compass(e.x - c.x, e.z - c.z)}` : ''}.`;

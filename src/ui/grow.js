@@ -3,7 +3,7 @@ import { UI } from '../config/ui.js';
 import { h, text, show, flag, setVar } from './dom.js';
 import { icon } from './icons.js';
 import { playerCastle } from './build_logic.js';
-import { ready, moodOf, peopleText, ringRange } from './grow_logic.js';
+import { homesLine, moodOf, ready, ringRange } from './grow_logic.js';
 import { groundRing } from './ring.js';
 import { siteScreen } from './site.js';
 import { reason } from './words.js';
@@ -60,7 +60,7 @@ export function growLayer({ root, view, rules, marks, order, onOpen }) {
     if (mode === 'expand') { setRing(ring); return; }
     const m = moodOf(c), g = ringRange(castle), busy = !!state.caravan;
     text(title, UI.grow.moods[m][0]); text(why, busy ? 'The town is on the move.' : UI.grow.moods[m][1]);
-    text(count, Number.isFinite(c.homes) ? `${c.people} people, homes for ${c.homes}` : `${peopleText(c)} people`);
+    text(count, homesLine(c));
     setVar(bar, '--v', Math.max(0, Math.min(1, c.level)).toFixed(2));
     show(out, !g || ready(rules.expandReport?.(state, castle.id, g.start))); show(away, ready(rules.moveReport?.(state, castle.id, castle.x, castle.z)));
     out.disabled = !g || busy; away.disabled = busy;
