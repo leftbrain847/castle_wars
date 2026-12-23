@@ -4,7 +4,5 @@ One line per merge: time (ET) | lane | repo and PR | what.
 15:23 | SI | castle_wars #6 | sim core: state, step, save, load, orders from every side
 15:28 | SI | castle_wars (match runner) | headless fights, sieges and balance tables
 15:27 | EN | castle_wars #3 | enemies give orders like the player: interface
-15:29 | EN | castle_wars (enemy waves) | EN1 and EN3: waves bought from a purse, same unlocks as the player
-15:25 | MG | castle_wars #9 | paths over ground and round walls, one arrow field per flag
-15:27 | MG | castle_wars #10 | fallen walls let attackers in, shut gates don't
-15:35 | MG | castle_wars (makeMap) | the real random map, always playable; docs/map.md
+15:29 | EN | castle_wars #13 | EN1 and EN3: waves bought from a purse, same unlocks as the player
+15:30 | EN | castle_wars (ages) | EN5: eight ages, data and clock only, not wired in

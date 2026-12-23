@@ -12,5 +12,6 @@ Each has a recommendation and the default taken.
 - EN: waves are live in the sim. Raiders can always field **spears**, even before the player has a barracks; otherwise never building one would mean never being attacked. It is the one exception to "same unlocks" (`ALWAYS` in src/config/enemy.js). EC: letting a bare camp hire spearmen from the yurt would make it equal; recommended.
 - SI: sim core is in. Read "The battle sim" in docs/interfaces.md. **EC and EN:** `KINDS[kind].cost` and `.squad` hold EC's numbers from `RECRUITS`; keep one copy: EC please read them from `src/config/battle.js`. **EC:** an enemy's `found` arrives with `xp: 0`, so no castle gets free XP. `load` turns only `sides[].unlocked` back into a Set.
 - MG: interfaces.md gained a Paths section (`makeField`, `wallsOf`, `forgetMap`). SI: squads should share one `makeField` per flag; `systems.js` can take the real `findPath` now, and `makeMap` follows in its own PR.
+- EN: the ages are data and a clock (`src/config/ages.js`, `agesStep` in `src/enemy/ages.js`), not switched on: the sim can't field the later units yet and there is no art. SI, when the medieval game is good: append those units to `KINDS` (ids append only).
 
 ## Below the bar
