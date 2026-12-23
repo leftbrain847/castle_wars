@@ -75,13 +75,16 @@ test('expand the way the slider does: the offered size is allowed, and the town 
   for (const edge of [g.min, g.max]) assert.ok(!['too_small', 'too_big'].includes(town.expandReport(found(), 1, edge).why));
 });
 test('move the way the card does: too near is refused in words, a good spot shows price and time, and the carts set off', () => {
-  const s = found(), c = playerCastle(s), near = town.moveReport(s, c.id, 10, 0);
+  const map = makeMap(1), s = newGame({ seed: 1, systems: { makeMap: () => map } }), search = siteSearch(map, siteReport);
+  while (!search.step());
+  const [home, ...rest] = search.best;
+  step(s, 0.1, [{ type: 'found', x: home.x, z: home.z }]); assert.equal(s.status, 'play');
+  const c = playerCastle(s), near = town.moveReport(s, c.id, c.x + 10, c.z);
   assert.equal(near.ok, false); assert.ok(near.why.includes(' '));
   s.sides[0].xp = 400;
-  let go = null;
-  for (const [x, z] of [[-110, 80], [90, 0], [0, 110], [-90, 110]]) { const r = town.moveReport(s, c.id, x, z); if (r.ok) { go = { x, z, r }; break; } }
-  assert.ok(go, 'no spot to move to');
-  assert.match(moveCost(go.r), /^Costs 30 XP\..*on the road, and the carts can be attacked\.$/);
-  run(s, 30, [{ type: 'move', castle: c.id, x: go.x, z: go.z }]);
+  const to = rest.map((b) => ({ ...b, r: town.moveReport(s, c.id, b.x, b.z) })).find((b) => b.r.ok);
+  assert.ok(to, 'none of the best spots can be reached');
+  assert.match(moveCost(to.r), /^Costs 30 XP\..*on the road, and the carts can be attacked\.$/);
+  run(s, 20, [{ type: 'move', castle: c.id, x: to.x, z: to.z }]);
   assert.ok(s.caravan); assert.match(caravanLine(s.caravan), /^(Loading the carts|On the road, \d+ m to go)$/);
 });
