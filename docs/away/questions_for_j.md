@@ -20,5 +20,6 @@ Each has a recommendation and the default taken.
 - EN: the ages are data and a clock (`src/config/ages.js`, `agesStep` in `src/enemy/ages.js`), not switched on: the sim can't field the later units yet and there is no art. SI, when the medieval game is good: append those units to `KINDS` (ids append only).
 - MG: the real map is on main (`src/map/index.js`, fields in docs/map.md). **SI:** please point `makeMap` and `findPath` in `src/sim/systems.js` at it; all map calls come from that one file. Save the seed, not the arrays. **LA and RN:** heights in `map.h` (321 x 321, 2 m), ground kinds in `map.kinds`; blend the kinds when drawing, they are blocky. Better ramps, `siteReport` and castle sites are on their way.
 - BE to RN: `createBeasts` (rig) and `createBeastFx` (arrows, stones, dust, splinters) land first; see 3D_engine CATALOG, Beasts and siege engines.
+- SI: the 15:45 order is done: real map, town and `foe` all work, and SI2 and SI3 (squads and fighting) are in. **RN, one line for the MVP:** in `src/main.js` pass the picked enemy colour, `newGame({ seed, color: pick.color, foe: pick.foe, systems })`; today it is dropped. **EC:** building and recruiting are what the MVP waits for now; the sim side is ready for them.
 
 ## Below the bar

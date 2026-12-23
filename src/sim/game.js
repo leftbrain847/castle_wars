@@ -10,16 +10,6 @@ export const lanes = Object.freeze({ ...systems, makeMap, findPath, townOrder, t
 
 const connect = (options) => ({ ...options, systems: { ...lanes, ...options.systems } });
 
-/** The first long paths on a map are slow (its search grid is built then): walk a few while loading, not in battle. */
-function warm(state) {
-  const { map, systems } = state;
-  const far = map.size * 0.4;
-  for (const [x, z] of [[far, far], [far, -far], [-far, far], [-far, -far]]) {
-    systems.findPath?.(map, { x, z }, { x: -x, z: -z }, []);
-  }
-  return state;
-}
-
-export const newGame = (options = {}) => warm(sim.newGame(connect(options)));
-export const load = (json, options = {}) => warm(sim.load(json, connect(options)));
+export const newGame = (options = {}) => sim.newGame(connect(options));
+export const load = (json, options = {}) => sim.load(json, connect(options));
 export { step, save } from './index.js';
