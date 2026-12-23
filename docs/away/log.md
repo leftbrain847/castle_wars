@@ -73,3 +73,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 17:12 | EC | castle_wars #71 | townsfolk keep out of the water; an inner moat counts as a moat
 17:26 | EC | castle_wars #87 | walkways, a clear yurt door, and a town step twice as fast
 17:38 | EC | castle_wars #96 | moving a big town keeps everyone housed; small jobs get hands first
+17:27 | SI | castle_wars #85 | SI4, second half: garrisons, moat, crocs, ladders, fairer match-ups
+17:42 | SI | castle_wars #95 | half the XP for kills; men in a fight keep room between them
