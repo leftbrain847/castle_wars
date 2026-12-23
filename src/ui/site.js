@@ -1,6 +1,7 @@
 // Choose your ground: tap a spot, read what it offers, plant the yurt.
+import { UI } from '../config/ui.js';
 import { h, s, text, show, setVar } from './dom.js';
-import { siteRows, siteVerdict, siteSearch } from './site_words.js';
+import { bestOf, siteRows, siteVerdict, siteSearch } from './site_words.js';
 import { moveCost } from './grow_logic.js';
 import { reason } from './words.js';
 
@@ -70,7 +71,10 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
     /** The sim said no after all: say why instead of leaving the button looking broken. */
     refused(why) { if (asked) { text(verdict, why); go.disabled = true; asked = null; } },
     update(st) {
-      if (state !== st) { state = st; spot = rep = null; bestAt = 0; blank(); search = rules.siteReport ? siteSearch(st.map, move ? (m, x, z) => (move.near(x, z) ? null : rules.siteReport(m, x, z)) : look) : null; }
+      if (state !== st) { state = st; spot = rep = null; bestAt = 0; blank(); const sites = rules.castleSites?.(st.map) ?? []; search = rules.siteReport ? siteSearch(st.map, move ? (m, x, z) => (move.near(x, z) ? null : rules.siteReport(m, x, z)) : look, UI.site, sites) : null;
+        const first = move ? null : bestOf(st.map, rules.siteReport, sites); // open on a strong spot, not on empty grass
+        if (first) view.lookAt(first.x, first.z);
+      }
       if (search && !search.done) search.done = search.step();
       const ready = search?.done && search.best.length > 0;
       show(next, rules.siteReport); next.disabled = !ready;
