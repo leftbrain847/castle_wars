@@ -131,7 +131,8 @@ function plan(state, squad, info) {
 }
 
 const stale = (state, squad) => !squad.goal || squad.goal.x !== squad.flag.x || squad.goal.z !== squad.flag.z
-  || squad.walls !== wallKey(state, squad.side) || squad.stuck > SQUAD.stuckS;
+  || squad.walls !== wallKey(state, squad.side)
+  || (state.systems.findPath !== null && squad.stuck > SQUAD.stuckS); // only a path finder can do better
 
 function advance(squad, dt) {
   let stride = KIND_BY_ID[squad.kind].speed * dt;
