@@ -15,6 +15,9 @@ export const fakeRules = {
     { kind: 'stakes', name: 'Stake fence', cost: 33, ok: true }, { kind: 'palisade', name: 'Palisade', cost: 85, ok: false, reason: 'Needs a barracks first.' }, { kind: 'moat', name: 'Moat', cost: 170, ok: false, reason: 'Needs a stone wall first.' },
   ],
   recruitOptions: () => [{ kind: 'spear', name: 'Spearmen', cost: 30, ok: true }, { kind: 'archer', name: 'Archers', cost: 45, ok: false, reason: 'Needs an archery range first.' }],
+  crowding: (castle) => { const people = castle.town.crowd ?? 9; return { people, homes: 44, level: people / 44, mood: people > 43 ? 'full' : people > 34 ? 'crowded' : 'roomy', suggest: [] }; },
+  expandReport: (state, id, r) => (r > 31 ? { ok: false, why: 'crooked', cost: 0 } : { ok: true, cost: r * 1.6 }),
+  moveReport: (state, id, x, z) => { const c = state.castles.find((q) => q.id === id); return Math.hypot(x - c.x, z - c.z) < 60 ? { ok: false, why: 'too_close' } : { ok: true, cost: 30, back: 85 }; },
   suggestSpot: (state, castle) => ({ x: castle.x + 6, z: castle.z + 5 }),
   canPlace: (state, castle, kind, x, z) => (Math.hypot(x - castle.x, z - castle.z) < 13 ? { ok: true } : { ok: false, reason: 'outside' }),
   siteReport(map, x, z) {
@@ -40,6 +43,7 @@ export function makeFake({ color = 'blue', foe = 'red', seed = 1, after = null, 
     if (!waiting.length && due < STEP) return;
     const before = state.status;
     for (const o of waiting) if (o.type === 'build' && o.x !== undefined) { const c = state.castles[0]; c.buildings.push({ id: 900 + c.buildings.length, kind: o.kind, x: o.x, z: o.z, ry: 0, done: 0, hp: 1 }); state.sides[0].xp -= 20; }
+    for (const o of waiting) if (o.type === 'move') { const c = state.castles[0]; state.caravan = { castle: c.id, phase: 'walk', x: c.x, z: c.z, toX: o.x, toZ: o.z, carts: [] }; }
     for (const c of state.castles) for (const b of c.buildings) b.done = Math.min(1, b.done + 0.01);
     step(state, STEP, waiting.splice(0)); after?.(state); due = Math.max(0, due - STEP);
     if (before === 'site' && state.status === 'play') {

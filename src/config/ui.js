@@ -44,6 +44,21 @@ export const UI = {
     },
   },
 
+  grow: {
+    ringPoints: 72, // corners of the circle drawn for a new wall
+    step: 1,        // metres the slider moves at a time
+    // By crowding(castle).mood.
+    moods: {
+      roomy: ['Room to spare', 'There is space for more people inside the walls.'],
+      busy: ['Filling up', 'Work is a little slower. Think about where the town goes next.'],
+      crowded: ['Crowded', 'Building is slow and trouble comes more often. Push the wall out, or move.'],
+      full: ['Full', 'No room for recruits, and nobody else will come. Push the wall out, or move.'],
+    },
+    nudgeAt: ['crowded', 'full'], // say so once, each time the town gets this bad
+    nudge: { crowded: 'The town is getting crowded. Tap the people count to expand or move.', full: 'The town is full. Tap the people count to expand or move.' },
+    caravan: { pack: 'Loading the carts', walk: 'On the road', unpack: 'Setting up camp' },
+  },
+
   site: {
     // The best spots are found by asking siteReport on a grid, a few each frame so the map never stutters.
     grid: 15, perFrame: 6, edge: 0.1, keep: 5, apart: 0.12, // edge and apart are shares of the map's size
