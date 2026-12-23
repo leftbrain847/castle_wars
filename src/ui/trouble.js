@@ -3,7 +3,7 @@ import { UI } from '../config/ui.js';
 import { h, text, show, setVar } from './dom.js';
 import { icon } from './icons.js';
 
-export function troubleCard({ parent, view, order }) {
+export function troubleCard({ parent, view, order, onTrouble = () => {} }) {
   let now = null, began = 0, pic = icon('fire');
   const name = h('b'), what = h('span', { class: 'cw-dim' }), fix = h('button', { class: 'cw-go', type: 'button', onclick: () => { if (now) order({ type: 'solve', problem: now.id }); } });
   const where = h('button', { class: 'cw-where', type: 'button', onclick: () => { if (Number.isFinite(now?.x)) view.lookAt(now.x, now.z); } }, pic, h('span', {}, name, what));
@@ -16,7 +16,7 @@ export function troubleCard({ parent, view, order }) {
       const p = state.problems?.[0] ?? null;
       if (p?.id !== now?.id) {
         began = state.t;
-        if (p) { const next = icon(p.kind); pic.replaceWith(next); pic = next; }
+        if (p) { const next = icon(p.kind); pic.replaceWith(next); pic = next; onTrouble(); }
       }
       now = p;
       show(el, p);

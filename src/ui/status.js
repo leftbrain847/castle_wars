@@ -6,7 +6,7 @@ import { attackLine, playerCastle } from './build_logic.js';
 import { troubleCard } from './trouble.js';
 import { caravanLine, moodOf, peopleText } from './grow_logic.js';
 
-export function statusBar({ root, rules, view, order, onPeople }) {
+export function statusBar({ root, rules, view, order, onPeople, onTrouble }) {
   const xp = h('b', { class: 'cw-num' }), folk = h('b', { class: 'cw-num' }), toast = h('p', { class: 'cw-card cw-toast', role: 'status' }), next = h('b', { class: 'cw-num' }), mood = h('span'), way = h('span', { class: 'cw-num' });
   let caravan = null, worst = 0;
   const people = h('button', { class: 'cw-card cw-chip cw-people', type: 'button', onclick: () => onPeople() }, icon('person'), folk, mood);
@@ -15,7 +15,7 @@ export function statusBar({ root, rules, view, order, onPeople }) {
   const el = h('header', { class: 'cw-status' }, h('div', { class: 'cw-card cw-chip', 'aria-label': 'XP' }, icon('xp'), xp), people, attack, road, h('div', { class: 'cw-says' }, toast));
   show(toast, false);
   root.append(el);
-  const trouble = troubleCard({ parent: el, view, order });
+  const trouble = troubleCard({ parent: el, view, order, onTrouble });
   let slow = 0, left = 0;
   return {
     el,
