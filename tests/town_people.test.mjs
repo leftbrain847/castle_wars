@@ -90,7 +90,7 @@ test('townsfolk hurry to the heart while enemies are close, then go back to work
   const s = townGame();
   order(s, 'barracks');
   run(s, 5);
-  addEnemies(s, 6, 0, -22);
+  addEnemies(s, 6, 0, -(TOWN.startRing + 3));
   s.units.speed.fill(0);
   const done = () => s.castles[0].buildings.find((b) => b.kind === 'barracks').done;
   const c = s.castles[0];
@@ -114,11 +114,19 @@ test('damage is repaired for free once the knocking stops', () => {
   const xp = s.sides[0].xp;
   run(s, TOWN.repairDelay - 1);
   assert.equal(ring.segs[12], 0);
-  run(s, 90);
+  run(s, 70); // before the first town problem
   assert.equal(ring.segs[12], 60);
   assert.equal(ring.hp, 60 * 24);
   assert.equal(c.keepHp, c.keepMax);
   assert.equal(s.sides[0].xp, xp);
+});
+test('nobody mends a building while it burns', () => {
+  const s = townGame();
+  const c = s.castles[0];
+  c.keepHp -= 100;
+  s.problems.push({ id: 1, kind: 'fire', castle: c.id, building: c.buildings[0].id, x: 0, z: 0, endsAt: 1e9 });
+  for (let i = 0; i < 300; i++) { s.t += 0.1; peopleStep(s, c, 0.1); }
+  assert.ok(!c.town.people.some((p) => p.job));
 });
 test('a town that has moved off neither walks nor builds', () => {
   const s = townGame();
@@ -135,9 +143,10 @@ test('people who leave walk out; the sick just go', () => {
   assert.equal(removePeople(s, c, 3, { vanish: true }), 3);
   assert.equal(c.town.people.length, 7);
   removePeople(s, c, 2);
-  assert.equal(c.town.people.length, 7);
+  const going = c.town.people.filter((p) => p.leave).map((p) => p.id);
+  assert.equal(going.length, 2);
   run(s, 45);
-  assert.equal(c.town.people.length, 5);
+  assert.ok(!c.town.people.some((p) => going.includes(p.id)));
 });
 test('a step with 90 people and 40 buildings stays well under a millisecond', () => {
   const s = crowdedTown({ folk: 90, wall: 'stakes', r: 50 });

@@ -44,7 +44,8 @@ function insideFault(castle, def, x, z) {
   const d = dist(x, z, castle.x, castle.z);
   if (d + def.r > outerRing(castle).r - TOWN.wallGap) return 'outside';
   for (let i = 0; i < castle.rings.length - 1; i++) {
-    if (Math.abs(d - castle.rings[i].r) < def.r + TOWN.wallGap) return 'on_wall';
+    const ring = castle.rings[i];
+    if (ring.wall !== 'none' && Math.abs(d - ring.r) < def.r + TOWN.innerGap) return 'on_wall';
   }
   if (overlaps(castle, def, x, z)) return 'overlap';
   return blocksGate(castle, def, x, z) ? 'blocks_gate' : null;

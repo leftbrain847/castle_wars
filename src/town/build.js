@@ -39,7 +39,8 @@ function fault(state, castle, kind, ringIndex) {
   const def = table[kind];
   if (table === WALLS) {
     const ring = castle.rings[ringIndex];
-    if (!ring) return 'bad_ring';
+    // An inner ring that never got a wall is open ground now, and may be built over.
+    if (!ring || (ring.wall === 'none' && ringIndex < castle.rings.length - 1)) return 'bad_ring';
     if (WALL_ORDER.indexOf(kind) <= WALL_ORDER.indexOf(ring.wall)) return 'at_max';
     if (pending(castle, 'wall', ringIndex)) return 'busy';
     if (kind !== nextWall(ring)) return 'not_next';

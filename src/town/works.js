@@ -20,6 +20,9 @@ const building = (castle, id) => {
 
 const hurt = (castle, b) => b.done >= 1 && b.hp < (BUILDINGS[b.kind].heart && b === heartOf(castle) ? castle.keepMax : BUILDINGS[b.kind].hp);
 
+// Nobody mends what is still burning: the fire has to be put out first.
+const burning = (state, b) => (state.problems ?? []).some((q) => q.kind === 'fire' && q.building === b.id);
+
 const rested = (state, castle) => state.t - (castle.town.knockedAt ?? -Infinity) >= TOWN.repairDelay;
 
 const segHurt = (castle, ring, seg) => {
@@ -41,7 +44,7 @@ export function jobOpen(state, castle, job) {
   }
   const b = building(castle, job.id);
   if (!b) return false;
-  return job.type === 'build' ? b.done < 1 : hurt(castle, b) && rested(state, castle);
+  return job.type === 'build' ? b.done < 1 : hurt(castle, b) && !burning(state, b) && rested(state, castle);
 }
 
 // Unfinished things oldest first, then repairs.
@@ -55,7 +58,7 @@ function listJobs(state, castle) {
   }
   fresh.sort((a, b) => a.at - b.at);
   if (!rested(state, castle)) return fresh;
-  for (const b of castle.buildings) if (hurt(castle, b)) fresh.push({ type: 'mend', id: b.id, cap: TOWN.folk.perJob });
+  for (const b of castle.buildings) if (hurt(castle, b) && !burning(state, b)) fresh.push({ type: 'mend', id: b.id, cap: TOWN.folk.perJob });
   castle.rings.forEach((ring, i) => {
     for (let seg = 0; seg < ring.segs.length; seg++) {
       const job = { type: 'seg', ring: i, seg, cap: 1 };

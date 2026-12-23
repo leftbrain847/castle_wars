@@ -39,7 +39,7 @@ export function crowding(castle) {
   const r = outerRing(castle)?.r ?? 0;
   let homes = 0;
   let used = 0;
-  for (const b of castle.buildings) {
+  for (const b of castle.buildings ?? []) {
     const spec = BUILDINGS[b.kind];
     if (b.done >= 1 && b.hp > 0) homes += spec.homes;
     const inside = spec.spot === 'inside' && (b.x - x) ** 2 + (b.z - z) ** 2 <= r * r;

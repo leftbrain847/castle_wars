@@ -31,7 +31,7 @@ export function stageOf(castle) {
   if (wall > 0) s = WALL_ORDER[wall];
   if (finished(castle, 'keep')) {
     s = 'keep';
-    if (castle.moat >= 1) s = 'moat';
+    if (castle.moat >= 1 || castle.rings.some((g) => g.moat)) s = 'moat';
     if (castle.town.great >= 1) s = 'great';
   }
   return s;

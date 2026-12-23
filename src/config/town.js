@@ -11,11 +11,11 @@ export const BUILDINGS = {
   house:       { name: 'House', what: 'A solid home for eight',         cost: 25,  work: 40,  r: 3.6, hp: 180,  homes: 8,  max: 40, needs: ['stage:stakes'], spot: 'inside' },
   well:        { name: 'Well', what: 'Water for the town',          cost: 20,  work: 25,  r: 1.6, hp: 150,  homes: 0,  max: 3,  needs: [], spot: 'inside' },
   granary:     { name: 'Granary', what: 'Newcomers arrive faster',       cost: 35,  work: 45,  r: 3.4, hp: 220,  homes: 0,  max: 3,  needs: [], spot: 'inside', portable: true },
-  market:      { name: 'Market', what: 'Earns a little XP',        cost: 50,  work: 50,  r: 4.2, hp: 160,  homes: 0,  max: 2,  needs: ['stage:stakes'], spot: 'inside', xpPerSec: 0.25 },
-  barracks:    { name: 'Barracks', what: 'Trains foot soldiers',      cost: 45,  work: 50,  r: 4.8, hp: 320,  homes: 0,  max: 3,  needs: [], spot: 'inside' },
-  range:       { name: 'Archery range', what: 'Trains archers', cost: 55,  work: 55,  r: 4.8, hp: 240,  homes: 0,  max: 3,  needs: ['barracks'], spot: 'inside' },
-  stables:     { name: 'Stables', what: 'Trains horsemen',       cost: 110, work: 90,  r: 5.2, hp: 300,  homes: 0,  max: 2,  needs: ['stage:palisade', 'barracks'], spot: 'inside' },
-  workshop:    { name: 'Workshop', what: 'Builds siege engines',      cost: 130, work: 100, r: 5.2, hp: 300,  homes: 0,  max: 2,  needs: ['stage:palisade'], spot: 'inside' },
+  market:      { name: 'Market', what: 'Earns a little XP',        cost: 50,  work: 50,  r: 3.7, hp: 160,  homes: 0,  max: 2,  needs: ['stage:stakes'], spot: 'inside', xpPerSec: 0.25 },
+  barracks:    { name: 'Barracks', what: 'Trains foot soldiers',      cost: 45,  work: 50,  r: 4.2, hp: 320,  homes: 0,  max: 3,  needs: [], spot: 'inside' },
+  range:       { name: 'Archery range', what: 'Trains archers', cost: 55,  work: 55,  r: 4.2, hp: 240,  homes: 0,  max: 3,  needs: ['barracks'], spot: 'inside' },
+  stables:     { name: 'Stables', what: 'Trains horsemen',       cost: 110, work: 90,  r: 4.8, hp: 300,  homes: 0,  max: 2,  needs: ['stage:palisade', 'barracks'], spot: 'inside' },
+  workshop:    { name: 'Workshop', what: 'Builds siege engines',      cost: 130, work: 100, r: 4.8, hp: 300,  homes: 0,  max: 2,  needs: ['stage:palisade'], spot: 'inside' },
   elephant_yard: { name: 'Elephant yard', what: 'Keeps war elephants', cost: 260, work: 150, r: 6.4, hp: 420, homes: 0, max: 1,  needs: ['stage:keep', 'stables'], spot: 'inside' },
   watchtower:  { name: 'Watchtower', what: 'A wooden lookout on the wall',    cost: 40,  work: 40,  r: 1.8, hp: 260,  homes: 0,  max: 12, needs: ['stage:stakes'], spot: 'ring' },
   tower:       { name: 'Stone tower', what: 'A strong tower on the wall',   cost: 90,  work: 90,  r: 2.8, hp: 900,  homes: 0,  max: 16, needs: ['stage:stone'], spot: 'ring' },
@@ -63,7 +63,7 @@ export const MUSTER = {
 export const TOWN = {
   startXp: 140,
   startFolk: 8,
-  startRing: 20,       // wide enough for a barracks beside the yurt
+  startRing: 15,       // wide enough for a barracks beside the yurt
   startGates: 1,
 
   gap: 1.0,            // clear ground between two footprints (wider than a person)
@@ -74,11 +74,12 @@ export const TOWN = {
   towerGateClear: 4,   // a wall tower stays this far along the wall from a gate
   spotStep: 1.5,       // how finely the town looks for a free spot
   wallGap: 1.6,        // clear ground between a footprint and a wall line
+  innerGap: 0.9,       // the same, beside an old inner wall
   maxSlope: 0.32,      // rise over run that can still be built on
   moatWidth: 8,        // ground a moat takes outside the wall
 
   folk: {
-    max: 90, walk: 1.5, carry: 1.1, hurry: 2.6,
+    max: 150, walk: 1.5, carry: 1.1, hurry: 2.6,
     hammerSec: 6,      // hammering before the next trip for wood or stone
     hammerPerMetre: 1, // and at least this many seconds per metre from the middle
     perJob: 5,         // most builders on one job
@@ -117,7 +118,7 @@ export const CROWD = {
   granaryFloor: 0.4,   // the wait never drops below this share
   soldierReach: 40,    // soldiers this far outside the outer wall still take up room
   calmBy: 0.05,        // crowding must fall this far below a mood before it is announced again
-  pathShare: 1.5,      // a footprint uses this many times its own area, for paths and yards
+  pathShare: 2.2,      // a footprint uses this many times its own area, for paths and yards
   roughSleeper: 10,    // square metres taken by someone with no home
   soldierSpace: 0.6,   // square metres taken by one soldier of this castle
   levels: [            // level = space used / flat ground inside the walls
@@ -135,7 +136,8 @@ export const EXPAND = {
   minStep: 7, maxStep: 20, maxRing: 80,
   costPerM: 0.25,      // marking out the new line; the wall itself is bought after
   minFlat: 0.35,       // share of the new ground that must be usable
-  suggestStep: 10,
+  suggestStep: 10,     // the first step out; wider towns are offered wider ones, so big buildings fit between the walls
+  suggestShare: 0.65,  // later steps as a share of the ring they start from
   secondGateAt: 30,    // a ring this wide gets a second gate
   gateTurn: 5,         // degrees a gate is nudged at a time to get off water or a cliff
   why: {
