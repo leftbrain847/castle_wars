@@ -85,9 +85,10 @@ function schedule(d, now) {
 function buyWave(state, side, castle, kinds, { wave, size }) {
   const living = alive(state);
   const growth = Math.floor(W.squadsAtFirst + (wave - 1) * W.squadsPerWave);
+  const free = Math.max(0, side.xp - (state.director.fort?.fund ?? 0)); // what enemy castles have put by is theirs
   const limit = {
     // Always enough for at least the cheapest squad.
-    budget: Math.min(side.xp, Math.max(side.xp * W.spend[size], cheapestCost(kinds, side.unlocked))),
+    budget: Math.min(side.xp, Math.max(free * W.spend[size], cheapestCost(kinds, side.unlocked))),
     squads: Math.min(W.squadsMax, growth, W.squadsAlive - living.squads),
     soldiers: W.soldiersAlive - living.soldiers,
   };
@@ -100,11 +101,12 @@ function buyWave(state, side, castle, kinds, { wave, size }) {
 }
 
 function placeSquads(state, side, castle, coming, list, orders) {
-  const { edge } = reach(state.map, castle);
+  const { edge, cells } = reach(state.map, castle);
+  const ground = coming.raid ? cells : edge; // a raid gathers beside an enemy castle, inland
   const taken = [];
   list.forEach((kind, i) => {
     const group = i % coming.points.length;
-    const from = freeSpot(edge, coming.points[group], taken);
+    const from = freeSpot(ground, coming.points[group], taken);
     orders.push({ type: 'recruit', side: side.id, kind, x: from.x, z: from.z });
     state.director.pending.push({ kind, group, from });
   });

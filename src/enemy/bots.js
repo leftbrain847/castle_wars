@@ -322,7 +322,8 @@ function readEvents(rec, state, castle) {
       wave.xp += KINDS[e.kind].cost;
       wave.squads += 1;
       if (squad) rec.squads.set(squad.id, { side: squad.side, wave });
-    } else if (e.type === 'xp' && e.side === 0) rec.earned += e.xp;
+    } else if (e.type === 'castle_fallen') rec.taken.add(e.castle);
+    else if (e.type === 'xp' && e.side === 0) rec.earned += e.xp;
     else if (e.type === 'breach' && Math.hypot(e.x - castle.x, e.z - castle.z) <= outer(castle).r + 1) {
       rec.breaches += 1;
       for (const w of rec.open) w.breaches += 1;
@@ -383,7 +384,6 @@ function everySecond(rec, state, castle, rules) {
   for (const c of state.castles) {
     if (c.side === 0) continue;
     rec.castles.add(c.id);
-    if (c.keepHp <= 0) rec.taken.add(c.id);
   }
 }
 
