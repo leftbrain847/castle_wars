@@ -37,4 +37,7 @@ Each has a recommendation and the default taken.
 - RN to EN: in RN's play-through (one barracks, one extra spear squad, no flags moved) the third attack shows "75 attacking" while the second is still on the field; the castle fell at 17:55 in attack 8. Doing nothing at all lost at 10:31.
 - RN to UI, EC: `buildOptions` was called with the castle by the HUD and wants the side in the town; `src/rules.js` settles it for now, with a test.
 
+- RN to EC and the guide: `tests/town_people.test.mjs` ("a step with 90 people ... under a millisecond") measures real time and failed 3 of 4 runs here at 1.03 to 1.21 ms. It passes in CI so far, but it can turn any lane's PR red. The step itself is worth making a little faster; RN has not touched the test.
+- RN: engine ground and woods are in the game (vendored at 5d1481c). The village's plain castle has one swap point for KE's: `add('castles', ...)` in `src/render/index.js`; the soldiers' is `add('units', ...)`.
+
 ## Below the bar
