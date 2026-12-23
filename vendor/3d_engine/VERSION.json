@@ -1,7 +1,7 @@
 {
   "engine": "3d_engine",
   "version": "0.50.0",
-  "commit": "5d1481c118796d74817a8c554b5470e94daa2244",
+  "commit": "bd72fde4424674343e507daee5936a53fc83f356",
   "branch": "main",
   "dirty": false,
   "kits": [],
@@ -13,7 +13,7 @@
     "street_1924"
   ],
   "files": {
-    "README.md": "5d3db819d4f5d39bd857d65c867f2eb4f9bd693a86e8190260af89cfa5b7b609",
+    "README.md": "1802b2120f3df99c59498e8a0cc2e8c4026d7df7911c2bbc691acae653e946ba",
     "acts.js": "600b0bd23d862c829949589f8549ad9be4b2deb0642f5bbbce404dc57929221b",
     "acts_climb.js": "668e903ccaa505ad850c716e564c28703c94ae0fd59b44e86ff517bd71e25e7e",
     "acts_duty.js": "6b32074c5a32540eb7c14f958c2b91c361dc58349896aea7d7bda1fc23e31217",
@@ -26,8 +26,9 @@
     "alert_stages.js": "14e753167df65d67e403d4c2dd48962c621e6bae519834e6160668f77d745d50",
     "arm_pose.js": "60c9da674ba7b66725ed28b8aaa687fc454979c3b5fe7421e22fa3ff36259061",
     "arm_sling.js": "1a5dbdb95514dce3aa9bef9c407dc5a786f280ab4d11e87816ec6fb64cb5b8f2",
-    "army.js": "8d1d14fb973dd48902a1d0983e22c4428f2406f383cc2d5b2042bea3c21daeeb",
-    "army_data.js": "8d71841e050989b4942027e81fd7a32a991014f4447a3b1468d57431edd59066",
+    "army.js": "9fbae0e58adb3455bcfb67970e79bab2b6b27539e4a9f39dd02dab40053bb069",
+    "army_data.js": "a5804dc8714c0da35dab209c00f0637aa72b8341e19f6bed7aa4bc1978108909",
+    "army_drive.js": "65159a2f16c1760c8e4f5fae1c907f9f09b045eebd1641c584c65731627c1300",
     "army_shader.js": "01d3f6e09f13d7357b0f4c10aad477d708e4b80905408bf5c8dbfee53845b3ee",
     "asset_urls.js": "313df28f692f49574ae362ab7aa3c8c095406333e135ab43e8588f16e14a9922",
     "auto_cam.js": "5ec815f461ed960293948aca76f91f4a469ebd55a3a03ba8011fb808ae3b553e",
@@ -102,7 +103,7 @@
     "hands.js": "71c81e9587884858194d46df57283b962442f1f81632375c8e1ea2a2e3cc39c2",
     "held_gun.js": "a42aa3a74c25580978145d078169c758a724b947d05ca582bc3c1ef577db3710",
     "horizon.js": "ad41a5c3cbd177343b93c1fce1effb2f4100be901c850c4c1bfd8523abe88bd1",
-    "index.js": "6ba81beb321148ce98e589df4b590f65568e6ad1d898e24f4d78f31908635a4a",
+    "index.js": "9d209b4b6ac8e2a0989ad1a62ff5cd797216bcd6230d6d97306420b386c90cec",
     "interior_walk.js": "d78f236f0f26c0244d881d71aa891cf3f7b0e0438aa022a88c558c9bf9a17677",
     "interiors.js": "8f1073438735fb127bc56009a6aa75f722d4dc4b040fda9c7913ca61151a66eb",
     "joint_skin.js": "967c2e5e4067131fa14a45f2b79f50cf4018d09790f4f75defab216a575bd9ca",

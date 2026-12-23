@@ -37,3 +37,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 15:43 | AR | 3D_engine #302 | army renderer: hundreds of men, few draws
 16:38 | AR | 3D_engine #323 | army drive: the sim's units, blows on the beat
 16:51 | AR | 3D_engine #326 | men standing about vary what they do
+16:50 | MG | castle_wars #62 | woods in real groups, slightly taller hills
+16:58 | MG | castle_wars (paths) | re-planning after a wall falls takes about half the time
