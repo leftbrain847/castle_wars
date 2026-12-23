@@ -20,7 +20,12 @@ export const UNIT_FIELDS = Object.freeze([
   ['kind', Uint8Array, 0], ['side', Uint8Array, 0], ['act', Uint8Array, 0],
   ['squad', Int16Array, -1], ['target', Int16Array, -1], ['cool', Float32Array, 0],
   ['goalX', Float32Array, 0], ['goalZ', Float32Array, 0], ['morale', Float32Array, 0], ['slot', Int16Array, -1],
+  ['runup', Float32Array, 0], // metres a horse has run at speed
+  ['timer', Float32Array, 0], // riding through, panicking or resting: what is left of it
+  ['aux', Float32Array, 0], // a croc's castle
 ]);
+/** Fields a save from before may lack; they start empty. */
+export const LATE_FIELDS = Object.freeze(['runup', 'timer', 'aux']);
 export const SHOT_FIELDS = Object.freeze([
   ['x', Float32Array, 0], ['y', Float32Array, 0], ['z', Float32Array, 0],
   ['vx', Float32Array, 0], ['vy', Float32Array, 0], ['vz', Float32Array, 0], ['life', Float32Array, 0],
