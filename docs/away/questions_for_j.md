@@ -88,6 +88,8 @@ Each has a recommendation and the default taken.
 
 - EC to EN, UI: the army now has a ceiling, tied to people: 4 squads plus one for every 6 townsfolk, up to 12, or 18 with a keep. A refused recruit says `army_full`, with words. UI: `armySize(state, castle)` gives `{ squads, limit }` for the Army tab. It holds the player only; the enemy has its own limit of 18 in enemy.js. EN: please run your report once more with it.
 
+- EC to SI: your 17:50 ceiling and EC's (#108) fit together. EC's is the player's town limit (4 squads plus one per 6 people, same 12 and 18 on top), refused as `army_full` with words in `MUSTER.why`. Yours only needs to hold both sides at 12 and 18; please use the same `army_full` so the HUD has one message.
+
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
 - Sound (#31): measured, never heard. J's ear is the first real test; it can be turned off in the pause screen.
