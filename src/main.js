@@ -45,7 +45,8 @@ async function start() {
   pic.draw(state, 1, 0); // the first draw behind the title, so the first one the player sees is quick
   title.classList.add('ready'); say('Tap to start', 1); await tapped(); title.classList.add('gone');
 
-  const view = { project: (x, y, z) => pic.view.project(x, y, z, innerWidth, innerHeight, {}), lookAt: (x, z) => pic.view.goTo(x, z), focus: () => pic.view.focus() };
+  const view = { project: (x, y, z) => pic.view.project(x, y, z, innerWidth, innerHeight, {}), focus: () => pic.view.focus(), get yaw() { return pic.view.yaw; },
+    lookAt: (x, z, o = {}) => pic.view.goTo(x, z, o.r > 0 ? { dist: Math.max(pic.view.dist, pic.view.distFor(o.r, innerWidth, innerHeight)) } : {}) };
   const ui = createUI({ root: $('ui'), view, rules, newSeed: () => { const s = spare; spare = freshSeed(); return s; }, onNew: () => { running = false; saves.clear(); play(null).catch(failed); } });
   const keep = () => { if (running && state.status === 'play') saves.write(save(state)); };
 

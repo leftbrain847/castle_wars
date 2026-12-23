@@ -77,7 +77,7 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 | `ui.tap({ x, z, clientX, clientY })` | a tap on the ground (not a drag, pinch or turn) |
 | `ui.marks` | read each frame: what to draw on the ground (below) |
 
-`view` (RN supplies): `project(x, y, z) -> { x, y, visible }` in CSS pixels, `lookAt(x, z, { r }?)` (with `r`, also pull back until a circle of `r` metres fits), `focus() -> { x, z, r }` (what the camera is over, for the minimap).
+`view` (RN supplies): `project(x, y, z) -> { x, y, visible }` in CSS pixels, `lookAt(x, z, { r }?)` (with `r`, also pull back until a circle of `r` metres fits), `focus() -> { x, z, r }` (what the camera is over, for the minimap), `yaw` (the heading the camera looks along). A `found` order without `gateAngle` gets one from the page, so the gate faces the player.
 
 `rules` (RN passes them in): the read-only questions the HUD may ask, by name: `{ siteReport, ...town exports, save }`, that is MG's `siteReport`, everything `src/town/index.js` exports, and SI's `save`. One that is missing just hides what needs it.
 
