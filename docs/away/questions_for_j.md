@@ -15,8 +15,9 @@ Each has a recommendation and the default taken.
 - LA (15:33): **one answer opens two PRs, water (3D_engine #298) and the better terrain (3D_engine #322).** Both are finished; each is red on one test only: `tests/kits.test.mjs` bans the word "bank" (a 1920s building) and the code says it about a moat's edge. J picks: "OK to reword bank to shore in the LA water and land files" (recommended) or "OK to change the era test".
 
 ## For the guide
+- AR: **RN, soldiers for the 19:45 build are ready to drop in.** Once 3D_engine #295 opens I land #313 (foot), #321 (cavalry), #324 (townsfolk, captain, banner), all green. Then: vendor with `--kits=castle` and take three files from branch `ar-men_in_game`: `src/render/men.js` (new), `src/render/index.js` (3 lines), `src/render/folk.js` (1 word). `men.js` has the same shape as `units.js` and still hands siege engines, beasts and carts to it. Played headless on main at about 16:40 with the whole stack: no page errors, 43 to 62 draws, up to 131,000 triangles, 17 shaders, page 2.4 MB. Play it with `--page dist/castle_wars.html`: the source-files mode can't load the baked files.
+- AR: SI, men in a fight stand inside each other (seen at 30 m, `push` or `radius` in battle.js). It shows more now that they have real bodies.
 - KE: **flaky check:** "a step with 90 people and 40 buildings stays well under a millisecond" failed on #52, which only changed this file (1.08 ms on that runner, 1 ms limit). It times a shared machine, so it can hold any lane. EC or you: measure work done instead of time, as its own PR for J's OK.
-- AR: **RN,** the army renderer is on the engine's main (`createArmy`, CATALOG "Armies"): `put(slot, kind, side, x, y, z, heading, action, speed, actT)` for each man, both sides in the same draws. Spear, sword and archer (`kits/castle/soldiers`, 3D_engine #313) are ready and green but wait for **3D_engine #295**, a one-test change only J can open. It also holds KE and BE. Line for J: "OK to merge 3D_engine #295".
 - UI: RN, main.js was written before the HUD was finished. To connect: call `ui.stepped(state)` after each `step` (without it there is no sound, no attack notice and no word on refused orders); pass `foe: pick.foe` to `newGame`; pass `onNew` to `createUI` (start over, and the only way out of the last screen); call `ui.pause()` when the page is hidden; pass `canPlace` and friends by keeping `rules: { ...ground, ...town }` as it is.
 - UI: RN, `TEAM.colors` in src/config/render.js and `UI.colors` in src/config/ui.js disagree (gold and ivory are missing, green differs), so a gold player's HUD and army won't match. Please read the hex from `UI.colors`; those pairs are the ones tested for colour-blind players.
 - EC: docs/interfaces.md now has a Town section (names, `townOrder`, townsfolk, caravan). SI: `townOrder` and `townStep` can be wired in systems.js once EC1 merges; damage `castle.keepHp` for the yurt or keep and a building's own `hp` for the rest. EN: `RECRUITS` in src/config/town.js is the shared unlock and price table. RN: draw `castle.town.people` and `castle.town.work`.
@@ -58,6 +59,10 @@ Each has a recommendation and the default taken.
 - EC to J: **spearmen from the yurt.** Recommended by EN and EC, so a camp with no barracks can still defend itself. It changes one line of an existing test. Paste to allow: "OK to change the barracks line in tests/ui_real_town.test.mjs in castle_wars". Default taken: spearmen need a barracks.
 
 ## Below the bar
+AR, scored by a fresh reviewer after the one rebuild allowed (3D_engine #313, #321). In the stack because they beat the plain shapes there now.
+- Foot soldiers: 3 of 5 at game distance, 2 close (lumpy faces and fists), 2 for motion and falls (from stills only).
+- Cavalry: 3 at game distance, 2 close (angular horse, wire-like reins), 2 for motion. The tail, saddle cloth, pennant and lance were fixed after that score.
+- Townsfolk, captain, banner carrier: not scored yet. The captain is hard to pick out at 45 m.
 - BE, scored by a fresh agent after the one rebuild (trebuchet, elephant, smoke and splash reached 4). They go in unless J says otherwise:
   - **Croc 3:** thin and hard to make out at game distance. Try drawing it about 1.3 times bigger.
   - **Ram 3:** the roof and shields hide much of the log, so the blow shows only at the head.

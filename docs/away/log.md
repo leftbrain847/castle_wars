@@ -34,3 +34,6 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:00 | LA | 3D_engine #318 | LA4: rocks, reeds, grass tufts
 16:36 | EN | castle_wars (enemy castles) | EN2: enemy castles go up, grow, raid, and pay a jackpot when they fall
 16:31 | MG | castle_wars #56 | better-looking ground: gully ramps, rock faces that can't be climbed, hills, ragged woods
+15:43 | AR | 3D_engine #302 | army renderer: hundreds of men, few draws
+16:38 | AR | 3D_engine #323 | army drive: the sim's units, blows on the beat
+16:51 | AR | 3D_engine #326 | men standing about vary what they do
