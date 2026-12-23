@@ -10,6 +10,7 @@ import { growForest } from './forest.js';
 
 export { findPath, makeField, wallsOf, forgetMap } from './path.js';
 export { castleSites, enemySites } from './castle_sites.js';
+export { siteReport, forgetSites } from './site.js';
 
 // Flat tiers of a plateau, with the radius of a circle of the same area.
 function tiersOf(p) {
