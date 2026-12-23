@@ -133,3 +133,9 @@ test('a town with no new homes slows, then stops growing a little past its homes
   const { people, homes } = crowding(c);
   assert.ok(people > homes && people <= Math.ceil(homes * (1 + CROWD.overHomes)), `${people}/${homes}`);
 });
+test('people want more room as the castle grows grander', () => {
+  const s = townGame();
+  const c = s.castles[0];
+  const at = (stage) => { c.stage = stage; return crowding(c).used; };
+  assert.ok(at('yurt') < at('palisade') && at('palisade') < at('stone') && at('stone') < at('keep') && at('keep') < at('great'));
+});

@@ -64,7 +64,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:37 | UI | castle_wars #51 | ground words set from real maps
 17:04 | UI | castle_wars #72 | expand and move use what the town knows
 17:14 | UI | castle_wars #81 | HUD: second reviewer's findings fixed
-17:20 | EN | castle_wars (shorter waits) | less waiting between the first attacks, measured with SI's halved kill XP
+17:20 | EN | castle_wars #86 | less waiting between the first attacks, measured with SI's halved kill XP
 17:24 | AR | status | AR1 to AR5 built. #313, #321, #324 green on today's main, waiting only for 3D_engine #295
 15:56 | BE | 3D_engine #317 | a battle sim's units played on the siege kinds
 17:01 | BE | 3D_engine #319 | battle effects, second round: arrows, boulders, debris, fire, smoke
@@ -75,3 +75,8 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 17:38 | EC | castle_wars #96 | moving a big town keeps everyone housed; small jobs get hands first
 17:27 | SI | castle_wars #85 | SI4, second half: garrisons, moat, crocs, ladders, fairer match-ups
 17:42 | SI | castle_wars #95 | half the XP for kills; men in a fight keep room between them
+17:50 | EN | castle_wars #105 | an attack whose last men are running counts as over; balance checked after SI's half XP
+16:55 | MG | castle_wars #67 | paths re-plan about twice as fast when a wall falls
+17:41 | MG | castle_wars #93 | ground marks: worn tracks up ramps, tint by height, land past the map's edge
+18:02 | EN | castle_wars (no free rides) | guards at home no longer use up an attack's places; an onlooker bot
+18:08 | MG | castle_wars #111 | the map is made once; its slow work happens behind the title

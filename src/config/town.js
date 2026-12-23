@@ -57,7 +57,9 @@ export const MUSTER = {
   out: 5,           // metres beyond the outer wall (and its moat)
   turn: 0.3,        // radians to try either side of a gate whose ground is wet
   tries: 10,
-  why: { full: 'The town is full', xp: 'Not enough XP', moving: 'The town is on the move' },
+  // How many squads a town can keep: more people, more squads. The enemy has its own ceiling in enemy.js.
+  army: { base: 4, peoplePerSquad: 6, most: 12, mostWithKeep: 18 },
+  why: { army_full: 'As many squads as this town can feed. More people, more squads.', full: 'The town is full', xp: 'Not enough XP', moving: 'The town is on the move' },
 };
 
 export const TOWN = {
@@ -132,7 +134,8 @@ export const CROWD = {
   soldierReach: 40,    // soldiers this far outside the outer wall still take up room
   calmBy: 0.05,        // crowding must fall this far below a mood before it is announced again
   pathShare: 2.2,      // a footprint uses this many times its own area, for paths and yards
-  personSpace: 4,      // square metres each person takes up, housed or not
+  personSpace: 4,      // square metres each person takes up, housed or not,
+  grander: { palisade: 1.5, stone: 2.25, keep: 3, moat: 3.5, great: 4 }, // times this at each stage: a grand town wants gardens and squares
   roughSleeper: 10,    // and this many more for someone with no home
   soldierSpace: 0.6,   // square metres taken by one soldier of this castle
   levels: [            // level = space used / flat ground inside the walls
@@ -208,7 +211,7 @@ export const MOVE = {
 };
 
 export const PROBLEMS = {
-  firstAfter: 90, every: [90, 170],   // seconds from one ending to the next, shorter when crowded
+  firstAfter: 130, every: [90, 170],   // seconds from one ending to the next, shorter when crowded
   minGap: 75,          // but never sooner than this, however crowded
   retryAfter: 20,      // wait this long after a battle or a move before looking again
   quietRadius: 90,     // enemies this close to the castle count as an attack
@@ -218,7 +221,7 @@ export const PROBLEMS = {
   kinds: {
     fire:     { name: 'Fire',       what: 'Flames! Send buckets before it spreads.',   cost: 12, limit: 25, weight: 3,
                 burnShare: 0.6, heartFloor: 0.4, waterShare: 0.6, waterWithin: 25, fireproof: ['keep', 'tower', 'gatehouse', 'well'] },
-    thirst:   { name: 'Thirst',     what: 'The barrels are dry and everyone is parched.', cost: 10, limit: 45, weight: 3, leave: 3, waterWithin: 30 },
+    thirst:   { name: 'Thirst',     what: 'The barrels are dry and everyone is parched.', cost: 10, limit: 45, weight: 3, leave: 3, waterWithin: 60 },
     sickness: { name: 'Sickness',   what: 'A cough is going round. Fetch some herbs.',  cost: 14, limit: 40, weight: 2, minFolk: 10, lose: 2, slow: 0.6, slowFor: 30 },
     theft:    { name: 'Theft',      what: 'Light fingers in the stores! Hire a lookout.', cost: 6, limit: 25, weight: 2, minXp: 30, stealShare: 0.12, stealMax: 40 },
     feud:     { name: 'A feud',     what: 'Two families are squabbling. Buy them supper.', cost: 8, limit: 40, weight: 2, minFolk: 8, slow: 0.7, slowFor: 45 },
