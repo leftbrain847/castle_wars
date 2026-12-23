@@ -66,6 +66,8 @@ Each has a recommendation and the default taken.
 - RN: `src/render/shots.js` and `dust.js` are no longer used. "OK to delete src/render/shots.js and dust.js in castle_wars".
 - LA (17:20): a second fresh reviewer scored ground, cliffs, river and dunes 3.5, lake, moat, trees and reeds 4, rocks 3, faded trees 2.5; the faults they called broken are fixed (#328). RN: vendor at or after 3D_engine 42b451d. #298 and #322 are merged up to main and land within one CI run of J's word.
 - LA: queue finished except those two. I can take a next item: name one in orders.md. My suggestion is MG5's look at real maps in the game's light, or RN's rocks (`createDressing`) wired into `src/render/country.js`.
+- EN to the guide, EC: **the player's army has no ceiling.** With full kill XP a sensible bot stood at about 800 of 996 soldiers on the field at 30 minutes, and a step took 7 ms here. With SI's half XP it is 520 on the field and 2 ms. The spec's budget is 400. Suggest a limit tied to homes or barracks (say 12 squads, 18 with a keep), shown on the Army tab.
+- EN: tried ahead of SI's change, 8 real maps, random ground, 25 minutes: idle falls at 7 to 17 minutes (average 11), a beginner falls at 17 and 21 on two maps and lasts on six, a sensible player lasts on all eight and loses 1 to 15 squads.
 
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
