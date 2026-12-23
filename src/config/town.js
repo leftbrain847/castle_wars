@@ -45,12 +45,19 @@ export const STAGES = ['yurt', 'stakes', 'palisade', 'stone', 'keep', 'moat', 'g
 const price = (kind) => ({ cost: KINDS[kind].cost, squad: KINDS[kind].squad });
 // What a finished building lets a side field. Enemies read this same table.
 export const RECRUITS = {
-  spear:     { name: 'Spearmen',   from: 'barracks',      ...price('spear') },
-  sword:     { name: 'Swordsmen',  from: 'barracks',      ...price('sword'), needs: ['stage:palisade'] },
-  archer:    { name: 'Archers',    from: 'range',         ...price('archer') },
-  cavalry:   { name: 'Cavalry',    from: 'stables',       ...price('cavalry') },
-  trebuchet: { name: 'Trebuchet',  from: 'workshop',      ...price('trebuchet') },
-  elephant:  { name: 'War elephant', from: 'elephant_yard', ...price('elephant') },
+  spear:     { name: 'Spearmen',     what: 'Long spears that stop a charge.',        from: 'barracks',      ...price('spear') },
+  sword:     { name: 'Swordsmen',    what: 'Tough fighters for close work.',         from: 'barracks',      ...price('sword'), needs: ['stage:palisade'] },
+  archer:    { name: 'Archers',      what: 'Shoot from a long way off.',             from: 'range',         ...price('archer') },
+  cavalry:   { name: 'Cavalry',      what: 'Fast riders that run down archers.',     from: 'stables',       ...price('cavalry') },
+  trebuchet: { name: 'Trebuchet',    what: 'Throws great stones at walls and men.',  from: 'workshop',      ...price('trebuchet') },
+  elephant:  { name: 'War elephant', what: 'Huge, slow to tire, hard to stop.',      from: 'elephant_yard', ...price('elephant') },
+};
+// Where a new squad forms up, and what the list says when it can't.
+export const MUSTER = {
+  out: 5,           // metres beyond the outer wall (and its moat)
+  turn: 0.3,        // radians to try either side of a gate whose ground is wet
+  tries: 10,
+  why: { full: 'The town is full', xp: 'Not enough XP', moving: 'The town is on the move' },
 };
 
 export const TOWN = {
@@ -105,11 +112,14 @@ export const TOWN = {
 };
 
 export const CROWD = {
-  arriveSec: 11,       // one newcomer this often while there is room
+  arriveSec: 17,       // one newcomer this often while there is room
   granaryFaster: 0.2,  // each granary shortens the wait by this share
-  pathShare: 1.9,      // a footprint uses this many times its own area, for paths and yards
-  roughSleeper: 12,    // square metres taken by someone with no home
-  soldierSpace: 1.6,   // square metres taken by one soldier of this castle
+  granaryFloor: 0.4,   // the wait never drops below this share
+  soldierReach: 40,    // soldiers this far outside the outer wall still take up room
+  calmBy: 0.05,        // crowding must fall this far below a mood before it is announced again
+  pathShare: 1.5,      // a footprint uses this many times its own area, for paths and yards
+  roughSleeper: 10,    // square metres taken by someone with no home
+  soldierSpace: 0.6,   // square metres taken by one soldier of this castle
   levels: [            // level = space used / flat ground inside the walls
     { at: 0,    mood: 'roomy',   buildSpeed: 1,    problemRate: 1 },
     { at: 0.6,  mood: 'busy',    buildSpeed: 0.9,  problemRate: 1.3 },
@@ -139,15 +149,20 @@ export const MOVE = {
 };
 
 export const PROBLEMS = {
-  firstAfter: 90, every: [70, 140],
+  firstAfter: 90, every: [90, 170],   // seconds from one ending to the next, shorter when crowded
+  minGap: 75,          // but never sooner than this, however crowded
+  retryAfter: 20,      // wait this long after a battle or a move before looking again
   quietRadius: 90,     // enemies this close to the castle count as an attack
   largeAttack: 15,     // this many of them and the town keeps its worries to itself
+  cheerRadius: 14,     // townsfolk this close to a solved problem cheer
+  keepFolk: 5,         // troubles never drive the town below this many people
   kinds: {
-    fire:     { name: 'Fire',      cost: 12, limit: 25, weight: 3, damagePerSec: 7, waterEases: 0.4, waterWithin: 25 },
-    thirst:   { name: 'Thirst',    cost: 10, limit: 45, weight: 3, leave: 3 },
-    sickness: { name: 'Sickness',  cost: 14, limit: 40, weight: 2, slow: 0.6, lose: 2 },
-    theft:    { name: 'Theft',     cost: 6,  limit: 25, weight: 2, stealShare: 0.12, stealMax: 40 },
-    feud:     { name: 'A feud',    cost: 8,  limit: 40, weight: 2, slow: 0.7, slowFor: 45 },
-    festival: { name: 'A festival', cost: 15, limit: 35, weight: 2, arrivals: 3, fasterFor: 60, faster: 1.35 },
+    fire:     { name: 'Fire',       what: 'Flames! Send buckets before it spreads.',   cost: 12, limit: 25, weight: 3,
+                burnShare: 0.6, heartFloor: 0.4, waterShare: 0.6, waterWithin: 25, fireproof: ['keep', 'tower', 'gatehouse', 'well'] },
+    thirst:   { name: 'Thirst',     what: 'The barrels are dry and everyone is parched.', cost: 10, limit: 45, weight: 3, leave: 3, waterWithin: 30 },
+    sickness: { name: 'Sickness',   what: 'A cough is going round. Fetch some herbs.',  cost: 14, limit: 40, weight: 2, minFolk: 10, lose: 2, slow: 0.6, slowFor: 30 },
+    theft:    { name: 'Theft',      what: 'Light fingers in the stores! Hire a lookout.', cost: 6, limit: 25, weight: 2, minXp: 30, stealShare: 0.12, stealMax: 40 },
+    feud:     { name: 'A feud',     what: 'Two families are squabbling. Buy them supper.', cost: 8, limit: 40, weight: 2, minFolk: 8, slow: 0.7, slowFor: 45 },
+    festival: { name: 'A festival', what: 'The town would love a feast day!',           cost: 15, limit: 35, weight: 2, happy: true, newcomers: 3, fasterFor: 60, faster: 1.35 },
   },
 };
