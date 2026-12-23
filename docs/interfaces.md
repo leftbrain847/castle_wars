@@ -18,7 +18,7 @@ state = {
 ## Calls
 | File | Lane | Exports |
 |---|---|---|
-| `src/sim/index.js` | SI | `newGame({ seed, color, foe, systems? })`, `step(state, dt, orders)`, `save(state)`, `load(json)`; helpers in `state.js` |
+| `src/sim/game.js` | SI | `newGame({ seed, color, foe, systems? })`, `step(state, dt, orders)`, `save(state)`, `load(json)`; helpers in `state.js` |
 | `src/sim/battle.js` | SI | squads, targeting, damage, morale |
 | `src/map/index.js` | MG | `makeMap(seed) -> { size, cell, h: Float32Array, water, forest, kinds, sites, height(x,z), slope(x,z), isWater(x,z) }`, `siteReport(map, x, z)`, `findPath(map, a, b, blocks)` |
 | `src/town/index.js` | EC | `buildOptions(state)`, `townStep(state, dt)`, `crowding(castle)`, `expand`, `move`, problems |
@@ -47,7 +47,7 @@ state = {
 Until another lane's piece lands, write a tiny stub in your own tests. Changing this file: small PR, tell the guide.
 
 ## The battle sim (lane SI): what others read
-- **Wiring:** `src/sim/systems.js` has one line per lane (`makeMap`, `townOrder`, `townStep`, `directorInit`, `directorStep`, `findPath`). SI connects your module when it is on main. Until then the game runs on a stand-in map. Tests can pass their own: `newGame({ systems: { ... } })`.
+- **The page imports `newGame`, `load`, `step` and `save` from `src/sim/game.js`**: the real game with every lane connected. `src/sim/index.js` alone is the bare sim on a stand-in map with no town, for small tests; pass a piece with `newGame({ systems: { ... } })`. To connect a lane, change its line in `game.js`, not in `systems.js`.
 - **Step order:** player orders, battle, `townStep`, `directorStep` and its orders, the fallen, win or lose. `state.events` holds only this step's events.
 - **A refused order never throws.** It becomes the event `{ type: 'refused', order, why }`. Every `why` from the town passes through unchanged.
 - **Units** never change index while alive, so drawing can blend by index. `kind` 0 is an empty slot; `n` is the high-water mark. Kinds: `KINDS`, `KIND_BY_ID` in `src/config/battle.js`. A fallen unit has `hp` 0 and `act` fall for `CORPSE_S`, then its slot is freed.
