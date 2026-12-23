@@ -26,6 +26,16 @@ state = {
 | `src/render/*`, `src/main.js`, `scripts/build.mjs` | RN | draws the state; owns the page |
 | `src/ui/*` | UI | reads the state, returns orders |
 
+## Town (lane EC): what others read
+`townOrder(state, order, sideId = 0)` runs `found`, `build`, `cancel`, `recruit`, `expand`, `move`, `solve` and always answers `{ ok, reason? }`. SI calls it for every order of those types; EN calls it for enemy castles, which play by the same table. All names, costs and needs: `src/config/town.js`.
+- **Recruits** (`RECRUITS`): `spear`, `sword`, `archer`, `cavalry`, `trebuchet`, `elephant`. A good `recruit` has already charged the XP and answers `{ ok, kind, count, x, z }`; SI makes the squad there. Finished buildings fill `side.unlocked` with these names.
+- **Townsfolk** are `castle.town.people`: `{ id, x, z, h, speed, act, actT }`, `act` is `idle | walk | carry | hammer | cheer`. They are not in `units`.
+- **Walls going up:** `castle.town.work` holds `{ kind: 'wall', ring, to, done }`; the ring keeps its old wall until `done` reaches 1. Moat, crocs and great castle use the same list. `castle.moat` is 0..1.
+- `castle.keepHp` (of `keepMax`) is the yurt's or keep's hit points: take damage off it, and the town copies it to that building. Every other building: take it off its own `hp`; at 0 the town clears it away.
+- `crowding(castle)` -> `{ people, homes, level, mood: 'roomy'|'busy'|'crowded'|'full', buildSpeed, problemRate, canRecruit, suggest: ['expand', 'move'] }`; `level` 1 is full.
+- **Caravan:** `state.caravan = { castle, phase: 'pack'|'walk'|'unpack', x, z, h, toX, toZ, carts: [{ kind, x, z, h, hp }] }`; hit a cart with `hurtCaravan(state, i, damage)`.
+- `build` with `placed: false` lets the town pick the spot; `castle.stage` is one of `STAGES`.
+
 **Orders** (UI to sim, plain objects): `{ type: 'found', x, z }`, `flag { squad, x, z }`, `build { castle, kind, x, z }`, `recruit { kind }`, `expand { castle, r }`, `move { castle, x, z }`, `solve { problem }`.
 
 **Enemies use the same orders as the player**, so one set of checks and one price list covers everyone. An order may carry `side` (missing means 0, the player). `step` runs `directorStep` once a step and applies what it returns exactly like the player's orders: same unlock check, same price taken from `sides[side].xp`, refused if it can't be paid.
