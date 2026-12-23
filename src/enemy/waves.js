@@ -84,7 +84,8 @@ function schedule(d, now) {
 
 function buyWave(state, side, castle, kinds, { wave, size }) {
   const living = alive(state);
-  const growth = Math.floor(W.squadsAtFirst + (wave - 1) * W.squadsPerWave);
+  const past = wave - 1;
+  const growth = Math.floor(W.squadsAtFirst + past * W.squadsPerWave + past * past * W.squadsLater);
   const free = Math.max(0, side.xp - (state.director.fort?.fund ?? 0)); // what enemy castles have put by is theirs
   const limit = {
     // Always enough for at least the cheapest squad.

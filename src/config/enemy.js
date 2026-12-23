@@ -13,10 +13,10 @@ export const ENEMY = {
   difficultyPurse: { easy: 0.7, normal: 1, hard: 1.4 },  // multiplies the enemy's XP, nothing else
 
   purse: {
-    start: 60,          // XP in hand on the first day
-    perMinute: 42,      // XP earned each minute once the player has a castle
-    risePerMinute: 4,   // the income itself grows by this much every minute
-    maxPerMinute: 200,  // and stops growing here
+    start: 30,          // XP in hand on the first day
+    perMinute: 34,      // XP earned each minute once the player has a castle
+    risePerMinute: 6,   // the income itself grows by this much every minute
+    maxPerMinute: 260,  // and stops growing here
   },
 
   waves: {
@@ -28,7 +28,8 @@ export const ENEMY = {
     largeEvery: 4,       // every 4th wave is a large one
     spend: { small: 0.65, large: 1 },      // share of the purse a wave may spend
     squadsAtFirst: 2,    // most squads in wave 1
-    squadsPerWave: 1.1,  // how fast that limit grows
+    squadsPerWave: 0.6,  // how fast that limit grows at first
+    squadsLater: 0.08,   // and how much faster it grows with every wave: gentle early, heavy late
     squadsMax: 14,       // most squads in any one wave
     squadsAlive: 18,     // most enemy squads alive at once
     soldiersAlive: 180,  // most enemy soldiers alive at once
@@ -45,6 +46,8 @@ export const ENEMY = {
   siegeWalls: ['palisade', 'stone'],
   siegeMax: 2,           // most siege engines in one wave
   rearKinds: ['archer', 'trebuchet'],      // these wait a little behind at the rally point
+
+  richLikes: 1,          // with XP to spare and few places left, dearer soldiers are liked this much more
 
   // Wave styles. `lead` is bought first and must be unlocked; `mix` weighs the rest.
   // `weight` is how often the style is picked. The same style never comes twice running if another fits.
