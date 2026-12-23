@@ -39,6 +39,8 @@ export function gameMenu({ root, setRate, onNew, extras = [] }) {
       text(time, t.time); text(waves, t.waves);
       apply();
     },
+    /** Out of the way for the colour pick; the next game's status brings it back. */
+    hide() { status = ''; show(el, false); show(keys, false); },
     pause() { if (status === 'play') { paused = true; apply(); } },
     destroy() { keys.remove(); el.remove(); },
   };

@@ -17,7 +17,7 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
   });
   const price = h('p', { class: 'cw-dim cw-num' }), verdict = h('p', { 'aria-live': 'polite' }), list = h('div', { class: 'cw-facts' }, facts.map((f) => f.el));
   const go = h('button', { class: 'cw-go', type: 'button', onclick: plant }, move ? 'Move here' : 'Plant the yurt');
-  const next = h('button', { class: 'cw-soft', type: 'button', onclick: nextBest }, 'Strong spots');
+  const next = h('button', { class: 'cw-soft', type: 'button', onclick: nextBest }, 'Best spots');
   const card = h('section', { class: 'cw-card cw-site', 'aria-label': 'This spot' }, verdict, list, price, h('div', { class: 'cw-row' }, move && h('button', { class: 'cw-soft', type: 'button', onclick: move.cancel }, 'Stay'), next, go));
   show(price, false);
   const top = h('header', { class: 'cw-top' }, h('h1', {}, move ? 'Find new ground' : 'Choose your ground'), h('p', {}, 'Drag to look around. Tap a spot to weigh it up.'));
@@ -48,7 +48,7 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
     for (const f of facts) {
       const r = rows.find((q) => q.id === f.id);
       show(f.el, r);
-      if (r) { text(f.name, r.name); text(f.word, r.word); text(f.note, r.note); setVar(f.bar, '--v', r.strength); }
+      if (r) { text(f.name, r.name); text(f.word, r.word); text(f.note, r.note); f.bar.style.visibility = f.id === 'ways' ? 'hidden' : ''; setVar(f.bar, '--v', r.strength); }
     }
     text(verdict, siteVerdict(rep));
     show(list, rep.ok !== false && rows.length);

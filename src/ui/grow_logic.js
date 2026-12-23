@@ -4,6 +4,10 @@ import { EXPAND } from '../config/town.js';
 
 export const moodOf = (c) => (UI.grow.moods[c?.mood] ? c.mood : c?.level >= 1 ? 'full' : c?.level >= 0.8 ? 'crowded' : c?.level >= 0.6 ? 'busy' : 'roomy');
 export const peopleText = (c) => (Number.isFinite(c.homes) && c.homes > 0 ? `${c.people}/${c.homes}` : String(c.people));
+/** Is there a town to talk about yet? */
+export const hasTown = (c) => !!c && (c.people > 0 || c.homes > 0);
+/** A rule that answers 'not_ready' is a placeholder: leave its button out. */
+export const ready = (answer) => !!answer && answer.why !== 'not_ready' && answer.reason !== 'not_ready';
 export const outerRing = (castle) => castle.rings.reduce((a, r) => Math.max(a, r.r), 0);
 
 /** Slider limits for the next ring, or null when the wall can go no further. */

@@ -28,6 +28,7 @@ const BAD = { height: 'attackers come at you on the level', water: 'water is a l
 export function siteVerdict(rep, cfg = UI.site) {
   if (rep.ok === false) return rep.why || 'You can’t build here.';
   const rows = siteRows(rep, cfg);
+  if (!rows.length) return 'Plant the yurt here?'; // nothing is known about the spot, so nothing is claimed
   const good = rows.filter((r) => r.strength >= cfg.strong && GOOD[r.id]).sort((a, b) => b.strength - a.strength)[0];
   const bad = rows.filter((r) => r.strength <= cfg.weak && BAD[r.id]).sort((a, b) => a.strength - b.strength)[0];
   const cap = (t) => t[0].toUpperCase() + t.slice(1);
