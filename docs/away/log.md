@@ -34,7 +34,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:00 | LA | 3D_engine #318 | LA4: rocks, reeds, grass tufts
 16:36 | EN | castle_wars #65 | EN2: enemy castles go up, grow, raid, and pay a jackpot when they fall
 16:31 | MG | castle_wars #56 | better-looking ground: gully ramps, rock faces that can't be climbed, hills, ragged woods
-17:03 | EN | castle_wars (gentle start) | softer first four attacks, steeper later; a beginner bot; rich enemies hire better soldiers
+17:03 | EN | castle_wars #76 | softer first four attacks, steeper later; a beginner bot; rich enemies hire better soldiers
 15:43 | AR | 3D_engine #302 | army renderer: hundreds of men, few draws
 16:38 | AR | 3D_engine #323 | army drive: the sim's units, blows on the beat
 16:51 | AR | 3D_engine #326 | men standing about vary what they do
@@ -42,6 +42,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:58 | MG | castle_wars (paths) | re-planning after a wall falls takes about half the time
 16:55 | LA | 3D_engine #327 | trees and rocks round two after a fresh review
 17:05 | KE | status | KE1 to KE5 built, scored, defects fixed; everything left is behind the 3D_engine #295 gate. On wake-ups, ready to land.
+17:10 | EN | castle_wars (attackers) | a count of soldiers really attacking, for the HUD
 16:23 | RN | castle_wars #55 | engine ground and woods; each map built once
 16:42 | RN | castle_wars #61 | a hill never hides the castle; tap the attack notice to go there
 16:53 | RN | castle_wars #66 | engine battle effects

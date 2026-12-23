@@ -2,7 +2,7 @@
 import { ENEMY } from '../config/enemy.js';
 import { KINDS } from '../config/battle.js';
 import { copyUnlocks, earn } from './purse.js';
-import { command, enlist, muster, sizeOf, warn } from './waves.js';
+import { attackers, command, enlist, muster, sizeOf, warn } from './waves.js';
 import { build, join, raid, settle } from './castles.js';
 
 // One array, emptied and refilled every step: use the orders before calling directorStep again.
@@ -25,6 +25,7 @@ export function directorInit(state) {
     coming: null,         // the wave that has been warned about
     waves: [],            // waves on the field
     pending: [], known: [], // squads just ordered, and squad ids from before that
+    attackers: 0,         // soldiers in the attacks now on, garrisons left out
     attack: 'none',       // 'none' | 'small' | 'large', read by the town
   };
 }
@@ -66,5 +67,6 @@ export function directorStep(state, dt) {
   if (d.waves.length > fielded) join(state, side, castle, orders);
   build(state, side, castle, orders);
   d.attack = d.waves.some((w) => w.size === 'large') ? 'large' : d.waves.length ? 'small' : 'none';
+  d.attackers = attackers(d);
   return orders;
 }
