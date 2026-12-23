@@ -1,3 +1,4 @@
+// Not used by the game any more (src/render/effects.js took over); kept until J says it can go.
 // Arrows, bolts and stones in the air. The sim moves them ten times a second; here they fly on by their speed in between.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

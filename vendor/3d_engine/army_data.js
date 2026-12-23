@@ -19,7 +19,7 @@ export const ARMY = {
   /** Triangles for all the men together on a phone, shadows excluded. */
   trisBudget: 150_000,
   /** Height on screen, in pixels of the viewportHeight given to end(), to be drawn near / middle (else far). */
-  nearPx: 110,
+  nearPx: 70,
   middlePx: 38,
   /** A finer level holds until the height falls this fraction under its threshold. */
   hold: 0.15,
@@ -53,6 +53,12 @@ export const ARMY = {
 
 export const ARMY_ACTIONS = ['hold', 'march', 'run', 'attack', 'shoot', 'hit', 'fall', 'walk', 'carry', 'hammer', 'idle', 'cheer', 'ride_walk', 'ride_gallop', 'ride_attack'];
 
+/** What a kind without an action does instead, nearest first (then it stands): a soldier told to walk marches, not glides. */
+const STAND_IN = {
+  walk: ['march'], march: ['walk'], run: ['march', 'walk'], carry: ['walk', 'march'], attack: ['shoot'], shoot: ['attack'],
+  ride_walk: ['march', 'walk'], ride_gallop: ['run'], ride_attack: ['attack'],
+};
+
 const VERT_BYTES = 16, POSE_SHORTS = 8, QUAT = 32767;
 const bad = (msg) => { throw new Error(`army data: ${msg}`); };
 const int = (v, min, what) => (Number.isInteger(v) && v >= min ? v : bad(`${what} must be a whole number >= ${min}, got ${v}`));
@@ -72,7 +78,7 @@ export function readArmyData(json, buffer) {
   const poses = view(Int16Array, json.poses?.offset, frames * bones * POSE_SHORTS, 'poses');
   const clips = [], byName = {};
   for (const [name, c] of Object.entries(json.clips ?? {})) {
-    const clip = { name, id: clips.length, start: int(c.start, 0, `clip ${name} start`), frames: int(c.frames, 1, `clip ${name} frames`), loop: !!c.loop, speed: c.speed || 0, events: c.events ?? {} };
+    const clip = { name, id: clips.length, start: int(c.start, 0, `clip ${name} start`), frames: int(c.frames, 1, `clip ${name} frames`), loop: !!c.loop, speed: c.speed || 0, events: c.events ?? {}, strike: c.events?.strike ?? 0, length: (c.frames - 1) / json.fps };
     if (clip.start + clip.frames > frames) bad(`clip ${name} ends at frame ${clip.start + clip.frames}, past the ${frames} stored`);
     clips.push(clip); byName[name] = clip;
   }
@@ -89,8 +95,9 @@ export function readArmyData(json, buffer) {
     });
     for (const [action, list] of Object.entries(k.actions ?? {})) for (const c of list) if (!byName[c]) bad(`kind ${name} action ${action} names a clip that is not there: ${c}`);
     if (!k.actions?.hold?.length) bad(`kind ${name} has no hold action`);
-    const actions = ARMY_ACTIONS.map((a) => (k.actions[a]?.length ? k.actions[a] : k.actions.hold).map((c) => byName[c].id));
-    return { name, height: k.height, radius: k.radius, lods, actions };
+    const own = (a) => k.actions[a]?.length > 0;
+    const actions = ARMY_ACTIONS.map((a) => k.actions[[a, ...(STAND_IN[a] ?? []), 'hold'].find(own)].map((c) => byName[c].id));
+    return { name, height: k.height, radius: k.radius, lods, actions, own: ARMY_ACTIONS.filter(own) };
   });
   if (!kinds.length) bad('no kinds');
   return { fps: json.fps, unit: json.unit, bones: json.bones, frames, poses, clips, clipsByName: byName, kinds, kindIndex: Object.fromEntries(kinds.map((k, i) => [k.name, i])) };
@@ -151,6 +158,25 @@ export function armyRestCentres(data, matrices = poseMatrices(data)) {
   return out;
 }
 
+// What one man was put with, handed over in a buffer: a fraction passed from function to function may be boxed on the heap.
+const SPEED = 0, ACT_T = 1, PERIOD = 2, BLOW_AT = 3, CLIP_T = 4;
+/** given[CLIP_T] from given[ACT_T, PERIOD, BLOW_AT] and the clip's `strike` and `length` (s). See strikeTime. */
+function lineUp(given, clip) {
+  const t = given[ACT_T], land = Math.max(1e-3, given[BLOW_AT] * given[PERIOD]), rest = Math.max(1e-3, given[PERIOD] - land), strike = clip.strike;
+  if (t < land) given[CLIP_T] = strike >= land ? strike * t / land : Math.max(0, strike - land + t);
+  else given[CLIP_T] = Math.min(clip.length, strike + (t - land) * Math.max(1, (clip.length - strike) / rest));
+}
+
+/**
+ * Where in a blow's clip to be, so it lands when the game says it does: the game is t seconds into a blow of `period` that
+ * lands at the share `blowAt`; the clip is `length` long and lands at `strike`. A clip shorter than the game's wait starts
+ * late, a longer one is hurried; either way t = blowAt * period shows the strike. Pure.
+ */
+export function strikeTime(t, period, blowAt, strike, length) {
+  const g = new Float64Array(5); g[ACT_T] = t; g[PERIOD] = period; g[BLOW_AT] = blowAt;
+  lineUp(g, { strike, length }); return g[CLIP_T];
+}
+
 /** A steady 0..1 number for a slot (salt: a different number for the same slot). */
 export function armyHash(slot, salt = 0) {
   let h = Math.imul((slot + 1) ^ Math.imul(salt + 1, 0x27d4eb2d), 0x85ebca6b);
@@ -159,7 +185,7 @@ export function armyHash(slot, salt = 0) {
 }
 
 /**
- * Per-slot clip state in typed arrays. begin(dt) once a frame, then put(slot, kind, action, speed, actT) for each man;
+ * Per-slot clip state in typed arrays. begin(dt) once a frame, then put(slot, kind, action, speed, actT, period, blowAt) for each man;
  * the answer is in frameA[slot], frameB[slot], mix[slot] (rows of the pose texture), clip[slot] and clock[slot] (s).
  * A man not put on the frame before starts fresh (no blend from a dead man's pose).
  */
@@ -170,18 +196,24 @@ export function createArmyClips(data, max = ARMY.max, cfg = ARMY) {
   const act = new Uint8Array(max), kindOf = new Uint8Array(max);
   const repeats = ARMY_ACTIONS.map((a) => cfg.repeat.includes(a)), steps = ARMY_ACTIONS.map((a) => cfg.inStep.includes(a));
   const nK = data.kinds.length, stepClock = new Float64Array(nK), stepSum = new Float64Array(nK), stepN = new Int32Array(nK);
+  const given = new Float64Array(5);
   const now = new Float64Array(1); // this frame's dt (a plain `let` of a fraction would be boxed anew each frame)
   let frame = 0;
   const variant = (slot, list) => list[(Math.floor(armyHash(slot, 1) * list.length) + loops[slot]) % list.length];
   // the pose on screen now, to blend out of: the heavier of the two frames
   const freeze = (slot) => { prev[slot] = mix[slot] < 0.5 ? frameA[slot] : frameB[slot]; blend[slot] = 0; };
-  return {
-    frameA, frameB, mix, clock, clip, blend,
+  const api = {
+    given, frameA, frameB, mix, clock, clip, blend,
     begin(step) {
       now[0] = step; frame++;
       for (let k = 0; k < nK; k++) { stepClock[k] += step * (stepN[k] ? stepSum[k] / stepN[k] : 1); stepSum[k] = 0; stepN[k] = 0; }
     },
-    put(slot, kind, action, speed, actT) {
+    put(slot, kind, action, speed, actT, period = 0, blowAt = 0.5) {
+      given[SPEED] = speed; given[ACT_T] = actT; given[PERIOD] = period; given[BLOW_AT] = blowAt; api.play(slot, kind, action);
+    },
+    /** put, with speed, actT, period and blowAt already in `given` (in that order): what the army calls every frame. */
+    play(slot, kind, action) {
+      const speed = given[SPEED], actT = given[ACT_T];
       const list = data.kinds[kind].actions[action], fresh = seen[slot] !== frame - 1 || kindOf[slot] !== kind, changed = fresh || act[slot] !== action;
       seen[slot] = frame;
       if (changed) {
@@ -196,7 +228,11 @@ export function createArmyClips(data, max = ARMY.max, cfg = ARMY) {
       let c = data.clips[clip[slot]];
       const rate = c.loop && c.speed > 0 ? Math.min(cfg.rate[1], Math.max(cfg.rate[0], speed / c.speed)) : 1;
       let t;
-      if (actT >= 0) { lastT[slot] = actT; t = actT * 1.0; } // times 1: keeps t an unboxed double whatever actT was
+      if (actT >= 0) {
+        lastT[slot] = actT;
+        if (given[PERIOD] > 0 && c.strike > 0) lineUp(given, c); else given[CLIP_T] = actT;
+        t = given[CLIP_T];
+      }
       else if (steps[action]) { stepSum[kind] += rate; stepN[kind]++; t = stepClock[kind]; }
       else t = changed ? clock[slot] : clock[slot] + now[0] * rate;
       let dur = c.frames / data.fps;
@@ -215,6 +251,7 @@ export function createArmyClips(data, max = ARMY.max, cfg = ARMY) {
       else { frameA[slot] = c.start + i; frameB[slot] = c.start + j; mix[slot] = u; }
     },
   };
+  return api;
 }
 
 const floorOf = (k, cfg) => (k === 0 ? cfg.nearPx : cfg.middlePx);
