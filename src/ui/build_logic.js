@@ -10,7 +10,7 @@ const row = (o, group, xp) => {
   const code = o.reason ?? o.why, ok = o.ok !== false && !poor;
   // "Not enough XP" is said by the price itself; anything else that is in the way is said in words.
   const blocked = o.ok === false && !(poor && (!code || ['xp', 'cost', 'no_xp', 'too_few_xp'].includes(code)));
-  return { kind: o.kind, name: o.name ?? o.kind, cost, group, ok, poor, placed: group !== 'army' && !!C.placed[o.spot], line: blocked ? words(o) : (o.what ?? C.what[o.kind] ?? '') };
+  return { kind: o.kind, name: o.name ?? o.kind, cost, group, ok, poor, short: poor && !blocked ? Math.ceil(cost - xp) : 0, placed: group !== 'army' && !!C.placed[o.spot], line: blocked ? words(o) : (o.what ?? C.what[o.kind] ?? '') };
 };
 /** A rule may answer with a code or with its own sentence. */
 const words = (o) => { const w = o.reason ?? o.why; return typeof w === 'string' && w.includes(' ') ? w : reason(w); };

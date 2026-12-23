@@ -49,6 +49,7 @@ export function createSound({ makeContext, storage = null, config = SOUND }) {
     get on() { return on; },
     get playing() { return live; },
     wake,
+    close() { try { Promise.resolve(ctx?.close?.()).catch(() => {}); } catch { /* already gone */ } ctx = null; },
     set(v) { on = v; try { storage?.setItem(config.key, v ? 'on' : 'off'); } catch { /* not remembered, still works */ } if (v) wake(); else if (ctx) Promise.resolve(ctx.suspend()).catch(() => {}); },
     /** Returns true if it played. `k` is loudness 0..1, `pan` -1 left to 1 right. */
     play(name, k = 1, pan = 0) {
