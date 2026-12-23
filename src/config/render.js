@@ -89,6 +89,7 @@ export const EFFECTS = {
     founded: { dust: 2.5, size: 2.2 }, built: { dust: 1.6, size: 1.4 }, recruited: { dust: 0.6, size: 1 },
     wall_hit: { chips: 'wood', power: 0.5, dust: 0.4, size: 0.8, up: 1.6 }, building_hit: { chips: 'wood', power: 0.4, dust: 0.3, size: 0.8, up: 1.4 }, keep_hit: { chips: 'wood', power: 0.5, dust: 0.4, size: 0.9, up: 1.6 },
     breach: { chips: 'stone', power: 3, dust: 3, size: 2, up: 2 }, building_down: { chips: 'wood', power: 3, dust: 3, smoke: 1.5, size: 2, up: 1.5 }, razed: { chips: 'wood', power: 2, dust: 2, size: 1.6, up: 1 },
+    castle_fallen: { chips: 'stone', power: 4, dust: 4, smoke: 3.5, size: 3, up: 2.5 }, enemy_castle: { dust: 2.5, size: 2.2 },
     stone_land: { chips: 'earth', power: 2.2, dust: 2, size: 1.6 }, stone_throw: { dust: 0.8, size: 1 }, cart_lost: { chips: 'wood', power: 1.5, dust: 1, size: 1.2 }, lost: { chips: 'wood', power: 4, dust: 4, smoke: 3, size: 2.6, up: 2 },
   },
   stone: 0.62, trail: 1.3, trailsPerS: 26, // metres; puffs behind each flying stone, per second
@@ -97,3 +98,5 @@ export const EFFECTS = {
 
 // Rings on the ground. Metres; inner: how solid the soft inside is; beat: how fast a ring that waits for an answer pulses.
 export const RINGS = { points: 72, most: 24, width: 0.35, widthShare: 0.02, inner: 0.05, over: 0.12, siteR: 15, squadR: 1.6, perMan: 1.05, flagR: 1.8, lift: 0.55, beat: 4, bad: '#ff6a4d' };
+
+export const RUBBLE = { ruins: 6, pieces: 120, size: [0.4, 1.6], stone: '#8d897e', wood: '#4a3b2e' }; // most ruins shown, pieces in each, metres
