@@ -25,6 +25,9 @@ export const finished = (castle, kind) => castle.buildings.some((b) => b.kind ==
 export const countOf = (castle, kind) => castle.buildings.reduce((n, b) => n + (b.kind === kind ? 1 : 0), 0);
 export const heartOf = (castle) => castle.buildings.find((b) => BUILDINGS[b.kind]?.heart && b.done >= 1) || null;
 
+// The outer moat, or one left round an older wall.
+const hasMoat = (castle) => castle.moat >= 1 || castle.rings.some((g) => g.moat);
+
 export function stageOf(castle) {
   let s = 'yurt';
   let wall = 0;
@@ -32,7 +35,7 @@ export function stageOf(castle) {
   if (wall > 0) s = WALL_ORDER[wall];
   if (finished(castle, 'keep')) {
     s = 'keep';
-    if (castle.moat >= 1 || castle.rings.some((g) => g.moat)) s = 'moat';
+    if (hasMoat(castle)) s = 'moat';
     if (castle.town.great >= 1) s = 'great';
   }
   return s;
@@ -43,7 +46,7 @@ export const atLeast = (stage, want) => STAGES.indexOf(stage) >= STAGES.indexOf(
 export function missing(castle, needs = []) {
   for (const n of needs) {
     if (n.startsWith('stage:')) { if (!atLeast(stageOf(castle), n.slice(6))) return n; }
-    else if (n === 'moat') { if (!(castle.moat >= 1)) return n; }
+    else if (n === 'moat') { if (!hasMoat(castle)) return n; }
     else if (!finished(castle, n)) return n;
   }
   return null;
@@ -223,16 +226,34 @@ function keepClear(castle, p, wasX, wasZ, dt) {
   }
 }
 
-// One step toward (gx, gz). True once there.
-export function walkTo(castle, p, gx, gz, speed, dt) {
+const wetAhead = (map, p, h) => map.isWater(p.x + Math.sin(h) * 0.7, p.z + Math.cos(h) * 0.7)
+  || map.isWater(p.x + Math.sin(h) * 1.6, p.z + Math.cos(h) * 1.6);
+
+// Turns the wanted heading along the shore while there is water in the way. The side is kept until the way is clear.
+function alongShore(map, p, want) {
+  if (!wetAhead(map, p, want)) { p.shore = 0; return want; }
+  if (!p.shore) p.shore = clearTurn(map, p, want, 1) <= clearTurn(map, p, want, -1) ? 1 : -1;
+  return want + p.shore * clearTurn(map, p, want, p.shore);
+}
+function clearTurn(map, p, want, side) {
+  for (let turn = 0.3; turn < 2.9; turn += 0.3) if (!wetAhead(map, p, want + side * turn)) return turn;
+  return Math.PI;
+}
+
+// One step toward (gx, gz). True once there. With a map, they keep out of the water,
+// unless they have been at it so long that there can be no dry way: then they wade.
+export function walkTo(castle, p, gx, gz, speed, dt, map) {
   const left = dist(p.x, p.z, gx, gz);
   if (left < 0.3) { p.speed = 0; p.stuck = 0; return true; }
-  if (p.gx !== gx || p.gz !== gz) { p.gx = gx; p.gz = gz; p.markX = p.x; p.markZ = p.z; p.stuck = 0; }
+  if (p.gx !== gx || p.gz !== gz) { p.gx = gx; p.gz = gz; p.markX = p.x; p.markZ = p.z; p.stuck = 0; p.leg = 0; }
+  p.leg = (p.leg || 0) + dt;
+  const dry = map && p.leg < TOWN.folk.wadeAfter && !map.isWater(p.x, p.z) ? map : null;
   const step = via(castle, p, gx, gz);
   const tx = step ? step.x : gx;
   const tz = step ? step.z : gz;
   let want = steerRound(castle, p, headingTo(p.x, p.z, tx, tz), tx, tz);
   if (left > 1.5 && !p.round) want = sidestep(castle.town.people, p, want);
+  if (dry) want = alongShore(dry, p, want);
   const err = turnToward(p, want, dt);
   const top = Math.min(speed * p.pace, left * 2.5 + 0.3) * Math.max(0, Math.cos(err));
   p.speed += Math.max(-TOWN.folk.accel * dt * 2, Math.min(TOWN.folk.accel * dt, top - p.speed));
@@ -241,6 +262,7 @@ export function walkTo(castle, p, gx, gz, speed, dt) {
   p.x += Math.sin(p.h) * p.speed * dt;
   p.z += Math.cos(p.h) * p.speed * dt;
   keepClear(castle, p, wasX, wasZ, dt);
+  if (dry?.isWater(p.x, p.z)) { p.x = wasX; p.z = wasZ; p.speed = 0; }
   noteHeadway(p, dt);
   return false;
 }
@@ -249,5 +271,5 @@ export function walkTo(castle, p, gx, gz, speed, dt) {
 function noteHeadway(p, dt) {
   if (dist(p.x, p.z, p.markX, p.markZ) > 1) { p.markX = p.x; p.markZ = p.z; p.stuck = 0; return; }
   p.stuck += dt;
-  if (p.stuck % TOWN.folk.stuckSec < dt) p.turn = -p.turn;
+  if (p.stuck % TOWN.folk.stuckSec < dt) { p.turn = -p.turn; p.shore = -(p.shore || 0); }
 }
