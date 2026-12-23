@@ -6,6 +6,8 @@ import * as town from '../src/town/index.js';
 import { BUILDINGS, RECRUITS } from '../src/config/town.js';
 import { ICONS } from '../src/ui/icons.js';
 import { playerCastle, sheetRows } from '../src/ui/build_logic.js';
+import { makeMap, siteReport } from '../src/map/index.js';
+import { siteRows, siteSearch } from '../src/ui/site_words.js';
 import { addSquad } from '../src/sim/state.js';
 import { attackNews } from '../src/ui/map_logic.js';
 import { hasTown, homesLine, moodOf } from '../src/ui/grow_logic.js';
@@ -51,4 +53,14 @@ test('an attack is over only when nobody is left', () => {
 test('people without a home are counted', () => {
   assert.equal(homesLine({ people: 17, homes: 8 }), '17 people, 9 of them without a home');
   assert.equal(homesLine({ people: 7, homes: 8 }), '7 people, homes for 8');
+});
+test('on real maps the best spots are strong, and the small ones are called small', () => {
+  const words = new Set();
+  for (const seed of [1, 7, 42]) {
+    const map = makeMap(seed), search = siteSearch(map, siteReport);
+    while (!search.step());
+    assert.ok(search.best.length >= 3, `seed ${seed}`);
+    for (const b of search.best) { const rows = siteRows(siteReport(map, b.x, b.z)); assert.equal(rows.length, 5); words.add(rows.find((r) => r.id === 'room').word); }
+  }
+  assert.ok(words.has('Tight') && words.size >= 3, [...words].join());
 });
