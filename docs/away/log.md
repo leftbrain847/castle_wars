@@ -68,3 +68,10 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 17:24 | AR | status | AR1 to AR5 built. #313, #321, #324 green on today's main, waiting only for 3D_engine #295
 15:56 | BE | 3D_engine #317 | a battle sim's units played on the siege kinds
 17:01 | BE | 3D_engine #319 | battle effects, second round: arrows, boulders, debris, fire, smoke
+15:30 | EC | castle_wars #5, #33, #38 | the town: names and prices, expand and move, then building, townsfolk, crowding, recruits and problems (by 15:55)
+16:46 | EC | castle_wars #58 | newcomers slow and stop as homes fill; a small income from homes; only people near the fighting take shelter
+17:12 | EC | castle_wars #71 | townsfolk keep out of the water; an inner moat counts as a moat
+17:26 | EC | castle_wars #87 | walkways, a clear yurt door, and a town step twice as fast
+17:38 | EC | castle_wars #96 | moving a big town keeps everyone housed; small jobs get hands first
+17:27 | SI | castle_wars #85 | SI4, second half: garrisons, moat, crocs, ladders, fairer match-ups
+17:42 | SI | castle_wars #95 | half the XP for kills; men in a fight keep room between them

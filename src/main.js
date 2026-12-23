@@ -61,8 +61,10 @@ async function start() {
     title.classList.add('gone'); last = performance.now(); sinceSave = 0; running = true; requestAnimationFrame(loop);
   }
 
+  /** The yurt's door and gate face the player, so the town goes up behind it and not in front. */
+  const facing = (o) => (o.type === 'found' && o.gateAngle === undefined ? { ...o, gateAngle: pic.view.clearYaw(o.x, o.z, VIEW.dist.start) + Math.PI } : o);
   function turn() {
-    step(state, STEP, ui.takeOrders()); pic.stepped(state); ui.stepped(state);
+    step(state, STEP, ui.takeOrders().map(facing)); pic.stepped(state); ui.stepped(state);
     for (const e of state.events) if (e.type === 'founded' && e.castle === state.sides[0].castleId) pic.view.goTo(e.x, e.z, { dist: VIEW.dist.start, clear: true });
     if (state.status === 'lost' || state.status === 'won') saves.clear();
   }
