@@ -57,11 +57,14 @@ async function start() {
     const own = state.castles.find((c) => c.id === state.sides[0].castleId); // a carried-on game opens on your castle, a new one high over the map
     pic.view.goTo(own?.x ?? 0, own?.z ?? 0, { dist: own ? VIEW.dist.start : VIEW.dist.site, clear: !!own });
     hands = attachGestures(canvas, pic.view, { onTap(px, py) { const p = pic.pick(px, py); if (p) ui.tap({ x: p.x, z: p.z, clientX: px, clientY: py }); } });
+    for (let i = 0; i < 2; i++) { pic.draw(state, 1, 0.02, ui.marks); await frame(); } // everything is drawn once before the title lifts
     title.classList.add('gone'); last = performance.now(); sinceSave = 0; running = true; requestAnimationFrame(loop);
   }
 
+  /** The yurt's door and gate face the player, so the town goes up behind it and not in front. */
+  const facing = (o) => (o.type === 'found' && o.gateAngle === undefined ? { ...o, gateAngle: pic.view.clearYaw(o.x, o.z, VIEW.dist.start) + Math.PI } : o);
   function turn() {
-    step(state, STEP, ui.takeOrders()); pic.stepped(state); ui.stepped(state);
+    step(state, STEP, ui.takeOrders().map(facing)); pic.stepped(state); ui.stepped(state);
     for (const e of state.events) if (e.type === 'founded' && e.castle === state.sides[0].castleId) pic.view.goTo(e.x, e.z, { dist: VIEW.dist.start, clear: true });
     if (state.status === 'lost' || state.status === 'won') saves.clear();
   }

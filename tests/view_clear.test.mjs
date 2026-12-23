@@ -27,3 +27,6 @@ test('a tap on the attack notice goes to the nearest enemy, or to where the next
   const s = { sides: [{ castleId: 1 }], castles: [{ id: 1, x: 0, z: 0 }], squads: [{ side: 0, n: 9, x: 1, z: 1 }, { side: 1, n: 5, x: 90, z: 0 }, { side: 1, n: 5, x: 0, z: 40 }, { side: 1, n: 0, x: 2, z: 2 }], director: { coming: { points: [{ x: 7, z: 8 }] } } };
   assert.deepEqual(attackSpot(s), { x: 0, z: 40 }); s.squads.length = 1; assert.deepEqual(attackSpot(s), { x: 7, z: 8 }); s.director.coming = null; assert.equal(attackSpot(s), null);
 });
+test('the heading asked for before founding is the one the camera then takes', () => {
+  const v = createView(ridge), yaw = v.clearYaw(0, 0, VIEW.dist.start); v.goTo(0, 0, { dist: VIEW.dist.start, clear: true }); assert.equal(v.yaw, yaw); assert.equal(createView(flat).clearYaw(0, 0), VIEW.yaw);
+});
