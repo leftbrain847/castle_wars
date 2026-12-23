@@ -1,7 +1,7 @@
 // The shape of the game state (docs/interfaces.md) and the only helpers that build it.
 import {
   UNIT_CAP, SHOT_CAP, CORPSE_S, SAVE_VERSION, WALL_SEGS, WALL_HP, KEEP_HP, CAMP_RADIUS,
-  START_XP, START_UNLOCKED, SIDE_COLORS, FORM_ASPECT, KINDS, KIND_BY_ID,
+  START_XP, START_UNLOCKED, SIDE_COLORS, FORM_ASPECT, KINDS, KIND_BY_ID, FIGHT,
 } from '../config/battle.js';
 import { makeRng } from './rng.js';
 import { syncRing } from './walls.js';
@@ -138,6 +138,8 @@ export function addSquad(state, { side, kind, x, z, h = 0, count }) {
   const squad = {
     id: state.nextId, side, kind: id, flag: null, order: 'hold', broken: false,
     x, z, h, morale: 1, n: 0, size, path: null, goal: null,
+    // some companies are simply better on the day: it scales the harm they do
+    form: 1 + state.rng.range(-FIGHT.form, FIGHT.form),
   };
   const off = { x: 0, z: 0 };
   for (let slot = 0; slot < size; slot++) {

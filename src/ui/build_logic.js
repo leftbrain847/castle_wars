@@ -33,8 +33,10 @@ export function foesLeft(units) {
   for (let i = 0; i < units.n; i++) if (units.kind[i] && units.side[i] !== 0 && units.hp[i] > 0) n++;
   return n;
 }
+/** Enemy squads out in the field: those by their own castle are left out. */
+export const foesOut = (state) => state.squads.filter((q) => q.side !== 0 && q.n > 0 && !state.castles.some((c) => c.side === q.side && Math.hypot(q.x - c.x, q.z - c.z) < c.rings.reduce((a, r) => Math.max(a, r.r), 0) + UI.homeM));
 /** What the top bar says about attacks: { kind: 'none' | 'next' | 'soon' | 'now', text, foes }. */
-export function attackLine(state, foes = foesLeft(state.units)) {
+export function attackLine(state, foes = state.director?.attackers ?? foesLeft(state.units)) {
   if (foes) return { kind: 'now', text: `${foes} attacking` };
   const at = state.director?.nextAt;
   if (!Number.isFinite(at) || at <= state.t) return { kind: 'none', text: '' };

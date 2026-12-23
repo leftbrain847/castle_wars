@@ -34,6 +34,10 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:00 | LA | 3D_engine #318 | LA4: rocks, reeds, grass tufts
 16:36 | EN | castle_wars #65 | EN2: enemy castles go up, grow, raid, and pay a jackpot when they fall
 16:31 | MG | castle_wars #56 | better-looking ground: gully ramps, rock faces that can't be climbed, hills, ragged woods
+15:44 | SI | castle_wars #27, #32 | the real map and path finder in the game
+16:36 | SI | castle_wars #53 | SI4, first half: trebuchets, charges, elephants, rams
+16:47 | SI | castle_wars #63 | every squad its own place; idle squads guard the castle
+17:03 | EN | castle_wars (gentle start) | softer first four attacks, steeper later; a beginner bot; rich enemies hire better soldiers
 17:03 | EN | castle_wars #76 | softer first four attacks, steeper later; a beginner bot; rich enemies hire better soldiers
 15:43 | AR | 3D_engine #302 | army renderer: hundreds of men, few draws
 16:38 | AR | 3D_engine #323 | army drive: the sim's units, blows on the beat
@@ -61,3 +65,6 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 17:04 | UI | castle_wars #72 | expand and move use what the town knows
 17:14 | UI | castle_wars #81 | HUD: second reviewer's findings fixed
 17:40 | MG | castle_wars (ground marks) | worn tracks up ramps, tint by height, land past the map's edge; not wired in yet
+17:24 | AR | status | AR1 to AR5 built. #313, #321, #324 green on today's main, waiting only for 3D_engine #295
+15:56 | BE | 3D_engine #317 | a battle sim's units played on the siege kinds
+17:01 | BE | 3D_engine #319 | battle effects, second round: arrows, boulders, debris, fire, smoke
