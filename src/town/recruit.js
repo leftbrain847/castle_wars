@@ -5,17 +5,11 @@ import { crowding } from './crowd.js';
 
 const KINDS_HERE = Object.keys(RECRUITS);
 
-const standing = (castle, kind) => castle.buildings.find((b) => b.kind === kind && b.done >= 1 && b.hp > 0) || null;
-
 // The finished building that trains `kind` in this castle, or null if it or a need is lacking.
 function trainer(castle, kind) {
-  const { from, also = [], needs } = RECRUITS[kind];
+  const { from, needs } = RECRUITS[kind];
   if (missing(castle, needs)) return null;
-  for (const place of [from, ...also]) {
-    const b = standing(castle, place);
-    if (b) return b;
-  }
-  return null;
+  return castle.buildings.find((b) => b.kind === from && b.done >= 1 && b.hp > 0) || null;
 }
 
 // Enemy sides also need the kind on their list, which follows what the player has unlocked.
@@ -31,7 +25,7 @@ function blocker(side, castle, kind) {
   const { from, needs = [], cost } = RECRUITS[kind];
   const block = (reason, why = MUSTER.why[reason]) => ({ reason, why });
   if (castle.town.away) return block('moving');
-  const need = missing(castle, trainer(castle, kind) ? needs : [from, ...needs]);
+  const need = missing(castle, [from, ...needs]);
   if (need) {
     const name = needName(need);
     return block('locked', `Needs ${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`);
@@ -97,9 +91,7 @@ export function refreshUnlocks(state, castle) {
   }
 }
 
-// Only the proper building counts here: arming a few from the yurt unlocks nothing for the enemy.
 function anyTrains(state, side, kind) {
-  const { from, needs } = RECRUITS[kind];
-  for (const c of state.castles) if (c.side === side.id && c.town?.people && standing(c, from) && !missing(c, needs)) return true;
+  for (const c of state.castles) if (c.side === side.id && c.town?.people && trainer(c, kind)) return true;
   return false;
 }

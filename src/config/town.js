@@ -44,9 +44,8 @@ export const STAGES = ['yurt', 'stakes', 'palisade', 'stone', 'keep', 'moat', 'g
 
 const price = (kind) => ({ cost: KINDS[kind].cost, squad: KINDS[kind].squad });
 // What a finished building lets a side field. Enemies read this same table.
-// also = other buildings that will do: anyone can be handed a spear, so a bare camp is never defenceless.
 export const RECRUITS = {
-  spear:     { name: 'Spearmen',     what: 'Long spears that stop a charge.',        from: 'barracks', also: ['yurt', 'keep'], ...price('spear') },
+  spear:     { name: 'Spearmen',     what: 'Long spears that stop a charge.',        from: 'barracks', ...price('spear') },
   sword:     { name: 'Swordsmen',    what: 'Tough fighters for close work.',         from: 'barracks',      ...price('sword'), needs: ['stage:palisade'] },
   archer:    { name: 'Archers',      what: 'Shoot from a long way off.',             from: 'range',         ...price('archer') },
   cavalry:   { name: 'Cavalry',      what: 'Fast riders that run down archers.',     from: 'stables',       ...price('cavalry') },
@@ -85,6 +84,8 @@ export const TOWN = {
     hammerSec: 6,      // hammering before the next trip for wood or stone
     hammerPerMetre: 1, // and at least this many seconds per metre from the middle
     perJob: 5,         // most builders on one job
+    amble: 7,          // how far they wander over open ground
+    farStroll: 0.15,   // chance of a stroll that means crossing a wall; the rest stay on their own side
     idleSec: [3, 9],   // stands about this long between strolls
     builders: 0.7,     // share of the town that will drop everything to build
     r: 0.35,
@@ -142,6 +143,7 @@ export const EXPAND = {
   minFlat: 0.35,       // share of the new ground that must be usable
   suggestStep: 10,     // the first step out; wider towns are offered wider ones, so big buildings fit between the walls
   suggestShare: 0.5,  // later steps as a share of the ring they start from
+  innerGate: 1.5,      // clear ground wanted beside a gate cut through an older wall
   secondGateAt: 30,    // a ring this wide gets a second gate
   gateTurn: 5,         // degrees a gate is nudged at a time to get off water or a cliff
   why: {

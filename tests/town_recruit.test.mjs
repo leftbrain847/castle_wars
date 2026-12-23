@@ -82,9 +82,3 @@ test('an enemy castle needs both its own barracks and the unlock, and its list i
   refreshUnlocks(s, theirs);
   assert.ok(s.sides[1].unlocked.has('cavalry'));
 });
-test('a bare camp can still arm spearmen, from the yurt', () => {
-  const s = townGame({ xp: 100 });
-  assert.equal(recruitOptions(s, s.castles[0]).find((r) => r.kind === 'spear').ok, true);
-  assert.equal(hire(s, 'spear').ok, true);
-  assert.equal(hire(s, 'archer').reason, 'locked');
-});

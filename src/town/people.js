@@ -87,6 +87,12 @@ function work(state, castle, p, dt, speed) {
   else { job.phase = 'hammer'; job.t = 0; stand(p, spot.face, dt); }
 }
 
+const wallsBetween = (castle, a, b) => {
+  const from = dist(a.x, a.z, castle.x, castle.z);
+  const to = dist(b.x, b.z, castle.x, castle.z);
+  return castle.rings.some((g) => g.wall !== 'none' && (from < g.r) !== (to < g.r));
+};
+
 // A new place to wander to: beside a building, by a gate, or over to a neighbour.
 function pickStroll(state, castle, p) {
   const ring = outerRing(castle);
@@ -106,6 +112,12 @@ function pickStroll(state, castle, p) {
   }
   const to = freeSpot(castle, at.x + Math.sin(a) * r, at.z + Math.cos(a) * r);
   if (dist(to.x, to.z, castle.x, castle.z) > ring.r - 0.8) return;
+  if (wallsBetween(castle, p, to) && state.rng() > F.farStroll) { // a long way round, so just amble nearby
+    const by = freeSpot(castle, p.x + Math.sin(a) * F.amble, p.z + Math.cos(a) * F.amble);
+    if (wallsBetween(castle, p, by) || dist(by.x, by.z, castle.x, castle.z) > ring.r - 0.8) p.wait = 0.5;
+    else { p.stroll = by; p.face = null; }
+    return;
+  }
   p.stroll = { x: to.x, z: to.z };
   p.face = { x: at.x, z: at.z };
 }
