@@ -2,7 +2,7 @@
 import { UI } from '../config/ui.js';
 import { h, text, show, flag, setVar } from './dom.js';
 import { icon } from './icons.js';
-import { cancelOrder, jobInfo, playerCastle, sheetRows } from './build_logic.js';
+import { armyLine, cancelOrder, jobInfo, playerCastle, sheetRows } from './build_logic.js';
 import { groundRing } from './ring.js';
 import { outerRing } from './grow_logic.js';
 import { reason } from './words.js';
@@ -11,9 +11,9 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
   let state = null, tab = 'town', open = false, stocked = false, look = 0, slow = 0, placing = null, spot = null, job = null;
   const rows = new Map(), works = new Map();
   const tabs = UI.build.tabs.map(([id, name]) => h('button', { type: 'button', role: 'tab', onclick: () => { tab = id; list.scrollTop = 0; refresh(); } }, name));
-  const list = h('div', { class: 'cw-list', role: 'tabpanel' }), empty = h('p', { class: 'cw-dim cw-empty' }, 'Nothing here yet.');
+  const list = h('div', { class: 'cw-list', role: 'tabpanel' }), empty = h('p', { class: 'cw-dim cw-empty' }, 'Nothing here yet.'), army = h('p', { class: 'cw-army cw-num' });
   const sheet = h('section', { class: 'cw-card cw-sheet', 'aria-label': 'Build' },
-    h('div', { class: 'cw-tabs', role: 'tablist' }, tabs, h('button', { class: 'cw-x', type: 'button', 'aria-label': 'Close', onclick: close }, icon('close'))), empty, list);
+    h('div', { class: 'cw-tabs', role: 'tablist' }, tabs, h('button', { class: 'cw-x', type: 'button', 'aria-label': 'Close', onclick: close }, icon('close'))), army, empty, list);
   const button = h('button', { class: 'cw-go cw-build', type: 'button', onclick: toggle }, icon('hammer'), 'Build');
   const line = h('p', { 'aria-live': 'polite' }), yes = h('button', { class: 'cw-go', type: 'button', onclick: confirm });
   const bar = h('div', { class: 'cw-card cw-orders cw-placing' }, line, yes, h('button', { class: 'cw-soft cw-x', type: 'button', 'aria-label': 'Cancel', onclick: stopPlacing }, icon('close')));
@@ -88,6 +88,8 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
     for (const [id, r] of rows) if (!live.has(id)) { r.el.remove(); rows.delete(id); }
     UI.build.tabs.forEach(([id], i) => show(tabs[i], data[id].length));
     if (!data[tab].length) { const other = UI.build.tabs.find(([id]) => data[id].length); if (other) { tab = other[0]; refresh(); return; } }
+    const many = tab === 'army' ? armyLine(state, rules) : '';
+    show(army, many); text(army, many);
     show(empty, !data[tab].length); show(list, data[tab].length);
   }
   const place = (el, x, y, z) => { const p = view.project(x, y, z); el.style.visibility = p.visible ? 'visible' : 'hidden'; if (p.visible) el.style.transform = `translate(${p.x}px,${p.y}px)`; };
