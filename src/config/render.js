@@ -37,7 +37,7 @@ export const FOLK = { cap: 400 }; // most townsfolk and carts drawn at once, all
 export const SHADOW = { mapPhone: 1024, mapDesktop: 2048, span: 1.15, bias: -0.0004, normalBias: 0.09, blob: { r: 0.62, opacity: 0.34, lift: 0.05 },
   steps: [26, 40, 62, 96, 150, 230], // half-widths the shadow map may cover: a few fixed sizes, so it does not swim while zooming
 };
-export const LIGHT = { sky: '#c9ccc8', fog: [170, 460], sun: '#fff3df', sunPower: 3.1, sunFrom: [-0.62, 0.72, -0.46], hemiSky: '#f3f6ff', hemiGround: '#8a8268', hemiPower: 1.6, exposure: 1.0,
+export const LIGHT = { sky: '#c9ccc8', fog: [170, 460], sun: '#fff3df', sunPower: 3.1, sunFrom: [-0.62, 0.72, -0.46], hemiSky: '#f3f6ff', hemiGround: '#8a8268', hemiPower: 1.6, exposure: 0.92,
   env: { top: '#b9c8e6', horizon: '#d9d9d2', ground: '#6d6654', power: 0.5 }, // a tiny sky made once: the sheen on plastic and water
 };
 
