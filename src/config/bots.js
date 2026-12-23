@@ -83,5 +83,6 @@ export const VERDICT = {
   earlyWave: 4,          // a keep that falls before this wave starts: impossible
   hardKeep: 0.35,        // keep knocked below this share: hard
   dullKeep: 0.9,         // keep never below this share: nothing was at stake
+  costly: 4,             // losing this many squads means something was at stake, even with the keep untouched
   dullQuietS: 100,       // a quiet stretch longer than this drags
 };
