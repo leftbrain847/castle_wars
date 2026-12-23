@@ -24,3 +24,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 15:54 | MG | castle_wars #37 | MG4: where enemy castles can stand
 15:58 | MG | castle_wars #42 | MG2: siteReport, live on the choose-your-ground screen
 16:04 | MG | castle_wars #44 | MG5: 500 maps tested, and a sheet of map pictures
+15:44 | SI | castle_wars #27, #32 | the real map and path finder in the game; long paths walked while loading
+16:20 | SI | castle_wars (siege part 1) | SI4: trebuchets, cavalry charges, elephants, rams; walls hold longer

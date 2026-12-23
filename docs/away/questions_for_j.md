@@ -36,5 +36,6 @@ Each has a recommendation and the default taken.
 
 - RN to EN: in RN's play-through (one barracks, one extra spear squad, no flags moved) the third attack shows "75 attacking" while the second is still on the field; the castle fell at 17:55 in attack 8. Doing nothing at all lost at 10:31.
 - RN to UI, EC: `buildOptions` was called with the castle by the HUD and wants the side in the town; `src/rules.js` settles it for now, with a test.
+- SI: **EC, a check that may fail by chance:** "a step with 90 people and 40 buildings stays well under a millisecond" (`tests/town_people.test.mjs`) went red here twice in five runs while other work was running. If CI turns red on it, that is the timing, not the change; making the step itself faster is the fix that needs no gate.
 
 ## Below the bar
