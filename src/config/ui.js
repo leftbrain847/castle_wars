@@ -13,7 +13,7 @@ export const UI = {
   foeMinDistance: 28, // Lab distance between you and your foe, in normal and red-green colour-blind sight
   shade: { panel: 0.8, panelBase: '#12161b', text: '#f4f6f3', textContrast: 7.5, lit: 0.3, deep: 0.38 },
 
-  tap: { min: 44, squad: 46 }, // smallest touch target; how near a tap must be to a squad
+  tap: { min: 44, squad: 46, letGo: 24 }, // smallest touch target; how near a tap must be to pick a squad, and to let the chosen one go
   update: { slowHz: 5 }, // how often texts and counts refresh (pins move every frame)
 
   squads: {
@@ -27,6 +27,7 @@ export const UI = {
     },
   },
 
+  homeM: 45, // an enemy squad this near its own castle's wall is at home, not attacking
   status: { thereM: 22, soonS: 25, toastS: 3.2, sizes: { small: 'small', medium: 'medium', large: 'large' } },
 
   build: {
@@ -87,5 +88,8 @@ export const UI = {
     forest: [[0.08, 'Bare', 0.1], [0.3, 'Some trees', 0.5], [1, 'Wooded', 0.9]],
     ways: [[1, 'One way in', 1], [2, 'Two ways in', 0.75], [4, 'A few ways in', 0.45], [Infinity, 'Open all round', 0.15]],
     strong: 0.7, weak: 0.3,
+    middle: 0.27, // share of the map's size, out from the centre, that counts as the middle
+    goodScore: 0.4,
+    firstLook: 8, // how many of the map's own sites are weighed to choose where the screen opens
   },
 };

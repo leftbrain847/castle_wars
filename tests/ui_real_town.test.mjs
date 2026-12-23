@@ -5,11 +5,13 @@ import { newGame, step } from '../src/sim/game.js';
 import * as town from '../src/town/index.js';
 import { BUILDINGS, RECRUITS } from '../src/config/town.js';
 import { ICONS } from '../src/ui/icons.js';
-import { playerCastle, sheetRows } from '../src/ui/build_logic.js';
-import { makeMap, siteReport } from '../src/map/index.js';
-import { siteRows, siteSearch } from '../src/ui/site_words.js';
+import { attackLine, foesOut, playerCastle, sheetRows } from '../src/ui/build_logic.js';
+import { castleSites, makeMap, siteReport } from '../src/map/index.js';
+import { bestOf, siteRows, siteSearch } from '../src/ui/site_words.js';
 import { cardNames } from '../src/ui/squad_logic.js';
-import { addSquad } from '../src/sim/state.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { reason } from '../src/ui/words.js';
+import { addCastle, addSquad } from '../src/sim/state.js';
 import { attackNews } from '../src/ui/map_logic.js';
 import { caravanLine, hasTown, homesLine, moodOf, moodWords, moveCost, ringRange, ringWords } from '../src/ui/grow_logic.js';
 import { fakeMap } from './ui_demo/fake.js';
@@ -96,4 +98,31 @@ test('same-kind squads get numbers, and the town card puts homes before space', 
   assert.equal(moodWords({ people: 15, homes: 12, level: 0.3, mood: 'roomy' })[0], 'Short of homes');
   assert.equal(moodWords({ people: 5, homes: 12, level: 0.3, mood: 'roomy' })[0], 'Room to spare');
   assert.equal(moodWords({ people: 15, homes: 12, level: 1, mood: 'full' })[0], 'Full');
+});
+test('every refusal the town and the sim can give has its own words', () => {
+  const plain = reason('no such code'), codes = new Set(['blocks_gate', 'bad_ground', 'needs_barracks', 'needs_stone']);
+  const internal = ['unknown_kind', 'unknown_order', 'unknown_side']; // only a bug in the page could cause these
+  for (const dir of ['town', 'sim']) for (const f of readdirSync(new URL(`../src/${dir}`, import.meta.url))) {
+    for (const m of readFileSync(new URL(`../src/${dir}/${f}`, import.meta.url), 'utf8').matchAll(/(?:\bno|block)\('([a-z_]+)'|refuse\(\w+, order, '([a-z_]+)'/g)) codes.add(m[1] ?? m[2]);
+  }
+  assert.ok(codes.size > 25);
+  for (const c of codes) if (!internal.includes(c)) assert.notEqual(reason(c), plain, c);
+  assert.equal(reason('needs_range'), 'Needs an archery range first.');
+});
+test('soldiers at home in their own castle are not an attack; castles rising and falling are news', () => {
+  const s = found(); addCastle(s, { side: 1, x: 200, z: 0 }); addSquad(s, { side: 1, kind: 'spear', x: 205, z: 8 });
+  assert.equal(foesOut(s).length, 0); assert.equal(attackNews({ type: 'attack_over' }, s), 'The attack is over.');
+  assert.equal(attackLine({ ...s, director: { attackers: 0, nextAt: s.t + 60 } }).kind, 'next');
+  assert.equal(attackNews({ type: 'enemy_castle', x: 200, z: 0 }, s), 'They are building a castle to the east.');
+  assert.equal(attackNews({ type: 'castle_fallen', side: 1, jackpot: 250.4 }, s), 'Their castle has fallen. You take 250 XP.');
+});
+test('the search also weighs the map lane\'s own sites', () => {
+  const map = makeMap(7), sites = castleSites(map), seen = [], search = siteSearch(map, (m, x, z) => { seen.push(x + ',' + z); return null; }, undefined, sites);
+  while (!search.step());
+  assert.ok(sites.length); for (const q of sites) assert.ok(seen.includes(q.x + ',' + q.z));
+});
+test('the ground screen opens on a strong spot', () => {
+  for (const seed of [1, 7]) { const map = makeMap(seed), q = bestOf(map, siteReport, castleSites(map)); assert.ok(q && siteReport(map, q.x, q.z).score > 0.4 && Math.max(Math.abs(q.x), Math.abs(q.z)) <= map.size * 0.27, `seed ${seed}`); }
+  const weak = makeMap(1010), any = bestOf(weak, siteReport, castleSites(weak)); assert.ok(siteReport(weak, any.x, any.z).score > 0.4, 'looks further when the middle is weak');
+  assert.equal(bestOf(null, siteReport, []), null);
 });
