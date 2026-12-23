@@ -9,8 +9,8 @@ export function gameMenu({ root, setRate, onNew, extras = [] }) {
   const fast = h('button', { class: 'cw-key', type: 'button', 'aria-label': 'Speed', onclick: () => { speed = (speed + 1) % UI.speeds.length; apply(); } });
   const pause = h('button', { class: 'cw-key', type: 'button', 'aria-label': 'Pause', onclick: () => { paused = true; apply(); } }, icon('pause'));
   const keys = h('div', { class: 'cw-corner' }, fast, pause);
-  const title = h('h1'), note = h('p', { class: 'cw-dim' }), time = h('b', { class: 'cw-num' }), waves = h('b', { class: 'cw-num' });
-  const score = h('div', { class: 'cw-tally' }, h('div', {}, waves, h('span', { class: 'cw-dim' }, 'attacks faced')), h('div', {}, time, h('span', { class: 'cw-dim' }, 'held')));
+  const title = h('h1'), note = h('p', { class: 'cw-dim' }), time = h('b', { class: 'cw-num' }), waves = h('b', { class: 'cw-num' }), faced = h('span', { class: 'cw-dim' });
+  const score = h('div', { class: 'cw-tally' }, h('div', {}, waves, faced), h('div', {}, time, h('span', { class: 'cw-dim' }, 'held')));
   const on = h('button', { class: 'cw-go', type: 'button', onclick: () => { paused = false; sure = false; apply(); } }, 'Carry on');
   const again = h('button', { class: 'cw-soft', type: 'button', onclick: () => {
     if (status === 'play' && !sure) { sure = true; apply(); return; } // giving up a running game takes two taps
@@ -36,7 +36,7 @@ export function gameMenu({ root, setRate, onNew, extras = [] }) {
       status = state.status; paused = sure = false;
       if (status === 'site') speed = 0;
       const t = tally(state);
-      text(time, t.time); text(waves, t.waves);
+      text(time, t.time); text(waves, t.waves); text(faced, t.waves === 1 ? 'attack faced' : 'attacks faced');
       apply();
     },
     /** Out of the way for the colour pick; the next game's status brings it back. */
