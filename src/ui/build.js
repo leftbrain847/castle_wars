@@ -49,7 +49,8 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
     ghost.replaceChildren(icon(r.kind)); show(bar, true); show(button, false);
     text(yes, `Build · ${r.cost} XP`);
     const s = rules.suggestSpot?.(state, castle, r.kind);
-    if (s) { at(s.x, s.z); view.lookAt(s.x, s.z); } else { text(line, `${r.name}: tap where it goes`); yes.disabled = true; }
+    view.lookAt(castle.x, castle.z, { r: outerRing(castle) }); // the whole ring in view, since anywhere in it will do
+    if (s) at(s.x, s.z); else { text(line, `${r.name}: tap where it goes`); yes.disabled = true; }
   }
   function at(x, z) {
     const can = rules.canPlace?.(state, playerCastle(state), placing.kind, x, z) ?? { ok: true };

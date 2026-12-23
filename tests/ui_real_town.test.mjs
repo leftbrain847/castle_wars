@@ -9,6 +9,7 @@ import { armyLine, attackLine, cancelOrder, foesOut, jobInfo, playerCastle, shee
 import { castleSites, makeMap, siteReport } from '../src/map/index.js';
 import { bestOf, siteRows, siteSearch } from '../src/ui/site_words.js';
 import { cardNames } from '../src/ui/squad_logic.js';
+import { rules } from '../src/rules.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { reason } from '../src/ui/words.js';
 import { addCastle, addSquad } from '../src/sim/state.js';
@@ -144,4 +145,10 @@ test('the Army tab shows the ceiling only when the rules have one', () => {
   assert.equal(armyLine(s, {}), '');
   assert.equal(armyLine(s, { armyLimit: () => 12 }), `${n} of 12 squads`);
   assert.equal(armyLine(s, { armyLimit: () => n }), `${n} of ${n} squads. No room for more.`);
+});
+test('the Army tab shows the real town\'s ceiling, and stops where the town stops', () => {
+  const s = found(), c = playerCastle(s), { squads, limit } = rules.armySize(s, c);
+  assert.equal(armyLine(s, rules), `${squads} of ${limit} squads. More people, more squads.`);
+  while (rules.armySize(s, c).squads < rules.armySize(s, c).limit) addSquad(s, { side: 0, kind: 'spear', x: 5, z: 40 });
+  assert.match(armyLine(s, rules), /No room for more\. More people/);
 });

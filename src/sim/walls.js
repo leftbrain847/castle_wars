@@ -296,7 +296,8 @@ function lower(state, castle, building, dmg) {
   }
 }
 
-const heartOf = (castle) => WALL.hearts.map((kind) => castle.buildings.find((b) => b.kind === kind)).find(Boolean);
+// A keep still being built is a building site, not yet the heart. (Things made without `done` count as finished.)
+const heartOf = (castle) => WALL.hearts.map((kind) => castle.buildings.find((b) => b.kind === kind && (b.done ?? 1) >= 1)).find(Boolean);
 
 /** The heart is the keep or yurt building; castle.keepHp only mirrors it. */
 export function damageHeart(state, castle, dmg) {
@@ -310,7 +311,7 @@ export function damageHeart(state, castle, dmg) {
 }
 
 export function damageBuilding(state, castle, building, dmg) {
-  if (WALL.hearts.includes(building.kind)) return damageHeart(state, castle, dmg);
+  if (building === heartOf(castle)) return damageHeart(state, castle, dmg);
   if (!(building.hp > 0)) return;
   emitCapped(state, 'building_hit', building.x, building.z, { castle: castle.id, building: building.id });
   lower(state, castle, building, dmg * WALL.buildingFactor);

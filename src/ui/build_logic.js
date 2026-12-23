@@ -38,12 +38,13 @@ export function cancelOrder(castle, job) {
   return work < 0 ? null : { type: 'cancel', castle: castle.id, work };
 }
 
-/** "4 of 12 squads", or '' while the rules set no ceiling. `armyLimit(state, side)` is the most squads a side may lead. */
+/** "4 of 12 squads", or '' while the rules set no ceiling. The town answers `armySize(state, castle) -> { squads, limit }`. */
 export function armyLine(state, rules) {
-  const most = rules.armyLimit?.(state, 0);
+  const castle = playerCastle(state), size = castle ? rules.armySize?.(state, castle) : null; // the town's own count comes first
+  const most = size?.limit ?? rules.armyLimit?.(state, 0);
   if (!Number.isFinite(most)) return '';
-  const now = state.squads.filter((q) => q.side === 0 && q.n > 0).length;
-  return `${now} of ${most} squads${now >= most ? '. No room for more.' : ''}`;
+  const now = size?.squads ?? state.squads.filter((q) => q.side === 0 && q.n > 0).length;
+  return `${now} of ${most} squads${now >= most ? '. No room for more.' : size ? '.' : ''}${size ? ' More people, more squads.' : ''}`;
 }
 
 export const clock = (s) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
