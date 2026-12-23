@@ -16,34 +16,86 @@ function knock(u, j, x, z, by) {
   ctx.knockZ[j] = (dz / d) * by;
 }
 
-/** A horse at speed builds its run; one standing loses it. */
-export function gather(u, i, dt) {
+const lance = { i: 0, found: -1, ahead: false };
+
+function spearAt(state, j, d, arg) {
+  const u = state.units;
+  const { i } = arg;
+  if (arg.found >= 0 || !isEnemy(state, u.side[i], u.side[j]) || !CHARGE.braces.includes(KIND_BY_ID[u.kind[j]].name)) return;
+  if (arg.ahead) {
+    if (u.speed[j] > 0) return; // only a planted spear stops a horse
+    const dot = Math.sin(u.h[i]) * (ctx.px[j] - u.x[i]) + Math.cos(u.h[i]) * (ctx.pz[j] - u.z[i]);
+    if (dot < (d || 1) * CHARGE.front) return;
+  }
+  arg.found = j;
+}
+
+/** An enemy spear within r of horse i: any at all, or with `ahead` a planted one in its path. */
+function spearNear(state, i, r, ahead) {
+  lance.i = i;
+  lance.found = -1;
+  lance.ahead = ahead;
+  eachNear(state, state.units.x[i], state.units.z[i], r, spearAt, lance);
+  return lance.found;
+}
+
+/** A horse at speed builds its run; one standing loses it. One stopped by spears (runup < 0)
+ *  has to get clear of them before it can start another. */
+export function gather(state, i, dt) {
+  const u = state.units;
   const kind = KIND_BY_ID[u.kind[i]];
-  if (u.speed[i] >= kind.speed * CHARGE.fast) u.runup[i] += u.speed[i] * dt;
+  if (u.runup[i] < 0) {
+    if (spearNear(state, i, CHARGE.clear, false) < 0) u.runup[i] = 0;
+  } else if (u.speed[i] >= kind.speed * CHARGE.fast) u.runup[i] += u.speed[i] * dt;
   else if (u.speed[i] === 0 && u.act[i] !== ACT.attack) u.runup[i] = 0;
 }
 
-/** Is t a spear standing and facing i? */
-function braced(u, i, t) {
-  if (!CHARGE.braces.includes(KIND_BY_ID[u.kind[t]].name) || u.speed[t] > 0) return false;
-  const dx = u.x[i] - ctx.px[t];
-  const dz = u.z[i] - ctx.pz[t];
-  const d = Math.hypot(dx, dz) || 1;
-  return (Math.sin(u.h[t]) * dx + Math.cos(u.h[t]) * dz) / d >= CHARGE.braceFace;
+const running = []; // the horses at speed this step
+let runners = 0;
+
+/** Notes who is coming on fast, for the spears to turn to. Once a step, before anyone moves. */
+export function watchHorses(state) {
+  const u = state.units;
+  runners = 0;
+  for (let i = 0; i < u.n; i++) {
+    if (!isAlive(u, i)) continue;
+    const kind = KIND_BY_ID[u.kind[i]];
+    if (kind.name === 'cavalry' && u.speed[i] >= kind.speed * CHARGE.fast) running[runners++] = i;
+  }
+}
+
+/** A standing spear turns to face the nearest horse that is running at it. */
+export function setSpear(state, i) {
+  const u = state.units;
+  if (!runners || u.speed[i] > 0 || !CHARGE.braces.includes(KIND_BY_ID[u.kind[i]].name)) return;
+  let best = -1;
+  let near = CHARGE.watch;
+  for (let k = 0; k < runners; k++) {
+    const j = running[k];
+    if (!isEnemy(state, u.side[i], u.side[j])) continue;
+    const dx = u.x[i] - u.x[j];
+    const dz = u.z[i] - u.z[j];
+    const d = Math.hypot(dx, dz);
+    if (d >= near || Math.sin(u.h[j]) * dx + Math.cos(u.h[j]) * dz < d * CHARGE.atMe) continue;
+    near = d;
+    best = j;
+  }
+  if (best >= 0) u.h[i] = Math.atan2(u.x[best] - u.x[i], u.z[best] - u.z[i]);
 }
 
 /** A hit after a long enough run is a charge: true when it was one (or was stopped by spears). */
 export function charges(state, i, t, strike) {
   const u = state.units;
   if (KIND_BY_ID[u.kind[i]].name !== 'cavalry' || u.runup[i] < CHARGE.run) return false;
-  u.runup[i] = 0;
+  const stopper = spearNear(state, i, CHARGE.stop, true);
+  u.runup[i] = stopper >= 0 ? -1 : 0;
   u.speed[i] = 0;
   u.act[i] = ACT.attack;
   u.actT[i] = KIND_BY_ID[u.kind[i]].period * 0.5; // the blow has landed: this is the follow through
-  if (braced(u, i, t)) {
+  if (stopper >= 0) {
     // the horse runs onto the point and stops dead
-    ctx.dmg[i] += KIND_BY_ID[u.kind[t]].dmg * CHARGE.braceDmg;
-    ctx.dmgBy[i] = u.side[t];
+    ctx.dmg[i] += KIND_BY_ID[u.kind[stopper]].dmg * CHARGE.braceDmg;
+    ctx.dmgBy[i] = u.side[stopper];
     return true;
   }
   strike(state, i, t, CHARGE.bonus);

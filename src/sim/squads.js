@@ -5,6 +5,7 @@ import { ctx, isEnemy } from './ctx.js';
 import { enemyCastleAt } from './walls.js';
 import { halt } from './move.js';
 import { rangeBonus } from './targeting.js';
+import { garrisons } from './garrison.js';
 
 /** Plants a squad's flag. Broken squads do not listen. */
 export function setFlag(state, squadId, x, z, order = 'march') {
@@ -186,6 +187,32 @@ function isEngaged(state, squad, info) {
   return Math.hypot(foe.cx - post.x, foe.cz - post.z) - foe.rad <= reach + slack;
 }
 
+/** Nothing left to fight: fall in where they stand. */
+function reform(squad, info) {
+  squad.order = 'hold';
+  squad.flag = null;
+  squad.goal = null;
+  squad.marching = false;
+  squad.x = info.cx;
+  squad.z = info.cz;
+  squad.settled = false;
+  squad.dealt = -1;
+  squad.wait = 0;
+}
+
+/** Is the flag planted on an enemy castle whose keep is already down? */
+function overFallen(state, squad) {
+  const { flag } = squad;
+  for (let c = 0; c < state.castles.length; c++) {
+    const castle = state.castles[c];
+    if (castle.keepHp > 0 || !isEnemy(state, squad.side, castle.side)) continue;
+    for (let n = 0; n < castle.rings.length; n++) {
+      if (Math.hypot(flag.x - castle.x, flag.z - castle.z) <= castle.rings[n].r) return true;
+    }
+  }
+  return false;
+}
+
 /** Where an attacking squad goes when it has no enemy in front of it. */
 function hunt(state, squad, info) {
   let best = null;
@@ -197,7 +224,7 @@ function hunt(state, squad, info) {
     if (d < bestD) { bestD = d; best = castle; }
   }
   if (best) { squad.siege = best.id; return; }
-  if (info.foe < 0) return;
+  if (info.foe < 0) return reform(squad, info);
   const foe = ctx.info[info.foe];
   setFlag(state, squad.id, foe.cx, foe.cz, 'attack');
 }
@@ -248,6 +275,7 @@ function march(state, squad, info, dt) {
 export function updateSquads(state, dt) {
   const { squads } = state;
   grantPaths(state);
+  garrisons(state);
   for (let k = 0; k < squads.length; k++) {
     const squad = squads[k];
     const info = ctx.info[k];
@@ -276,8 +304,9 @@ export function updateSquads(state, dt) {
       squad.goal = null;
       squad.settled = true;
     }
-    if (!engaged) {
-      if (moving) march(state, squad, info, dt);
+    if (!engaged || squad.post) {
+      // a garrison takes its places with the enemy at the wall
+      if (moving && !engaged) march(state, squad, info, dt);
       if (squad.dealt !== undefined && squad.dealt !== info.n) {
         deal(state, squad);
         squad.settled = false;
@@ -289,7 +318,8 @@ export function updateSquads(state, dt) {
       if (castle) squad.siege = castle.id;
     }
     const queued = squad.askedAt !== null && squad.askedAt !== undefined;
-    if (squad.order === 'attack' && !engaged && !queued && squad.siege === null && (!squad.flag || atEnd(squad))) {
+    if (squad.order === 'attack' && !engaged && !queued && squad.siege === null
+      && (!squad.flag || atEnd(squad) || overFallen(state, squad))) {
       hunt(state, squad, info);
     }
     if (squad.siege !== null) {
