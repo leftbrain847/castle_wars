@@ -1,5 +1,5 @@
 // The page: title, pick a side, then the frame loop that joins the sim, the picture and the HUD.
-import { newGame, step, save, load } from './sim/index.js';
+import { newGame, step, save, load } from './sim/game.js';
 import { ACT } from './sim/state.js';
 import { KIND_BY_ID, STEP } from './config/battle.js';
 import { createUI } from './ui/index.js';
@@ -15,7 +15,7 @@ import { teamColor } from './config/render.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('view'), title = $('title'), said = $('said'), bar = title.querySelector('#bar i');
 const names = { kinds: KIND_BY_ID.map((k) => k.name), acts: Object.keys(ACT).sort((a, b) => ACT[a] - ACT[b]) };
-// the lanes' pieces joined for the real game (the sim's own defaults are bare stand-ins for its tests)
+// the map and town the page plays with; game.js joins the rest (tests/page.test.mjs checks these four)
 const systems = { makeMap: ground.makeMap, findPath: ground.findPath, townOrder: town.townOrder, townStep: town.townStep };
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
 const say = (text, share) => { said.textContent = text; if (share != null) bar.style.transform = `scaleX(${share})`; };
@@ -49,7 +49,7 @@ async function start() {
   // the ground on screen is only right for the seed it was made from: another seed or a saved game is drawn again
   let next = null;
   if (pick.load) { try { next = load(pick.load, { systems }); } catch (e) { console.warn(e.message); saves.clear(); } }
-  next ??= newGame({ seed: pick.seed ?? state.seed, color: pick.color, systems });
+  next ??= newGame({ seed: pick.seed ?? state.seed, color: pick.color, foe: pick.foe, systems });
   document.documentElement.style.setProperty('--team', teamColor(next.sides[0].color));
   title.classList.remove('gone', 'ready'); title.disabled = true; pic.dispose(); state = next; pic = await makePicture(state, pic.renderer); fit(); title.classList.add('gone');
 

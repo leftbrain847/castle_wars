@@ -1,6 +1,6 @@
 // The sim's front door: newGame, step, save, load.
 import {
-  STEP, SAVE_VERSION, CAMP_RADIUS, FOUND_MAX_SLOPE, START_DIST, START_SQUADS, KINDS, KIND_BY_ID,
+  STEP, SAVE_VERSION, CAMP_RADIUS, FOUND_MAX_SLOPE, START_DIST, START_SQUADS, WARM_SHARE, KINDS, KIND_BY_ID,
 } from '../config/battle.js';
 import { systems as defaultSystems } from './systems.js';
 import { battleStep } from './battle.js';
@@ -19,12 +19,22 @@ function attach(state, systems) {
   return state;
 }
 
+/** The first long paths on a map are slow (its search grid is built then): walk a few while loading, not in battle. */
+function warm(state) {
+  const { map, systems } = state;
+  const far = map.size * WARM_SHARE;
+  for (const [x, z] of [[far, far], [far, -far], [-far, far], [-far, -far]]) {
+    systems.findPath?.(map, { x, z }, { x: -x, z: -z }, []);
+  }
+  return state;
+}
+
 export function newGame({ seed = 1, color, foe, systems } = {}) {
   const map = (systems?.makeMap ?? defaultSystems.makeMap)(seed >>> 0);
   const state = attach(createState({ seed: seed >>> 0, color, foe, map }), systems);
   if (state.systems.townOrder) state.sides[0].xp = 0; // the town gives the starting XP
   state.systems.directorInit?.(state);
-  return state;
+  return warm(state);
 }
 
 function refuse(state, order, why) {
@@ -218,5 +228,5 @@ export function load(json, { systems } = {}) {
   rng.s = data.rng.s >>> 0;
   const map = (systems?.makeMap ?? defaultSystems.makeMap)(data.seed);
   const sides = data.sides.map((s) => ({ ...s, unlocked: new Set(s.unlocked) }));
-  return attach({ ...data, rng, map, sides, units, shots }, systems);
+  return warm(attach({ ...data, rng, map, sides, units, shots }, systems));
 }

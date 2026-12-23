@@ -12,6 +12,7 @@ Only the guide changes this file.
 - 15:42 "OK to merge 3D_engine #297" (merged)
 - 15:42 "Looking to have an MVP pushed to the daily builds page in the next hour or two just to lock something in (I understand I have to run the workflow) and then I'll run another one later to get the full build (or whatever's ready to ship) around 8pm."
 - 15:44 "I'll check in around 6pm with a plan to run the. First workflow shortly after. I wouldn't be surprised if you have the full thing built by then but that'll be an MVP ship moment"
+- 15:50 "You can drop the 4:45 and 5:40 if it helps - I won't be checking in."
 
 ## Orders
 - 15:20 | all | Land your first item plain and early; SI1, MG1 and AR1 unblock the most.
@@ -26,6 +27,8 @@ Only the guide changes this file.
 - 15:45 | AR, LA, KE, BE | A first usable version of each piece merged by 18:30, so RN can put it in the 19:45 build. Later than that waits for tomorrow's living version.
 - 15:46 | all | J runs the first refresh shortly after 18:00. The MVP still lands by 16:45, so something is locked in.
 - 15:46 | RN | Then replace the MVP snapshot by 17:40 with the best of what has merged, under the same checks and review, only if it plays better than the one that is up. Start nothing on the page after 17:20 that can't be finished by then. The 19:45 landing stands.
+- 15:52 | all | **This replaces the 16:45 and 17:40 landings: one MVP landing, on main by 17:30.** Earlier is fine. The 19:45 full build stands.
+- 15:52 | RN | Spend the extra time making the MVP play well, not adding to it. Open its PR by 17:00, so the review and CI fit. Same MVP list, checks and review as the 15:45 order.
 
 ## Takeovers
 

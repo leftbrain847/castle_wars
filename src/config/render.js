@@ -33,6 +33,7 @@ export const UNITS_LOOK = {
   turnRate: 9,        // rad/s a figure's drawn heading may turn
   fallSeconds: 0.5, bob: 0.09,
 };
+export const FOLK = { cap: 400 }; // most townsfolk and carts drawn at once, all towns together
 export const SHADOW = { mapPhone: 1024, mapDesktop: 2048, span: 1.15, bias: -0.0004, normalBias: 0.09, blob: { r: 0.62, opacity: 0.34, lift: 0.05 },
   steps: [26, 40, 62, 96, 150, 230], // half-widths the shadow map may cover: a few fixed sizes, so it does not swim while zooming
 };
@@ -72,5 +73,5 @@ export const SHOTS = { cap: 600, arrow: [0.035, 1.35], stone: 0.62 };
 export const SIM_STEP = 0.1; // the sim runs 10 steps a second; drawing blends between two of them
 export const PICTURE = {
   dprPhone: 1.5, dprDesktop: 2,       // sharpest the picture is drawn, in screen pixels per CSS pixel
-  puffs: { hit: 0.5, fall: 0.8, stone_land: 2.2, build: 0.6, breach: 3, founded: 1.4 }, // dust by the sim's event type
+  puffs: { clash: 0.35, death: 0.8, attack_started: 1.5, stone_land: 2.2, build: 0.6, breach: 3, founded: 1.4 }, // dust by the sim's event type
 };

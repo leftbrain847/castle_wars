@@ -87,3 +87,8 @@ test('a one-point ditch between coarse marks still gets water', () => {
   const ditch = { ...flat(5, (i) => (i === 7 ? -2 : 1)), waterLevel: 0 };
   assert.ok(buildWater(ditch, LAND_LOOK).index.length > 0);
 });
+
+test('the real map says where its water is, and the made-up one still works', async () => {
+  const { waterLevelOf } = await import('../src/render/land_mesh.js'), { MAP } = await import('../src/config/map.js');
+  assert.equal(waterLevelOf({ water: { level: 3 } }, { waterLevel: -1 }), 3); assert.equal(waterLevelOf({ waterLevel: 2 }, { waterLevel: -1 }), 2); assert.equal(waterLevelOf({}, { waterLevel: MAP.waterLevel }), MAP.waterLevel);
+});
