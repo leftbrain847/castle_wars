@@ -19,3 +19,6 @@ One line per merge: time (ET) | lane | repo and PR | what.
 15:42 | BE | 3D_engine #306 | BE5 battle effects: dust, smoke, chips, splashes, arrows, stones
 15:43 | BE | 3D_engine #307, #314 | wood grain; timber in the castle's browns
 held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, waiting only for #295
+15:54 | MG | castle_wars #37 | MG4: where enemy castles can stand
+15:58 | MG | castle_wars #42 | MG2: siteReport, live on the choose-your-ground screen
+16:04 | MG | castle_wars #44 | MG5: 500 maps tested, and a sheet of map pictures
