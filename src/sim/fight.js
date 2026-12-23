@@ -1,0 +1,280 @@
+// What each unit does this step: walk, swing, shoot, hit a wall; then the blows land and the dead fall.
+import {
+  FIGHT, ARCHERY, MATCHUP, MOVE, SQUAD, WALL, RETARGET_EVERY, STEP, KIND_BY_ID,
+} from '../config/battle.js';
+import { ACT, emit, isAlive } from './state.js';
+import { ctx, emitCapped, isEnemy } from './ctx.js';
+import { setAct, halt, walkTo, keepDry } from './move.js';
+import { slotOffset } from './squads.js';
+import {
+  route, onWall, atWall, hitWall, walledOff, damageHeart, damageBuilding, buildingAt,
+} from './walls.js';
+import { pickTarget, nearFoe, rangeBonus } from './targeting.js';
+import { loose } from './shots.js';
+
+const offset = { x: 0, z: 0 };
+
+function heightFactor(dy) {
+  return 1 + FIGHT.heightBonus * Math.max(-1, Math.min(1, dy / FIGHT.heightFull));
+}
+
+/** How much higher i stands than t, counting a wall under either of them. */
+function rise(state, i, t) {
+  const u = state.units;
+  let dy = u.y[i] - u.y[t];
+  if (onWall(state, i)) dy += WALL.wallHeight;
+  if (onWall(state, t)) dy -= WALL.wallHeight;
+  return dy;
+}
+
+function strike(state, i, t) {
+  const u = state.units;
+  const kind = KIND_BY_ID[u.kind[i]];
+  const other = KIND_BY_ID[u.kind[t]];
+  const match = MATCHUP[kind.name]?.[other.name] ?? 1;
+  const weak = kind.range ? FIGHT.weakMelee : 1;
+  const spread = 1 + state.rng.range(-FIGHT.spread, FIGHT.spread);
+  const dmg = kind.dmg * weak * match * heightFactor(rise(state, i, t)) * spread - other.armour;
+  ctx.dmg[t] += Math.max(FIGHT.minDmg, dmg);
+  ctx.dmgBy[t] = u.side[i];
+  emitCapped(state, 'clash', (u.x[i] + u.x[t]) / 2, (u.z[i] + u.z[t]) / 2);
+}
+
+const face = (u, i, x, z) => { u.h[i] = Math.atan2(x - u.x[i], z - u.z[i]); };
+
+/** Starts or carries on a swing or a draw; true on the step the blow lands or the arrow leaves. */
+function swing(u, i, act, prevT, at) {
+  const { period } = KIND_BY_ID[u.kind[i]];
+  u.speed[i] = 0;
+  if (u.act[i] !== act || u.actT[i] >= period) {
+    u.act[i] = act;
+    u.actT[i] = 0;
+    return false;
+  }
+  return prevT < period * at && u.actT[i] >= period * at;
+}
+
+function busy(u, i) {
+  const act = u.act[i];
+  if (act === ACT.hit) return u.actT[i] < FIGHT.hitS;
+  if (act !== ACT.attack && act !== ACT.shoot) return false;
+  return u.actT[i] < KIND_BY_ID[u.kind[i]].period * FIGHT.followThrough;
+}
+
+const reachTo = (u, i, t) => KIND_BY_ID[u.kind[i]].reach + KIND_BY_ID[u.kind[t]].radius - KIND_BY_ID[1].radius;
+
+function inReach(state, i, t) {
+  const u = state.units;
+  return Math.hypot(u.x[t] - u.x[i], u.z[t] - u.z[i]) <= reachTo(u, i, t)
+    && !walledOff(state, u.x[i], u.z[i], u.x[t], u.z[t]);
+}
+
+/** Walk toward (gx,gz) by way of gates and breaches, hitting a shut wall that bars the way. */
+function goTo(state, i, gx, gz, speed, run, prevT, dt) {
+  const u = state.units;
+  const w = route(state, u.side[i], u.x[i], u.z[i], gx, gz);
+  const kind = KIND_BY_ID[u.kind[i]];
+  if (w.seg >= 0 && atWall(w.castle, w.ring, w.seg, u.x[i], u.z[i], kind.reach)) {
+    face(u, i, w.castle.x, w.castle.z);
+    if (kind.reach <= 0) halt(u, i);
+    else if (swing(u, i, ACT.attack, prevT, FIGHT.blowAt)) hitWall(state, w.castle, w.ring, w.seg, kind.dmg);
+    return false;
+  }
+  return walkTo(state, i, w.x, w.z, speed, run, dt);
+}
+
+function meleeFight(state, i, t, prevT, dt) {
+  const u = state.units;
+  const kind = KIND_BY_ID[u.kind[i]];
+  if (inReach(state, i, t)) {
+    face(u, i, u.x[t], u.z[t]);
+    if (swing(u, i, ACT.attack, prevT, FIGHT.blowAt) && isAlive(u, t)) strike(state, i, t);
+    return;
+  }
+  const near = Math.hypot(ctx.px[t] - u.x[i], ctx.pz[t] - u.z[i]) <= MOVE.runIn;
+  goTo(state, i, ctx.px[t], ctx.pz[t], near ? kind.run : kind.speed, near, prevT, dt);
+}
+
+function shooter(state, i, t, squad, prevT, dt) {
+  const u = state.units;
+  const kind = KIND_BY_ID[u.kind[i]];
+  const dx = u.x[t] - u.x[i];
+  const dz = u.z[t] - u.z[i];
+  const d = Math.hypot(dx, dz);
+  if (d < ARCHERY.stepBack && !walledOff(state, u.x[i], u.z[i], u.x[t], u.z[t])) {
+    // give ground while the squad's ground allows it, else fight
+    const room = Math.hypot(u.x[i] - squad.x, u.z[i] - squad.z) < ARCHERY.stepBackLeash;
+    if (room && d > reachTo(u, i, t)) {
+      walkTo(state, i, u.x[i] - (dx / d) * 2, u.z[i] - (dz / d) * 2, kind.run, true, dt);
+      if (u.speed[i] > 0) return;
+    }
+    if (inReach(state, i, t)) {
+      face(u, i, u.x[t], u.z[t]);
+      if (swing(u, i, ACT.attack, prevT, FIGHT.blowAt)) strike(state, i, t);
+      return;
+    }
+  }
+  const dy = rise(state, i, t);
+  if (d > kind.range.max + rangeBonus(dy)) {
+    if (squad.order === 'hold') halt(u, i);
+    else goTo(state, i, u.x[t], u.z[t], kind.speed, false, prevT, dt);
+    return;
+  }
+  face(u, i, u.x[t], u.z[t]);
+  if (swing(u, i, ACT.shoot, prevT, ARCHERY.looseAt)) loose(state, i, t, heightFactor(dy), dy);
+}
+
+/** A broken unit runs home, or off the map. */
+function flee(state, i, squad, dt) {
+  const u = state.units;
+  const to = squad.flee;
+  if (!to || (!to.off && Math.hypot(u.x[i] - to.x, u.z[i] - to.z) <= WALL.keepReach)) return halt(u, i);
+  goTo(state, i, to.x, to.z, KIND_BY_ID[u.kind[i]].run, true, 0, dt);
+}
+
+function castleById(state, id) {
+  const { castles } = state;
+  for (let c = 0; c < castles.length; c++) if (castles[c].id === id) return castles[c];
+  return null;
+}
+
+/** Storming: break what stands in the way, then the heart. */
+function storm(state, i, castle, prevT, dt) {
+  const u = state.units;
+  const kind = KIND_BY_ID[u.kind[i]];
+  const heart = Math.hypot(u.x[i] - castle.x, u.z[i] - castle.z) <= WALL.keepReach + kind.radius;
+  const building = heart ? null : buildingAt(castle, u.x[i], u.z[i], kind.reach);
+  if (kind.reach > 0 && (heart || building)) {
+    const at = building ?? castle;
+    if (!walledOff(state, u.x[i], u.z[i], at.x, at.z)) {
+      face(u, i, at.x, at.z);
+      if (swing(u, i, ACT.attack, prevT, FIGHT.blowAt)) {
+        if (building) damageBuilding(state, castle, building, kind.dmg);
+        else damageHeart(state, castle, kind.dmg);
+      }
+      return;
+    }
+  }
+  goTo(state, i, castle.x, castle.z, kind.speed, false, prevT, dt);
+}
+
+/** Walk to the formation place (or storm a castle). True while still on the way. */
+function keepPlace(state, i, squad, info, prevT, dt) {
+  const u = state.units;
+  const kind = KIND_BY_ID[u.kind[i]];
+  if (squad.siege !== null && squad.siege !== undefined) {
+    const castle = castleById(state, squad.siege);
+    if (castle && castle.keepHp > 0) {
+      storm(state, i, castle, prevT, dt);
+      return true;
+    }
+  }
+  if (squad.settled !== false) {
+    halt(u, i);
+    return false;
+  }
+  slotOffset(squad.kind, squad.dealt ?? info.n, Math.max(0, u.slot[i]), squad.h, offset);
+  u.goalX[i] = squad.x + offset.x;
+  u.goalZ[i] = squad.z + offset.z;
+  const far = Math.hypot(u.goalX[i] - u.x[i], u.goalZ[i] - u.z[i]);
+  const run = far > SQUAD.catchUp;
+  // standing near enough (someone may be on the very spot) counts as there
+  if ((far <= SQUAD.arrive && u.speed[i] === 0)
+    || goTo(state, i, u.goalX[i], u.goalZ[i], run ? kind.run : kind.speed, run, prevT, dt)) {
+    halt(u, i);
+    u.h[i] = squad.h;
+    return false;
+  }
+  return true;
+}
+
+function target(state, i, squad, info, stepNo) {
+  const u = state.units;
+  let t = u.target[i];
+  const gone = t >= 0 && (!isAlive(u, t) || !isEnemy(state, u.side[i], u.side[t]));
+  if (gone || (stepNo + i) % RETARGET_EVERY === 0) t = pickTarget(state, i, squad, info);
+  if (!squad.engaged) t = -1;
+  u.target[i] = t;
+  return t;
+}
+
+/** One unit of a squad that still has its nerve. True while it is on the way to its place. */
+function act(state, i, squad, info, stepNo, prevT, dt) {
+  const u = state.units;
+  const kind = KIND_BY_ID[u.kind[i]];
+  let t = target(state, i, squad, info, stepNo);
+  // not looking for a fight, but one that walks up is answered
+  if (t < 0 && !squad.engaged && info.gap <= kind.reach && kind.reach > 0) t = nearFoe(state, i);
+  if (t >= 0) {
+    if (kind.range && kind.reach > 0) shooter(state, i, t, squad, prevT, dt);
+    else meleeFight(state, i, t, prevT, dt);
+    return false;
+  }
+  if (squad.engaged && squad.order === 'attack') {
+    // nobody it can get at: make for the enemy, breaking through if need be
+    const foe = ctx.info[info.foe];
+    goTo(state, i, foe.cx, foe.cz, kind.speed, false, prevT, dt);
+    return false;
+  }
+  if (squad.engaged && squad.order === 'march') {
+    halt(u, i);
+    return false;
+  }
+  return keepPlace(state, i, squad, info, prevT, dt);
+}
+
+const waiting = [];
+
+/** Every unit's turn. Returns, per squad, whether anyone is still on the way to their place. */
+export function actUnits(state, dt) {
+  const u = state.units;
+  const { squads } = state;
+  const stepNo = Math.round(state.t / STEP);
+  for (let k = 0; k < squads.length; k++) waiting[k] = false;
+  for (let i = 0; i < u.n; i++) {
+    if (!isAlive(u, i)) continue; // the fallen are sweepFallen's
+    const prevT = u.actT[i];
+    u.actT[i] += dt;
+    const k = ctx.squadOf[i];
+    if (k < 0) continue; // another lane's unit: it only takes blows here
+    keepDry(state, i);
+    if (busy(u, i)) { waiting[k] = true; continue; }
+    const squad = squads[k];
+    if (squad.broken) {
+      u.target[i] = -1;
+      flee(state, i, squad, dt);
+    } else if (act(state, i, squad, ctx.info[k], stepNo, prevT, dt)) waiting[k] = true;
+  }
+  return waiting;
+}
+
+function kill(state, i, by) {
+  const u = state.units;
+  const kind = KIND_BY_ID[u.kind[i]];
+  u.hp[i] = 0;
+  u.act[i] = ACT.fall;
+  u.actT[i] = 0; // from here sweepFallen owns it
+  u.speed[i] = 0;
+  u.target[i] = -1;
+  emit(state, 'death', u.x[i], u.z[i], { kind: kind.id, side: u.side[i], by });
+  const winner = state.sides[by];
+  if (!winner) return;
+  winner.xp += kind.xp;
+  emit(state, 'xp', u.x[i], u.z[i], { side: by, xp: kind.xp });
+}
+
+/** All of this step's blows at once, so neither side strikes first. `onDeath` gets the squad index. */
+export function resolveDamage(state, onDeath) {
+  const u = state.units;
+  for (let i = 0; i < u.n; i++) {
+    if (!ctx.dmg[i] || !isAlive(u, i)) continue;
+    u.hp[i] -= ctx.dmg[i];
+    if (u.hp[i] <= 0) {
+      kill(state, i, ctx.dmgBy[i]);
+      if (ctx.squadOf[i] >= 0) onDeath(state, ctx.squadOf[i]);
+    } else if (ctx.squadOf[i] >= 0 && (u.act[i] === ACT.idle || u.act[i] === ACT.walk || u.act[i] === ACT.run)) {
+      setAct(u, i, ACT.hit);
+      u.speed[i] = 0;
+    }
+  }
+}
