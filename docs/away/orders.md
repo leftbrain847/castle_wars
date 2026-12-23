@@ -29,6 +29,13 @@ Only the guide changes this file.
 - 15:46 | RN | Then replace the MVP snapshot by 17:40 with the best of what has merged, under the same checks and review, only if it plays better than the one that is up. Start nothing on the page after 17:20 that can't be finished by then. The 19:45 landing stands.
 - 15:52 | all | **This replaces the 16:45 and 17:40 landings: one MVP landing, on main by 17:30.** Earlier is fine. The 19:45 full build stands.
 - 15:52 | RN | Spend the extra time making the MVP play well, not adding to it. Open its PR by 17:00, so the review and CI fit. Same MVP list, checks and review as the 15:45 order.
+- 16:20 | all | The guide played main (#47) to a loss at phone size: the whole loop works, no page errors. What follows is what a new player would trip on. MVP fixes first, on main by 17:00.
+- 16:20 | RN | **1. A hill hides half the castle after founding** (the slope fills the lower half of the screen). After founding, and whenever ground comes between the camera and the castle or the focus, turn, lift or pull back until it is clear. 2. When a fight starts off screen, let one tap on the attack notice take the player there. 3. Then the snapshot PR, open by 17:00.
+- 16:20 | EC | 1. The town starts full (8/8) and swells to 34/8 in nine minutes. Newcomers must slow as it fills and stop well before that; crowding should press, not explode. 2. Make `townStep` about 3 times faster: its 1 ms test hangs on how busy CI is. Never touch the limit.
+- 16:20 | SI | 1. New squads stand inside the old ones: give each its own place by the castle. 2. RN measured steps of about 50 ms against the 4 ms aim: find the slow part and fix it. 3. Check that squads with no flag defend the castle by themselves.
+- 16:20 | EN | Spread the attacks: the third arrives while the second is still being fought (75 at once). A sensible first game should last well past attack 3.
+- 16:20 | AR, KE, BE | #295 is J's to open and he has been alerted. Stay ready to land the stacks in order the moment it opens. Until then, no new items: polish and check at game distance what is stacked.
+- 16:20 | LA | #298 waits for J's word. Carry on with LA4 and LA5 on their own branches. RN keeps its own water until then.
 
 ## Takeovers
 
