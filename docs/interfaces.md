@@ -92,6 +92,7 @@ Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 **Fields the HUD shows.** Extra fields are welcome; a missing one is simply not shown.
 - `siteReport(map, x, z) -> { ok, why, score: 0..1, height, water, room, forest: 0..1, ways }`: `height` metres above the land around it, `water` metres to the nearest water, `room` square metres of flat ground, `ways` how many ways in, `why` a few plain words when `ok` is false.
 - `buildOptions(state) -> [{ kind, name, what, cost, group: 'town' | 'walls' | 'army', ok, why }]`. The HUD calls EC's `buildOptions(state)`, whose list already holds the army rows: the HUD needs `kind`, `name`, `cost`, `ok`, `reason` and `spot` (`src/ui/build_logic.js` reads them). A row with a `spot` is placed by tapping, checked with `canPlace(state, castle, kind, x, z) -> { ok, reason }`, starting from `suggestSpot(state, castle, kind) -> { x, z }`.
+- `armyLimit(state, side) -> number`: the most squads that side may lead now; the Army tab shows "4 of 12 squads". Refuse one too many with `army_full`, which already has words.
 - `crowding(castle) -> { people, homes, level }`: `level` 1 is full.
 - `expandReport(state, castleId, r)` and `moveReport(state, castleId, x, z) -> { ok, why, cost, back }`: `back` is XP returned for stone left behind.
 - `state.problems[] = { id, kind, name, what, cost, x, z, endsAt }`, `state.director = { nextAt, size: 'small' | 'medium' | 'large' }` in sim seconds, `state.caravan = { castle, x, z, toX, toZ }`.

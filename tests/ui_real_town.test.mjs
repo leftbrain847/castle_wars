@@ -5,7 +5,7 @@ import { newGame, step } from '../src/sim/game.js';
 import * as town from '../src/town/index.js';
 import { BUILDINGS, RECRUITS } from '../src/config/town.js';
 import { ICONS } from '../src/ui/icons.js';
-import { attackLine, cancelOrder, foesOut, jobInfo, playerCastle, sheetRows } from '../src/ui/build_logic.js';
+import { armyLine, attackLine, cancelOrder, foesOut, jobInfo, playerCastle, sheetRows } from '../src/ui/build_logic.js';
 import { castleSites, makeMap, siteReport } from '../src/map/index.js';
 import { bestOf, siteRows, siteSearch } from '../src/ui/site_words.js';
 import { cardNames } from '../src/ui/squad_logic.js';
@@ -138,4 +138,10 @@ test('stop a building and a fence half way: the refund shown is the refund paid'
     assert.equal(cancelOrder(c, job), null, 'a job already gone sends nothing');
   }
   assert.equal(jobInfo({ kind: 'tent', done: 1, paid: 10 }), null);
+});
+test('the Army tab shows the ceiling only when the rules have one', () => {
+  const s = found(), n = s.squads.filter((q) => q.side === 0).length;
+  assert.equal(armyLine(s, {}), '');
+  assert.equal(armyLine(s, { armyLimit: () => 12 }), `${n} of 12 squads`);
+  assert.equal(armyLine(s, { armyLimit: () => n }), `${n} of ${n} squads. No room for more.`);
 });
