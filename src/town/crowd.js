@@ -2,7 +2,7 @@
 // Enemy castles use this too, so nothing here assumes a side.
 import { KIND_BY_ID } from '../config/battle.js';
 import { BUILDINGS, CROWD, TOWN } from '../config/town.js';
-import { buildable, emit, outerRing, sideOf } from './util.js';
+import { buildable, emit, heartOf, outerRing, sideOf } from './util.js';
 import { addPeople } from './people.js';
 
 const NOT_SOLDIERS = new Set(['worker', 'croc']);
@@ -46,7 +46,7 @@ export function crowding(castle) {
     if (inside) used += Math.PI * spec.r * spec.r * CROWD.pathShare;
   }
   const people = town.people.length;
-  used += Math.max(0, people - homes) * CROWD.roughSleeper + (town.soldiers || 0) * CROWD.soldierSpace;
+  used += people * CROWD.personSpace + Math.max(0, people - homes) * CROWD.roughSleeper + (town.soldiers || 0) * CROWD.soldierSpace;
   const flat = town.flat || 0;
   const level = flat > 0 ? used / flat : 0;
   const { mood, buildSpeed, problemRate } = CROWD.levels[levelIndex(level)];
@@ -63,7 +63,7 @@ export function crowdStep(state, castle, dt) {
   const second = town.tick >= 1 - 1e-6;
   if (second) {
     countSoldiers(state, castle);
-    payMarkets(state, castle, town.tick);
+    payTown(state, castle, town.tick);
     town.tick = 0;
   }
   if (town.arriveIn <= 1e-6) arrive(state, castle);
@@ -75,13 +75,20 @@ function arriveWait(state, castle) {
   for (const b of castle.buildings) if (b.kind === 'granary' && b.done >= 1 && b.hp > 0) granaries++;
   let faster = 1;
   for (const e of castle.town.effects) if (e.arrivals && e.until > state.t) faster *= e.arrivals;
+  const { people, homes } = crowding(castle);
+  faster *= 1 + people / CROWD.growBy;
+  if (people >= homes) faster /= CROWD.overSlow * (1 + (people - homes) / spare(homes));
   return (CROWD.arriveSec * Math.max(CROWD.granaryFloor, 1 - CROWD.granaryFaster * granaries)) / faster;
 }
+
+// How many more than its homes a town will take before word gets round that there is nowhere to sleep.
+const spare = (homes) => Math.max(CROWD.overLeast, homes * CROWD.overHomes);
 
 function arrive(state, castle) {
   castle.town.arriveIn = 0; // the next step starts a fresh wait
   if (castle.town.people.length >= TOWN.folk.max) return;
-  if (crowding(castle).level >= CROWD.stopArrivalsAt || enemiesInside(state, castle)) return;
+  const { people, homes, level } = crowding(castle);
+  if (people >= homes + spare(homes) || level >= CROWD.stopArrivalsAt || enemiesInside(state, castle)) return;
   addPeople(state, castle, 1);
   emit(state, 'arrived', castle.x, castle.z, { castle: castle.id });
 }
@@ -108,9 +115,13 @@ function countSoldiers(state, castle) {
   castle.town.soldiers = n;
 }
 
-function payMarkets(state, castle, seconds) {
+// What the town earns by itself: a little from everyone in a home you built, more from each market.
+// Those the yurt or keep holds pay nothing, so it is building that pays.
+function payTown(state, castle, seconds) {
   const side = sideOf(state, castle);
   if (!side) return;
+  const { people, homes } = crowding(castle);
+  side.xp += Math.max(0, Math.min(people, homes) - (BUILDINGS[heartOf(castle)?.kind]?.homes ?? 0)) * TOWN.xpPerFolk * seconds;
   for (const b of castle.buildings) {
     if (b.kind === 'market' && b.done >= 1 && b.hp > 0) side.xp += BUILDINGS.market.xpPerSec * seconds;
   }

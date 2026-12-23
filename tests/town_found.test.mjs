@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import { townOrder } from '../src/town/index.js';
 import { BUILDINGS, RECRUITS, STAGES, TOWN, WALLS, WORKS } from '../src/config/town.js';
-import { stageOf } from '../src/town/util.js';
+import { missing, stageOf } from '../src/town/util.js';
 import { load, save } from '../src/sim/index.js';
 import { fakeMap, run, townGame } from './town_help.mjs';
 
@@ -37,4 +37,11 @@ test('every need in the config names something that exists', () => {
   const known = (n) => n === 'moat' || (n.startsWith('stage:') ? STAGES.includes(n.slice(6)) : n in BUILDINGS);
   for (const t of [BUILDINGS, WALLS, WORKS, RECRUITS]) for (const [k, v] of Object.entries(t)) for (const n of v.needs || []) assert.ok(known(n), `${k} needs ${n}`);
   for (const [k, v] of Object.entries(RECRUITS)) { assert.ok(v.from in BUILDINGS, k); assert.ok(v.cost > 0 && v.squad > 0, k); }
+});
+test('a moat round an older wall still counts as having a moat', () => {
+  const s = townGame();
+  const c = s.castles[0];
+  assert.equal(missing(c, ['moat']), 'moat');
+  c.rings[0].moat = true;
+  assert.equal(missing(c, ['moat']), null);
 });

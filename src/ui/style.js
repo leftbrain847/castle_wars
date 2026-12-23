@@ -58,9 +58,10 @@ export const CSS = `
 .cw-squads{position:absolute;left:0;right:0;bottom:0;padding-bottom:var(--b);display:grid;gap:8px}
 .cw-strip{display:flex;width:max-content;max-width:100%;gap:8px;overflow-x:auto;padding:8px var(--r) 12px var(--l);margin-bottom:-8px;pointer-events:auto;touch-action:pan-x;scrollbar-width:none;overscroll-behavior:contain}
 .cw-strip::-webkit-scrollbar{display:none}
-.cw-ui .cw-squad{position:relative;flex:none;width:78px;min-height:82px;padding:8px 6px 7px;border-radius:16px;display:grid;justify-items:center;gap:1px;background:var(--panel);box-shadow:var(--lift);transition:transform .14s ease-out}
+.cw-ui .cw-squad{position:relative;flex:none;width:82px;min-height:82px;padding:8px 6px 7px;border-radius:16px;display:grid;justify-items:center;gap:1px;background:var(--panel);box-shadow:var(--lift);transition:transform .14s ease-out}
 .cw-squad b{font-size:19px;line-height:1.1;font-weight:750}.cw-squad span:not(.cw-bar){font-size:12px;line-height:1.25;white-space:nowrap}
 .cw-squad .cw-bar{width:54px;height:5px;margin-top:3px}
+.cw-sign{position:absolute;top:6px;right:6px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:#f4f6f3;color:#12161b}.cw-sign:empty{display:none}.cw-sign .cw-i{width:12px;height:12px}.cw-squad.fight .cw-sign{background:var(--foe);color:#fff}
 .cw-squad.on{background:linear-gradient(180deg,var(--team-lit),var(--team) 34%);color:var(--on-team);transform:translateY(-5px)}
 .cw-squad.on .cw-bar{background:rgba(10,14,18,.3)}.cw-squad.on .cw-bar i{background:var(--on-team)}
 .cw-squad.fight:not(.on){box-shadow:var(--lift),0 0 0 2px var(--foe-lit)}.cw-squad.hurt span:not(.cw-bar){font-weight:750;text-decoration:underline}
@@ -81,7 +82,7 @@ export const CSS = `
 .cw-ui .cw-chip{display:flex;align-items:center;gap:7px;height:44px;padding:0 13px 0 10px;border-radius:14px;pointer-events:none;white-space:nowrap}
 .cw-chip b{font-weight:750;font-size:18px}.cw-chip .cw-i{width:20px;height:20px;color:var(--team-lit)}
 .cw-attack b{font-size:15px;font-weight:650}
-.cw-attack.soon,.cw-attack.now{background:color-mix(in srgb,var(--foe) 72%,#12161b);color:#fff}.cw-attack.soon .cw-i,.cw-attack.now .cw-i{color:#fff}
+.cw-ui button.cw-attack:disabled{opacity:1}.cw-ui .cw-attack.soon,.cw-ui .cw-attack.now{background:color-mix(in srgb,var(--foe) 72%,#12161b);color:#fff}.cw-attack.soon .cw-i,.cw-attack.now .cw-i{color:#fff}
 .cw-toast{max-width:340px;padding:11px 16px;border-radius:14px;font-weight:600;pointer-events:none}.cw-says{flex-basis:100%}
 /* the corner: pause, speed, map */
 .cw-corner{position:absolute;right:var(--r);top:var(--t);width:104px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -99,7 +100,7 @@ export const CSS = `
 .cw-menu .cw-card{width:100%;max-width:380px;padding:22px 20px 20px;display:grid;gap:12px;text-align:center}
 .cw-menu .cw-tally{display:flex;justify-content:center;gap:26px;padding:4px 0 6px}.cw-tally div{display:grid}.cw-tally b{font-size:26px;line-height:1.15;font-weight:800}
 /* growing the town */
-.cw-ui button.cw-chip{pointer-events:auto;background:var(--panel)}.cw-chip span{font-size:14px;font-weight:600}
+.cw-ui button.cw-chip{pointer-events:auto}.cw-ui button.cw-chip:not(.soon):not(.now){background:var(--panel)}.cw-chip span{font-size:14px;font-weight:600}
 .cw-ui .cw-people.soon{background:#f4f6f3;color:#12161b}.cw-people.soon .cw-i{color:#12161b}
 .cw-grow{position:absolute;left:var(--l);right:var(--r);bottom:var(--b);margin:0 auto;max-width:460px;padding:16px;display:grid;gap:12px}
 .cw-grow header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px -4px -6px 0}.cw-grow .cw-x{display:grid;place-items:center;background:none}
@@ -112,13 +113,13 @@ export const CSS = `
 .cw-slide::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;border:3px solid #fff;background:var(--team);box-shadow:0 3px 8px rgba(0,0,0,.4)}
 .cw-slide::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--team)}
 .cw-ring{position:absolute;inset:0;width:100%;height:100%}.cw-ring path{fill:color-mix(in srgb,var(--team) 16%,transparent);stroke:#fff;stroke-width:3;stroke-dasharray:10 7;stroke-linejoin:round}.cw-ring.bad path{stroke:var(--foe-lit)}
-.cw-busy .cw-squads,.cw-busy .cw-build,.cw-moving .cw-status>:not(.cw-attack){display:none!important}
-.cw-moving .cw-top{top:calc(var(--t) + 54px);right:calc(var(--r) + 116px);text-align:left}.cw-moving .cw-top h1{font-size:22px}.cw-moving .cw-top p{font-size:14px}
+.cw-busy .cw-squads,.cw-busy .cw-build,.cw-moving .cw-status>:not(.cw-attack):not(.cw-xp){display:none!important}
+.cw-moving .cw-top{background:var(--panel);border-radius:14px;padding:9px 14px;text-shadow:none;top:calc(var(--t) + 54px);right:calc(var(--r) + 116px);text-align:left}.cw-moving .cw-top h1{font-size:22px}.cw-moving .cw-top p{font-size:14px}
 .cw-ring.cw-inside path{stroke-width:2;stroke-dasharray:6 7;fill:color-mix(in srgb,var(--team) 12%,transparent)}
 /* build */
 .cw-ui .cw-build{position:absolute;right:var(--r);bottom:calc(var(--b) + 104px);display:flex;align-items:center;gap:8px;padding:0 20px 0 16px}
 .cw-squads:has(.cw-orders:not([hidden]))~.cw-build{display:none}
-.cw-sheet{position:absolute;left:var(--l);right:var(--r);bottom:var(--b);margin:0 auto;max-width:520px;max-height:min(58%,560px);display:flex;flex-direction:column;padding:8px 8px 0;border-radius:22px;overflow:hidden}
+.cw-sheet{position:absolute;left:var(--l);right:var(--r);bottom:var(--b);margin:0 auto;max-width:520px;max-height:min(48%,470px);display:flex;flex-direction:column;padding:8px 8px 0;border-radius:22px;overflow:hidden}
 .cw-tabs{display:flex;gap:4px;padding-bottom:8px}.cw-ui .cw-tabs button{flex:1;min-height:46px;border-radius:14px;font-weight:650;color:rgba(244,246,243,.74)}
 .cw-ui .cw-tabs button.on{background:rgba(255,255,255,.14);color:#fff}.cw-ui .cw-tabs .cw-x{flex:none;display:grid;place-items:center}
 .cw-list{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:22px;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}

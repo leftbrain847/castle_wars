@@ -5,7 +5,8 @@ import { moveCost } from './grow_logic.js';
 import { reason } from './words.js';
 
 /**
- * `move` is null for the first camp. To move a town: { report(x, z) -> { ok, why, cost, back }, go(x, z), cancel() }.
+ * `move` is null for the first camp. To move a town: { report(x, z) -> { ok, why, cost, back, seconds }, near(x, z) -> bool, go(x, z), cancel() }.
+ * The search for best spots leaves out only what is too near: asking for a road to every spot would stall the game.
  */
 export function siteScreen({ root, view, rules, marks, order, move = null }) {
   const map = () => state?.map;
@@ -34,7 +35,7 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
     const site = rules.siteReport?.(m, x, z) ?? { ok: true };
     if (!move || site.ok === false) return site;
     const go = move.report(x, z);
-    return { ...site, ok: go.ok !== false, why: reason(go.why), cost: go.cost, back: go.back };
+    return { ...site, ok: go.ok !== false, why: reason(go.why), cost: go.cost, back: go.back, seconds: go.seconds };
   }
   function plant() {
     if (!spot || rep?.ok === false) return;
@@ -48,7 +49,7 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
     for (const f of facts) {
       const r = rows.find((q) => q.id === f.id);
       show(f.el, r);
-      if (r) { text(f.name, r.name); text(f.word, r.word); text(f.note, r.note); f.bar.style.visibility = f.id === 'ways' ? 'hidden' : ''; setVar(f.bar, '--v', r.strength); }
+      if (r) { text(f.name, r.name); text(f.word, r.word); text(f.note, r.note); f.bar.style.visibility = f.id === 'ways' || f.id === 'forest' ? 'hidden' : ''; setVar(f.bar, '--v', r.strength); }
     }
     text(verdict, siteVerdict(rep));
     show(list, rep.ok !== false && rows.length);
@@ -69,7 +70,7 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
     /** The sim said no after all: say why instead of leaving the button looking broken. */
     refused(why) { if (asked) { text(verdict, why); go.disabled = true; asked = null; } },
     update(st) {
-      if (state !== st) { state = st; spot = rep = null; bestAt = 0; blank(); search = rules.siteReport ? siteSearch(st.map, look) : null; }
+      if (state !== st) { state = st; spot = rep = null; bestAt = 0; blank(); search = rules.siteReport ? siteSearch(st.map, move ? (m, x, z) => (move.near(x, z) ? null : rules.siteReport(m, x, z)) : look) : null; }
       if (search && !search.done) search.done = search.step();
       const ready = search?.done && search.best.length > 0;
       show(next, rules.siteReport); next.disabled = !ready;

@@ -11,9 +11,20 @@ export const compass = (dx, dz) => WINDS[Math.round((((Math.atan2(dx, dz) / (Mat
 export function attackNews(e, state) {
   if (e.type === 'age_opened') return `A new age: ${e.name}. Your enemies have it too.`;
   if (e.type === 'attack_over') return foesLeft(state.units) ? null : 'The attack is over.'; // one wave may end while another is still here
+  const mine = state.sides?.[0]?.castleId;
+  if (e.type === 'expanded' && e.castle === mine) return 'The new line is marked. Build a fence along it.';
+  if (e.type === 'moved' && e.castle === mine) return 'Your new camp is up.';
   if (e.type !== 'attack_coming') return null;
   const c = state.castles.find((q) => q.id === state.sides[0].castleId), size = UI.status.sizes[e.size] ?? '';
   return `A ${size ? size + ' ' : ''}force is coming${c ? ` from the ${compass(e.x - c.x, e.z - c.z)}` : ''}.`;
+}
+
+/** Where a tap on the attack notice takes you: the enemy squad nearest your castle, or where the next one will come from. */
+export function attackSpot(state) {
+  const c = state.castles.find((q) => q.id === state.sides[0].castleId) ?? { x: 0, z: 0 }; let best = null, near = Infinity;
+  for (const q of state.squads) { const d = Math.hypot(q.x - c.x, q.z - c.z); if (q.side !== 0 && q.n > 0 && d < near) { near = d; best = q; } }
+  const p = best ?? state.director?.coming?.points?.[0];
+  return p && Number.isFinite(p.x) && Number.isFinite(p.z) ? { x: p.x, z: p.z } : null;
 }
 
 /** The ground as n x n RGBA, north at the top. */

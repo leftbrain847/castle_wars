@@ -34,6 +34,8 @@ async function makePicture(state, from = null) {
   return pic;
 }
 
+let carrying = false; // from picking "Carry on" until that game's first frame is drawn
+
 async function start() {
   let state = newGame({ seed: freshSeed(), systems }), pic = await makePicture(state), running = false, hands = null, last = 0, sinceSave = 0;
   let spare = state.seed; // the map drawn behind the title is the first one played, so it is only built once
@@ -48,26 +50,29 @@ async function start() {
   /** From the colour pick to the first frame of a game: the first one, a carried-on one, or another after losing. */
   async function play(saved) {
     const pick = await ui.choose({ saved }); let next = null;
-    if (pick.load) { try { next = load(pick.load, { systems }); } catch (e) { console.warn(e.message); saves.clear(); } }
+    carrying = !!pick.load; if (pick.load) { try { next = load(pick.load, { systems }); } catch (e) { console.warn(e.message); saves.clear(); } }
     next ??= newGame({ seed: pick.seed ?? freshSeed(), color: pick.color, foe: pick.foe, systems });
     document.documentElement.style.setProperty('--team', teamColor(next.sides[0].color)); title.classList.remove('gone', 'ready'); title.disabled = true;
     hands?.detach(); state = next; pic = await makePicture(state, pic); fit(); ui.takeOrders(); ui.rate = 1; clock.reset();
     const own = state.castles.find((c) => c.id === state.sides[0].castleId); // a carried-on game opens on your castle, a new one high over the map
-    pic.view.goTo(own?.x ?? 0, own?.z ?? 0, { dist: own ? VIEW.dist.start : VIEW.dist.site });
+    pic.view.goTo(own?.x ?? 0, own?.z ?? 0, { dist: own ? VIEW.dist.start : VIEW.dist.site, clear: !!own });
     hands = attachGestures(canvas, pic.view, { onTap(px, py) { const p = pic.pick(px, py); if (p) ui.tap({ x: p.x, z: p.z, clientX: px, clientY: py }); } });
     title.classList.add('gone'); last = performance.now(); sinceSave = 0; running = true; requestAnimationFrame(loop);
   }
 
   function turn() {
     step(state, STEP, ui.takeOrders()); pic.stepped(state); ui.stepped(state);
-    for (const e of state.events) if (e.type === 'founded' && e.castle === state.sides[0].castleId) pic.view.goTo(e.x, e.z, { dist: VIEW.dist.start });
+    for (const e of state.events) if (e.type === 'founded' && e.castle === state.sides[0].castleId) pic.view.goTo(e.x, e.z, { dist: VIEW.dist.start, clear: true });
     if (state.status === 'lost' || state.status === 'won') saves.clear();
   }
   function loop(now) {
-    if (!running) return; const dt = Math.min(0.25, Math.max(0, now - last) / 1000); last = now;
-    const a = clock.advance(dt, ui.rate, turn); pic.draw(state, a, dt); ui.update(state, dt);
+    if (!running) return; if (carrying) { try { frameOf(now); } catch (e) { running = false; failed(e); } } else frameOf(now);
+    if (running) requestAnimationFrame(loop);
+  }
+  function frameOf(now) {
+    const dt = Math.min(0.25, Math.max(0, now - last) / 1000); last = now;
+    const a = clock.advance(dt, ui.rate, turn); pic.draw(state, a, dt); ui.update(state, dt); carrying = false;
     if ((sinceSave += dt) > SAVES.everyS) { sinceSave = 0; keep(); }
-    requestAnimationFrame(loop);
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); if (running) ui.pause(); } last = performance.now(); }); addEventListener('pagehide', keep);
   window.castle_wars = { get state() { return state; }, get pic() { return pic; }, get running() { return running; }, ui, turn }; // for the play-through script
@@ -75,6 +80,7 @@ async function start() {
   const json = saves.read(), what = json && describeSave(json);
   await play(what ? { json, what } : null);
 }
-const failed = (e) => { console.error(e); title.classList.remove('gone', 'ready'); title.disabled = true; say('Something went wrong. Reload to try again.'); };
+const failed = (e) => { console.error(e); if (carrying) saves.clear(); // a save that can't be played is not offered again
+  title.classList.remove('gone', 'ready'); title.disabled = true; say('Something went wrong. Reload to try again.'); };
 
 start().catch(failed);

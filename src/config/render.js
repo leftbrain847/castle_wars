@@ -78,5 +78,19 @@ export const SHOTS = { cap: 600, arrow: [0.035, 1.35], stone: 0.62 };
 export const SIM_STEP = 0.1; // the sim runs 10 steps a second; drawing blends between two of them
 export const PICTURE = {
   dprPhone: 1.5, dprDesktop: 2,       // sharpest the picture is drawn, in screen pixels per CSS pixel
-  puffs: { clash: 0.35, death: 0.8, attack_started: 1.5, stone_land: 2.2, build: 0.6, breach: 3, founded: 1.4 }, // dust by the sim's event type
+};
+
+// Battle effects by the sim's event: dust and smoke are amounts, chips is what flies ('stone', 'wood' or 'earth') with a
+// power, size scales the puffs, up is metres over the ground.
+export const EFFECTS = {
+  engine: { arrow: { length: 1.5, shaft: 0.07, head: [0.16, 0.34], fletch: [0.24, 0.4], streak: 1.6, streakAlpha: 0.32, bury: 0.32 } }, // bigger than life, to be seen from a phone's distance
+  events: {
+    clash: { dust: 0.35, size: 0.55 }, death: { dust: 0.8, size: 0.8 }, trample: { dust: 1, size: 1 }, charge: { dust: 1.2, size: 1.1 },
+    founded: { dust: 2.5, size: 2.2 }, built: { dust: 1.6, size: 1.4 }, recruited: { dust: 0.6, size: 1 },
+    wall_hit: { chips: 'wood', power: 0.5, dust: 0.4, size: 0.8, up: 1.6 }, building_hit: { chips: 'wood', power: 0.4, dust: 0.3, size: 0.8, up: 1.4 }, keep_hit: { chips: 'wood', power: 0.5, dust: 0.4, size: 0.9, up: 1.6 },
+    breach: { chips: 'stone', power: 3, dust: 3, size: 2, up: 2 }, building_down: { chips: 'wood', power: 3, dust: 3, smoke: 1.5, size: 2, up: 1.5 }, razed: { chips: 'wood', power: 2, dust: 2, size: 1.6, up: 1 },
+    stone_land: { chips: 'earth', power: 2.2, dust: 2, size: 1.6 }, stone_throw: { dust: 0.8, size: 1 }, cart_lost: { chips: 'wood', power: 1.5, dust: 1, size: 1.2 }, lost: { chips: 'wood', power: 4, dust: 4, smoke: 3, size: 2.6, up: 2 },
+  },
+  stone: 0.62, trail: 1.3, trailsPerS: 26, // metres; puffs behind each flying stone, per second
+  feet: { everyS: 0.12, tries: 5, fromSpeed: 2.2, size: 0.5, amount: 0.25 }, // dust from running feet and hooves
 };
