@@ -35,3 +35,23 @@ test('a long connected game repeats exactly, and survives a save in the middle',
   assert.equal(save(run(load(half), 1100)), straight);
   assert.ok(JSON.parse(straight).director.wave > 0, 'an attack mustered');
 });
+
+test('the real map is connected and squads find their way on it', () => {
+  const s = founded(5);
+  assert.ok(s.map.walk && s.map.features, 'not the stand-in map');
+  const squad = s.squads[0];
+  const { x, z } = s.castles[0];
+  // A place some way off that can be stood on and walked to.
+  let goal = null;
+  for (let a = 0; a < 16 && !goal; a++) {
+    const to = { x: x + Math.sin(a) * 70, z: z + Math.cos(a) * 70 };
+    if (!s.map.inside(to.x, to.z) || s.map.isWater(to.x, to.z)) continue;
+    const end = s.systems.findPath(s.map, { x: squad.x, z: squad.z }, to, [])?.at(-1);
+    if (end && Math.hypot(end.x - to.x, end.z - to.z) < 1) goal = to;
+  }
+  assert.ok(goal);
+  step(s, STEP, [{ type: 'flag', squad: squad.id, ...goal }]);
+  for (let i = 0; i < 1400 && squad.order === 'march'; i++) step(s, STEP);
+  assert.equal(squad.order, 'hold');
+  assert.ok(Math.hypot(squad.x - goal.x, squad.z - goal.z) < 3);
+});
