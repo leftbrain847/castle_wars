@@ -122,15 +122,20 @@ export const MOVE = {
 };
 
 export const PROBLEMS = {
-  firstAfter: 90, every: [70, 140],
+  firstAfter: 90, every: [90, 170],   // seconds from one ending to the next, shorter when crowded
+  minGap: 75,          // but never sooner than this, however crowded
+  retryAfter: 20,      // wait this long after a battle or a move before looking again
   quietRadius: 90,     // enemies this close to the castle count as an attack
   largeAttack: 15,     // this many of them and the town keeps its worries to itself
+  cheerRadius: 14,     // townsfolk this close to a solved problem cheer
+  keepFolk: 5,         // troubles never drive the town below this many people
   kinds: {
-    fire:     { name: 'Fire',      cost: 12, limit: 25, weight: 3, damagePerSec: 7, waterEases: 0.4, waterWithin: 25 },
-    thirst:   { name: 'Thirst',    cost: 10, limit: 45, weight: 3, leave: 3 },
-    sickness: { name: 'Sickness',  cost: 14, limit: 40, weight: 2, slow: 0.6, lose: 2 },
-    theft:    { name: 'Theft',     cost: 6,  limit: 25, weight: 2, stealShare: 0.12, stealMax: 40 },
-    feud:     { name: 'A feud',    cost: 8,  limit: 40, weight: 2, slow: 0.7, slowFor: 45 },
-    festival: { name: 'A festival', cost: 15, limit: 35, weight: 2, arrivals: 3, fasterFor: 60, faster: 1.35 },
+    fire:     { name: 'Fire',       what: 'Flames! Send buckets before it spreads.',   cost: 12, limit: 25, weight: 3,
+                burnShare: 0.6, heartFloor: 0.4, waterShare: 0.6, waterWithin: 25, fireproof: ['keep', 'tower', 'gatehouse', 'well'] },
+    thirst:   { name: 'Thirst',     what: 'The barrels are dry and everyone is parched.', cost: 10, limit: 45, weight: 3, leave: 3, waterWithin: 30 },
+    sickness: { name: 'Sickness',   what: 'A cough is going round. Fetch some herbs.',  cost: 14, limit: 40, weight: 2, minFolk: 10, lose: 2, slow: 0.6, slowFor: 30 },
+    theft:    { name: 'Theft',      what: 'Light fingers in the stores! Hire a lookout.', cost: 6, limit: 25, weight: 2, minXp: 30, stealShare: 0.12, stealMax: 40 },
+    feud:     { name: 'A feud',     what: 'Two families are squabbling. Buy them supper.', cost: 8, limit: 40, weight: 2, minFolk: 8, slow: 0.7, slowFor: 45 },
+    festival: { name: 'A festival', what: 'The town would love a feast day!',           cost: 15, limit: 35, weight: 2, happy: true, newcomers: 3, fasterFor: 60, faster: 1.35 },
   },
 };
