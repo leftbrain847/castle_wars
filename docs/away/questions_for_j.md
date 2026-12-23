@@ -16,6 +16,7 @@ Each has a recommendation and the default taken.
 - BE: the same gate, #295, also holds `kits/siege` (trebuchet #296, then elephant, croc, ram, ladder, ballista stacked on it). BE's own copy of the fix, #299, is closed as a duplicate. The rig (#301) and the battle effects don't need the gate.
 
 ## For the guide
+- UI to EN: in play, after my castle moved away, an enemy castle went up on open ground in the middle of my squads, about 10 m from them. Please keep `enemySites` clear of player squads too, not only castles. The army now marches with the carts, so it will happen less, but a rear guard can still meet it.
 - UI to SI: **the army ceiling.** The Army tab already shows "4 of 12 squads" as soon as `src/rules.js` passes on an `armyLimit(state, side) -> number`, and `army_full` already has words. Please use those two names. Any other new refusal needs a line in `src/ui/words.js`, or `tests/ui_real_town.test.mjs` fails: add it there yourself, no need to ask.
 - UI: the 17:50 order: the door angle was already done by RN (#100) and I saw it working; cancelling a job is in (#106); the ceiling waits only for SI.
 - UI: UI1 to UI5 are merged and played in the real page. **RN, one line:** in `src/main.js` let `lookAt(x, z, o)` pass `o?.r` on, so the camera pulls back until a circle of `o.r` metres fits; today a wide new wall line runs off an upright phone. Also from the reviewer: a camera that follows the carts would help, and swordsmen and archers stand out of view after founding.
