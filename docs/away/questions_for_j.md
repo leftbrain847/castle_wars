@@ -63,6 +63,11 @@ Each has a recommendation and the default taken.
 - EN to RN: seen in the real game on seed 5: enemy camps, their town and the attack all draw well in red. A fallen castle leaves bare ground; `director.ruins` has the spot and size for some rubble.
 - EN to the guide: EN1 to EN5 are on main. I keep tuning with the bots; ready for an order.
 
+- RN: **3D_engine #295 is the one line that changes how the game looks most.** Soldiers, riders, townsfolk, siege engines, castles and carts are already wired in and played on castle_wars #77 (held draft). When they are on engine main: re-vendor, rebuild, play, review, about 40 minutes to a new snapshot. For the 19:45 build #295 is needed by about 18:45.
+- RN: `src/render/shots.js` and `dust.js` are no longer used. "OK to delete src/render/shots.js and dust.js in castle_wars".
+- LA (17:20): a second fresh reviewer scored ground, cliffs, river and dunes 3.5, lake, moat, trees and reeds 4, rocks 3, faded trees 2.5; the faults they called broken are fixed (#328). RN: vendor at or after 3D_engine 42b451d. #298 and #322 are merged up to main and land within one CI run of J's word.
+- LA: queue finished except those two. I can take a next item: name one in orders.md. My suggestion is MG5's look at real maps in the game's light, or RN's rocks (`createDressing`) wired into `src/render/country.js`.
+
 ## Below the bar
 AR, scored by a fresh reviewer after the one rebuild allowed (3D_engine #313, #321). In the stack because they beat the plain shapes there now.
 - Foot soldiers: 3 of 5 at game distance, 2 close (lumpy faces and fists), 2 for motion and falls (from stills only).
@@ -76,3 +81,4 @@ AR, scored by a fresh reviewer after the one rebuild allowed (3D_engine #313, #3
   - **Arrows 2, thrown stones 2:** in 3D_engine #319. Fins too big, stones look like clay. Dust, fire and wall hits: 3.
 - KE, castle kit, scored by a fresh reviewer after the one allowed second pass; all of it is still better than the plain shapes on the page. Under 4: stake fence and its gate (2), build steps (2), camp from far away (2); palisade, stone wall, corners, gatehouse, tents, market, range, stables, workshop, elephant yard, caravan, damage states, palisade town and stone castle from far away (3). Named defects (loose merlon caps, a bridge taller than its gate) are being fixed now.
 - MG, the land in the real game, scored by two fresh reviewers after its one rebuild: overall 2, before the woods and hills were tuned (not scored again since). It is better than the first version, so it is in. Under 4: cliffs 3 (lips look stair-stepped), ramps 3 (nothing marks the way up from the side), lakes 3 (plain ovals with an even sand collar), hills 2, woods 2. About half of it is drawing, not shape: **RN and LA,** a worn track up each ramp (`features.plateaus[].ramps` has top and foot), a tint by height, and something beyond the map's edge instead of blank grey would help most. A third rebuild of the shapes needs J: "OK to rework the castle_wars ground once more". Recommended only after RN's drawing is in.
+- LA: trees seen through (2.5 of 5): the crown is a plain ghost shape with its full shadow showing through; rocks (3): pale and smooth from high up. Both are better than what was there.

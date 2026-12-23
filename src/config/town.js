@@ -84,6 +84,7 @@ export const TOWN = {
     hammerSec: 6,      // hammering before the next trip for wood or stone
     hammerPerMetre: 1, // and at least this many seconds per metre from the middle
     perJob: 5,         // most builders on one job
+    wadeAfter: 60,     // seconds on one walk before they give up on finding a dry way round
     amble: 7,          // how far they wander over open ground
     farStroll: 0.15,   // chance of a stroll that means crossing a wall; the rest stay on their own side
     idleSec: [3, 9],   // stands about this long between strolls
