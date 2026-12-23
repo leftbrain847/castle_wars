@@ -54,19 +54,22 @@ function swing(u, i, act, prevT, at) {
   return prevT < period * at && u.actT[i] >= period * at;
 }
 
-function busy(u, i) {
+/** Reeling, or following through after a blow. Before the blow lands the unit still has to deliver it. */
+function busy(u, i, prevT) {
   const act = u.act[i];
   if (act === ACT.hit) return u.actT[i] < FIGHT.hitS;
   if (act !== ACT.attack && act !== ACT.shoot) return false;
-  return u.actT[i] < KIND_BY_ID[u.kind[i]].period * FIGHT.followThrough;
+  const { period } = KIND_BY_ID[u.kind[i]];
+  const at = act === ACT.shoot ? ARCHERY.looseAt : FIGHT.blowAt;
+  return prevT >= period * at && u.actT[i] < period * FIGHT.followThrough;
 }
 
 const reachTo = (u, i, t) => KIND_BY_ID[u.kind[i]].reach + KIND_BY_ID[u.kind[t]].radius - KIND_BY_ID[1].radius;
 
 function inReach(state, i, t) {
   const u = state.units;
-  return Math.hypot(u.x[t] - u.x[i], u.z[t] - u.z[i]) <= reachTo(u, i, t)
-    && !walledOff(state, u.x[i], u.z[i], u.x[t], u.z[t]);
+  return Math.hypot(ctx.px[t] - u.x[i], ctx.pz[t] - u.z[i]) <= reachTo(u, i, t)
+    && !walledOff(state, u.x[i], u.z[i], ctx.px[t], ctx.pz[t]);
 }
 
 /** Walk toward (gx,gz) by way of gates and breaches, hitting a shut wall that bars the way. */
@@ -87,7 +90,7 @@ function meleeFight(state, i, t, prevT, dt) {
   const u = state.units;
   const kind = KIND_BY_ID[u.kind[i]];
   if (inReach(state, i, t)) {
-    face(u, i, u.x[t], u.z[t]);
+    face(u, i, ctx.px[t], ctx.pz[t]);
     if (swing(u, i, ACT.attack, prevT, FIGHT.blowAt) && isAlive(u, t)) strike(state, i, t);
     return;
   }
@@ -98,10 +101,10 @@ function meleeFight(state, i, t, prevT, dt) {
 function shooter(state, i, t, squad, prevT, dt) {
   const u = state.units;
   const kind = KIND_BY_ID[u.kind[i]];
-  const dx = u.x[t] - u.x[i];
-  const dz = u.z[t] - u.z[i];
+  const dx = ctx.px[t] - u.x[i];
+  const dz = ctx.pz[t] - u.z[i];
   const d = Math.hypot(dx, dz);
-  if (d < ARCHERY.stepBack && !walledOff(state, u.x[i], u.z[i], u.x[t], u.z[t])) {
+  if (d < ARCHERY.stepBack && !walledOff(state, u.x[i], u.z[i], ctx.px[t], ctx.pz[t])) {
     // give ground while the squad's ground allows it, else fight
     const room = Math.hypot(u.x[i] - squad.x, u.z[i] - squad.z) < ARCHERY.stepBackLeash;
     if (room && d > reachTo(u, i, t)) {
@@ -109,7 +112,7 @@ function shooter(state, i, t, squad, prevT, dt) {
       if (u.speed[i] > 0) return;
     }
     if (inReach(state, i, t)) {
-      face(u, i, u.x[t], u.z[t]);
+      face(u, i, ctx.px[t], ctx.pz[t]);
       if (swing(u, i, ACT.attack, prevT, FIGHT.blowAt)) strike(state, i, t);
       return;
     }
@@ -117,10 +120,10 @@ function shooter(state, i, t, squad, prevT, dt) {
   const dy = rise(state, i, t);
   if (d > kind.range.max + rangeBonus(dy)) {
     if (squad.order === 'hold') halt(u, i);
-    else goTo(state, i, u.x[t], u.z[t], kind.speed, false, prevT, dt);
+    else goTo(state, i, ctx.px[t], ctx.pz[t], kind.speed, false, prevT, dt);
     return;
   }
-  face(u, i, u.x[t], u.z[t]);
+  face(u, i, ctx.px[t], ctx.pz[t]);
   if (swing(u, i, ACT.shoot, prevT, ARCHERY.looseAt)) loose(state, i, t, heightFactor(dy), dy);
 }
 
@@ -192,7 +195,7 @@ function target(state, i, squad, info, stepNo) {
   const u = state.units;
   let t = u.target[i];
   const gone = t >= 0 && (!isAlive(u, t) || !isEnemy(state, u.side[i], u.side[t]));
-  if (gone || (stepNo + i) % RETARGET_EVERY === 0) t = pickTarget(state, i, squad, info);
+  if (gone || (stepNo + u.slot[i]) % RETARGET_EVERY === 0) t = pickTarget(state, i, squad, info);
   if (!squad.engaged) t = -1;
   u.target[i] = t;
   return t;
@@ -238,7 +241,7 @@ export function actUnits(state, dt) {
     const k = ctx.squadOf[i];
     if (k < 0) continue; // another lane's unit: it only takes blows here
     keepDry(state, i);
-    if (busy(u, i)) { waiting[k] = true; continue; }
+    if (busy(u, i, prevT)) { waiting[k] = true; continue; }
     const squad = squads[k];
     if (squad.broken) {
       u.target[i] = -1;

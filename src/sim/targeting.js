@@ -10,13 +10,15 @@ export function rangeBonus(dy) {
   return h * ARCHERY.rangePerM;
 }
 
-const look = { i: -1, best: -1, score: Infinity };
+const look = { i: -1, best: -1, score: Infinity, radius: 0 };
 
 function consider(state, j, melee, post, leash) {
   const u = state.units;
   const { i } = look;
   if (!isEnemy(state, u.side[i], u.side[j]) || !isAlive(u, j)) return;
   const d = Math.hypot(ctx.px[j] - ctx.px[i], ctx.pz[j] - ctx.pz[i]);
+  // by true distance, never by which cells were searched: that would favour one way of facing
+  if (d > look.radius) return;
   const kind = KIND_BY_ID[u.kind[i]];
   let score = d;
   if (!melee) {
@@ -35,13 +37,14 @@ function consider(state, j, melee, post, leash) {
 function search(state, i, radius, melee, post, leash) {
   const { cols, head, next } = ctx;
   look.i = i;
+  look.radius = radius;
   look.best = -1;
   look.score = Infinity;
   const cx = cellOf(ctx.px[i]);
   const cz = cellOf(ctx.pz[i]);
   const rings = Math.ceil(radius / HASH_CELL);
   for (let ring = 0; ring <= rings; ring++) {
-    if (look.score <= (ring - 1) * HASH_CELL) break;
+    if (look.score <= (ring - 1) * HASH_CELL) break; // nothing further out can be nearer
     for (let row = cz - ring; row <= cz + ring; row++) {
       if (row < 0 || row >= cols) continue;
       const edge = row === cz - ring || row === cz + ring;

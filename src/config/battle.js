@@ -65,7 +65,7 @@ export const SQUAD = Object.freeze({
   chaseSlack: 6, // a fight goes on this far past the engage distance
   catchUp: 8, // a unit this far from its place runs
   arrive: 0.6,
-  settleS: 12, // give up waiting for stragglers after this long
+  settleS: 60, // give up waiting for stragglers after this long
   stuckGap: 10, stuckS: 4, // this far behind the anchor for this long: plan the path again
 });
 
@@ -140,6 +140,7 @@ export const MORALE = Object.freeze({
   outnumber: 1.5, outnumberPerS: 0.02, outnumberMax: 0.08,
   elephantNear: 15, elephantPerS: 0.04,
   calm: 25, // no enemy this close
+  quietS: 8, // and nobody lost for this long
   recoverPerS: 0.03,
   homePerS: 0.06, homeRadius: 30,
   edge: 3, // a fleeing unit this close to the map edge is gone

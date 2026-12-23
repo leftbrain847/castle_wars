@@ -1,9 +1,10 @@
 // Squads and flags: formation places, the anchor's march, and when a squad is fighting.
-import { SQUAD, WALL, KIND_BY_ID } from '../config/battle.js';
+import { SQUAD, WALL, ARCHERY, KIND_BY_ID } from '../config/battle.js';
 import { squadById, isAlive } from './state.js';
 import { ctx, isEnemy } from './ctx.js';
 import { enemyCastleAt } from './walls.js';
 import { halt } from './move.js';
+import { rangeBonus } from './targeting.js';
 
 /** Plants a squad's flag. Broken squads do not listen. */
 export function setFlag(state, squadId, x, z, order = 'march') {
@@ -166,7 +167,7 @@ function isEngaged(squad, info) {
   if (squad.order === 'march') return info.gap <= engageOf(squad.kind) + slack;
   const post = squad.flag ?? squad;
   const foe = ctx.info[info.foe];
-  const reach = kind.range ? kind.range.max : SQUAD.leash;
+  const reach = kind.range ? kind.range.max + rangeBonus(ARCHERY.rangeHeightMax) : SQUAD.leash;
   return Math.hypot(foe.cx - post.x, foe.cz - post.z) - foe.rad <= reach + slack;
 }
 

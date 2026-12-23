@@ -7,6 +7,7 @@ import { inside } from './move.js';
 export function lose(state, k) {
   const squad = state.squads[k];
   squad.morale = Math.max(0, squad.morale - MORALE.loss / Math.max(1, squad.size));
+  squad.lostAt = state.t;
 }
 
 function homeOf(state, side) {
@@ -102,19 +103,23 @@ function dread(state, k) {
   return drain;
 }
 
+const drains = [];
+
 export function updateMorale(state, dt) {
   const { squads } = state;
+  // every squad takes stock before any of them breaks, so no side goes first
+  for (let k = 0; k < squads.length; k++) drains[k] = ctx.info[k].n && !squads[k].broken ? dread(state, k) : 0;
   for (let k = 0; k < squads.length; k++) {
     const squad = squads[k];
     const info = ctx.info[k];
     if (!info.n) continue;
     const home = homeOf(state, squad.side);
     const atHome = home !== null && Math.hypot(info.cx - home.x, info.cz - home.z) <= MORALE.homeRadius;
-    const calm = info.gap > MORALE.calm;
+    // men still falling to arrows from far off is not quiet
+    const calm = info.gap > MORALE.calm && state.t - (squad.lostAt ?? -MORALE.quietS) >= MORALE.quietS;
     let gain = calm ? MORALE.recoverPerS : 0;
     if (atHome && (calm || squad.broken)) gain = MORALE.homePerS;
-    const drain = squad.broken ? 0 : dread(state, k);
-    squad.morale = Math.max(0, Math.min(1, squad.morale + (gain - drain) * dt));
+    squad.morale = Math.max(0, Math.min(1, squad.morale + (gain - drains[k]) * dt));
     if (!squad.broken) {
       if (squad.morale < MORALE.breakAt) breakSquad(state, squad, info);
       continue;

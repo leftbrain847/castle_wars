@@ -20,10 +20,10 @@ export function loose(state, i, t, heightFactor, dy) {
   const { shots, rng } = state;
   const s = freeShot(shots);
   if (s < 0) return;
-  let flight = Math.max(ARCHERY.minFlight, Math.hypot(u.x[t] - u.x[i], u.z[t] - u.z[i]) / ARCHERY.speed);
+  let flight = Math.max(ARCHERY.minFlight, Math.hypot(ctx.px[t] - u.x[i], ctx.pz[t] - u.z[i]) / ARCHERY.speed);
   const lead = u.speed[t] * flight * ARCHERY.lead;
-  let tx = u.x[t] + Math.sin(u.h[t]) * lead;
-  let tz = u.z[t] + Math.cos(u.h[t]) * lead;
+  let tx = ctx.px[t] + Math.sin(u.h[t]) * lead;
+  let tz = ctx.pz[t] + Math.cos(u.h[t]) * lead;
   const dist = Math.hypot(tx - u.x[i], tz - u.z[i]);
   const steady = Math.max(ARCHERY.scatterMin, Math.min(ARCHERY.scatterMax, 1 - dy * ARCHERY.scatterHeight));
   const off = (ARCHERY.scatter + dist * ARCHERY.scatterPerM) * steady * Math.sqrt(rng.next());
