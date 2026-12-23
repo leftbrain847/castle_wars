@@ -12,7 +12,7 @@ export function siteRows(rep, cfg = UI.site) {
     const [, word, strength] = row(cfg[id], value);
     rows.push({ id, name, word, strength, note });
   };
-  add('height', 'Height', rep.height, metres(rep.height) + (rep.height < 0 ? ' below' : ' up'));
+  add('height', 'Height', rep.height, metres(Math.abs(rep.height)) + (rep.height < 0 ? ' below' : ' up'));
   if (rep.water === Infinity) rows.push({ id: 'water', name: 'Water', word: cfg.water.at(-1)[1], strength: cfg.water.at(-1)[2], note: '' });
   add('water', 'Water', rep.water, metres(rep.water));
   add('room', 'Room', rep.room, `${Math.round(rep.room / 100) * 100} m²`);

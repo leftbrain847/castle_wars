@@ -1,3 +1,4 @@
+// Not used by the game any more (src/render/effects.js took over); kept until J says it can go.
 // Soft puffs of dust from a fixed pool, all in one draw: camera-facing squares rewritten each frame.
 import * as THREE from 'three';
 
