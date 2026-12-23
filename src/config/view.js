@@ -2,8 +2,8 @@
 export const VIEW = {
   fov: 42, near: 0.5, far: 900,
   portrait: { hfov: 32, max: 56 },    // degrees: held upright, the lens widens up to `max` so the sides are not too thin (56 still keeps the sky out)
-  dist: { start: 78, min: 16, max: 230 },
-  pitch: { near: 0.52, far: 1.0 },   // radians down from level: low and close to the men, high over the map
+  dist: { start: 58, site: 210, min: 16, max: 300 },
+  pitch: { near: 0.52, far: 0.86 },   // radians down from level: low and close to the men, high over the map
   yaw: 0,
   edge: 30,                           // metres the view centre stays inside the map's edge
   glide: { friction: 5.5, min: 0.6, max: 160 }, // after a flick: per second, m/s

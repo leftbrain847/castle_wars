@@ -50,8 +50,8 @@ export function squadLayer({ root, view, marks, order, onPick = () => {} }) {
   }
   function flagPin() {
     const f = h('div', { class: 'cw-pin cw-flag' }, s('svg', { viewBox: '0 0 40 56' },
-      s('ellipse', { cx: 8, cy: 52, rx: 8, ry: 3, fill: 'rgba(0,0,0,.35)' }), s('rect', { x: 6, y: 2, width: 4, height: 50, rx: 2, fill: '#fff' }),
-      s('path', { d: 'M10 4C18 0 25 9 37 5V24C25 28 18 19 10 23Z', fill: 'var(--team)', stroke: '#fff', 'stroke-width': 2 })));
+      s('ellipse', { cx: 8, cy: 52, rx: 8, ry: 3, fill: 'rgba(0,0,0,.35)' }), s('rect', { x: 6, y: 2, width: 4, height: 50, rx: 2, fill: '#fff', stroke: 'rgba(12,16,20,.45)', 'stroke-width': 1 }),
+      s('path', { d: 'M10 4C18 0 25 9 37 5V24C25 28 18 19 10 23Z', fill: 'var(--team)', stroke: 'var(--on-team)', 'stroke-width': 1.6 })));
     field.append(f);
     return f;
   }
@@ -66,7 +66,7 @@ export function squadLayer({ root, view, marks, order, onPick = () => {} }) {
       let c = cards.get(q.id);
       if (!c) { cards.set(q.id, (c = card(q))); strip.append(c.el); }
       const act = doing(q, fighting.has(q.id)), on = marks.all || q.id === marks.selected;
-      text(c.count, q.n); text(c.now, DOING[act]); setVar(c.el, '--v', strength(q).toFixed(2));
+      text(c.count, q.n); text(c.now, act === 'hold' ? squadName(q) : DOING[act]); setVar(c.el, '--v', strength(q).toFixed(2));
       cls(c.el, 'on', on); cls(c.el, 'hurt', act === 'broken'); cls(c.el, 'fight', act === 'fight');
       c.el.setAttribute('aria-pressed', on); c.el.setAttribute('aria-label', `${squadName(q)}, ${q.n} of ${q.size}, ${DOING[act].toLowerCase()}`);
     }
@@ -82,7 +82,7 @@ export function squadLayer({ root, view, marks, order, onPick = () => {} }) {
     tap(t) {
       const list = [...pins.values()], own = pickPin(list.filter((p) => p.own), t.clientX, t.clientY, UI.tap.squad);
       const picked = marks.all || marks.selected >= 0;
-      if (own && own.id !== marks.selected && !marks.all) return pick(own.id);
+      if (own && !marks.all) return own.id === marks.selected ? clear() : pick(own.id);
       if (!picked) return undefined;
       const foe = pickPin(list.filter((p) => !p.own), t.clientX, t.clientY, C.enemyTap), sq = foe && state.squads.find((q) => q.id === foe.id);
       return sq ? send(sq.x, sq.z, 'attack') : send(t.x, t.z, 'march');

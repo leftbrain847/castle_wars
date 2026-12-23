@@ -3,10 +3,13 @@
 // When a lane lands, change its line in `lanes`.
 import * as sim from './index.js';
 import { systems } from './systems.js';
+import { makeMap, findPath } from '../map/index.js';
 import { townOrder, townStep } from '../town/index.js';
 
-export const lanes = Object.freeze({ ...systems, townOrder, townStep });
+export const lanes = Object.freeze({ ...systems, makeMap, findPath, townOrder, townStep });
 
-export const newGame = (options = {}) => sim.newGame({ ...options, systems: { ...lanes, ...options.systems } });
-export const load = (json, options = {}) => sim.load(json, { ...options, systems: { ...lanes, ...options.systems } });
+const connect = (options) => ({ ...options, systems: { ...lanes, ...options.systems } });
+
+export const newGame = (options = {}) => sim.newGame(connect(options));
+export const load = (json, options = {}) => sim.load(json, connect(options));
 export { step, save } from './index.js';

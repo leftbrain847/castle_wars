@@ -7,7 +7,7 @@ import { LAND_LOOK } from '../config/render.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt); // the same share of the gap per second at any frame rate
 const rad = (deg) => (deg * Math.PI) / 180;
-const waterOf = (map) => map.waterLevel ?? LAND_LOOK.waterLevel;
+const waterOf = (map) => map.water?.level ?? map.waterLevel ?? LAND_LOOK.waterLevel;
 
 // The camera's own axes for a pose, built the way three's lookAt builds them (no roll). Reused scratch.
 const axes = { fx: 0, fy: 0, fz: 0, rx: 0, rz: 0, ux: 0, uy: 0, uz: 0 };
