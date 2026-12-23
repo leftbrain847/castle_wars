@@ -53,14 +53,14 @@ async function start() {
     document.documentElement.style.setProperty('--team', teamColor(next.sides[0].color)); title.classList.remove('gone', 'ready'); title.disabled = true;
     hands?.detach(); state = next; pic = await makePicture(state, pic); fit(); ui.takeOrders(); ui.rate = 1; clock.reset();
     const own = state.castles.find((c) => c.id === state.sides[0].castleId); // a carried-on game opens on your castle, a new one high over the map
-    pic.view.goTo(own?.x ?? 0, own?.z ?? 0, { dist: own ? VIEW.dist.start : VIEW.dist.site });
+    pic.view.goTo(own?.x ?? 0, own?.z ?? 0, { dist: own ? VIEW.dist.start : VIEW.dist.site, clear: !!own });
     hands = attachGestures(canvas, pic.view, { onTap(px, py) { const p = pic.pick(px, py); if (p) ui.tap({ x: p.x, z: p.z, clientX: px, clientY: py }); } });
     title.classList.add('gone'); last = performance.now(); sinceSave = 0; running = true; requestAnimationFrame(loop);
   }
 
   function turn() {
     step(state, STEP, ui.takeOrders()); pic.stepped(state); ui.stepped(state);
-    for (const e of state.events) if (e.type === 'founded' && e.castle === state.sides[0].castleId) pic.view.goTo(e.x, e.z, { dist: VIEW.dist.start });
+    for (const e of state.events) if (e.type === 'founded' && e.castle === state.sides[0].castleId) pic.view.goTo(e.x, e.z, { dist: VIEW.dist.start, clear: true });
     if (state.status === 'lost' || state.status === 'won') saves.clear();
   }
   function loop(now) {

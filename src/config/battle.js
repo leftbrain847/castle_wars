@@ -250,3 +250,20 @@ export const EVENT_CAP = Object.freeze({
   stone_throw: 4, stone_land: 4, charge: 3, trample: 2,
   clash: 4, arrow_loose: 4, arrow_hit: 4, arrow_miss: 4, wall_hit: 3, keep_hit: 2, building_hit: 3,
 });
+
+// Where new squads stand beside the castle.
+export const MUSTER_PLACE = Object.freeze({
+  halfMin: 3,      // a squad covers at least this far from its middle
+  halfShare: 0.75, // of spacing times the square root of its size
+  gap: 1.5,        // clear ground between two squads
+  along: 3,        // step along the circle while looking
+  rows: 5,         // circles to try, one behind the other
+  rowStep: 9,
+  maxSlope: 0.45,
+});
+
+// Squads with no flag guard the castle they stand by.
+export const HOME_GUARD = Object.freeze({
+  near: 45, // a squad this close to its own outer ring belongs to the guard
+  out: 30,  // it goes for enemies this far outside the ring
+});

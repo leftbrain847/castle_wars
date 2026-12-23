@@ -81,7 +81,7 @@ export const CSS = `
 .cw-ui .cw-chip{display:flex;align-items:center;gap:7px;height:44px;padding:0 13px 0 10px;border-radius:14px;pointer-events:none;white-space:nowrap}
 .cw-chip b{font-weight:750;font-size:18px}.cw-chip .cw-i{width:20px;height:20px;color:var(--team-lit)}
 .cw-attack b{font-size:15px;font-weight:650}
-.cw-attack.soon,.cw-attack.now{background:color-mix(in srgb,var(--foe) 72%,#12161b);color:#fff}.cw-attack.soon .cw-i,.cw-attack.now .cw-i{color:#fff}
+.cw-ui button.cw-attack:disabled{opacity:1}.cw-ui .cw-attack.soon,.cw-ui .cw-attack.now{background:color-mix(in srgb,var(--foe) 72%,#12161b);color:#fff}.cw-attack.soon .cw-i,.cw-attack.now .cw-i{color:#fff}
 .cw-toast{max-width:340px;padding:11px 16px;border-radius:14px;font-weight:600;pointer-events:none}.cw-says{flex-basis:100%}
 /* the corner: pause, speed, map */
 .cw-corner{position:absolute;right:var(--r);top:var(--t);width:104px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -99,7 +99,7 @@ export const CSS = `
 .cw-menu .cw-card{width:100%;max-width:380px;padding:22px 20px 20px;display:grid;gap:12px;text-align:center}
 .cw-menu .cw-tally{display:flex;justify-content:center;gap:26px;padding:4px 0 6px}.cw-tally div{display:grid}.cw-tally b{font-size:26px;line-height:1.15;font-weight:800}
 /* growing the town */
-.cw-ui button.cw-chip{pointer-events:auto;background:var(--panel)}.cw-chip span{font-size:14px;font-weight:600}
+.cw-ui button.cw-chip{pointer-events:auto}.cw-ui button.cw-chip:not(.soon):not(.now){background:var(--panel)}.cw-chip span{font-size:14px;font-weight:600}
 .cw-ui .cw-people.soon{background:#f4f6f3;color:#12161b}.cw-people.soon .cw-i{color:#12161b}
 .cw-grow{position:absolute;left:var(--l);right:var(--r);bottom:var(--b);margin:0 auto;max-width:460px;padding:16px;display:grid;gap:12px}
 .cw-grow header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px -4px -6px 0}.cw-grow .cw-x{display:grid;place-items:center;background:none}
