@@ -111,3 +111,12 @@ test('an expanded town survives a save and load', () => {
   run(back, 5);
   assert.equal(save(back), save(s));
 });
+test('a second gate is cut through the older walls too, unless something stands there', () => {
+  const [s, c] = setup();
+  grow(s, c, 30);
+  assert.equal(c.rings[0].gates.length, 2);
+  const [s2, c2] = setup();
+  c2.buildings.push({ id: 90, kind: 'tent', x: 0, z: -12, ry: 0, done: 1, hp: 60 });
+  grow(s2, c2, 30);
+  assert.equal(c2.rings[0].gates.length, 1);
+});
