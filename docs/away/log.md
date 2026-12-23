@@ -33,3 +33,4 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 15:49 | LA | 3D_engine #311 | LA5: dig moats, level sites, wear paths while the game runs
 15:51 | LA | 3D_engine #304 | LA3 round two: rounder crowns, shadows on slopes, a clean fade
 16:00 | LA | 3D_engine #318 | LA4: rocks, reeds, grass tufts
+16:31 | MG | castle_wars #56 | better-looking ground: gully ramps, rock faces that can't be climbed, hills, ragged woods
