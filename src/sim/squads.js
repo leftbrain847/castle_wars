@@ -1,5 +1,5 @@
 // Squads and flags: formation places, the anchor's march, and when a squad is fighting.
-import { SQUAD, WALL, ARCHERY, SIEGE, PATHS_PER_STEP, KIND_BY_ID } from '../config/battle.js';
+import { HOME_GUARD, SQUAD, WALL, ARCHERY, SIEGE, PATHS_PER_STEP, KIND_BY_ID } from '../config/battle.js';
 import { squadById, isAlive } from './state.js';
 import { ctx, isEnemy } from './ctx.js';
 import { enemyCastleAt } from './walls.js';
@@ -161,14 +161,27 @@ export function engageOf(kind) {
   return SQUAD.engageByKind[KIND_BY_ID[kind].name] ?? SQUAD.engage;
 }
 
-function isEngaged(squad, info) {
+/** A squad with no flag guards its castle: it goes for any enemy near the walls, whichever side they come from. */
+function guards(state, squad, foe, slack) {
+  for (let c = 0; c < state.castles.length; c++) {
+    const castle = state.castles[c];
+    if (castle.side !== squad.side || castle.keepHp <= 0 || !castle.rings.length) continue;
+    const { r } = castle.rings[castle.rings.length - 1];
+    if (Math.hypot(squad.x - castle.x, squad.z - castle.z) > r + HOME_GUARD.near) continue;
+    if (Math.hypot(foe.cx - castle.x, foe.cz - castle.z) - foe.rad <= r + HOME_GUARD.out + slack) return true;
+  }
+  return false;
+}
+
+function isEngaged(state, squad, info) {
   const kind = KIND_BY_ID[squad.kind];
   if (squad.broken || squad.order === 'fall_back' || info.foe < 0 || kind.reach <= 0) return false;
   const slack = squad.engaged ? SQUAD.chaseSlack : 0;
   if (squad.order === 'attack') return info.gap <= Math.max(kind.sight, engageOf(squad.kind)) + slack;
   if (squad.order === 'march') return info.gap <= engageOf(squad.kind) + slack;
-  const post = squad.flag ?? squad;
   const foe = ctx.info[info.foe];
+  if (!squad.flag && guards(state, squad, foe, slack)) return true;
+  const post = squad.flag ?? squad;
   const reach = kind.range ? kind.range.max + rangeBonus(ARCHERY.rangeHeightMax) : SQUAD.leash;
   return Math.hypot(foe.cx - post.x, foe.cz - post.z) - foe.rad <= reach + slack;
 }
@@ -239,7 +252,7 @@ export function updateSquads(state, dt) {
     const squad = squads[k];
     const info = ctx.info[k];
     if (!info.n) continue;
-    const engaged = isEngaged(squad, info);
+    const engaged = isEngaged(state, squad, info);
     const was = squad.engaged === true;
     squad.engaged = engaged;
     squad.siege = null;
