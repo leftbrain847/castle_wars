@@ -10,26 +10,28 @@ import { createUnits } from './units.js';
 import { createFolk, FOLK_KINDS, FOLK_ACTS } from './folk.js';
 import { createShots } from './shots.js';
 import { createDust } from './dust.js';
-import { createLand } from './land.js';
+import { createCountry, createWoods } from './country.js';
 import { waterLevelOf } from './land_mesh.js';
-import { createTrees } from './trees.js';
 import { createCastles } from './castles.js';
 import { createLight } from './light.js';
 
 const isPhone = () => { try { return matchMedia('(max-width: 940px)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent); } catch { return false; } };
 
 /** Each piece is made by one entry, in order, so a loading screen can show progress and leave a frame between them. */
-export function pictureSteps({ canvas, state, names, renderer = null, phone = isPhone() }) {
-  const P = { phone, map: state.map }, scene = new THREE.Scene();
+export function pictureSteps({ canvas, state, names, from = null, phone = isPhone() }) {
+  // from: the picture before this one. Its renderer is always kept (the shaders stay ready); its land, woods and light
+  // are kept too when the map is the same one.
+  const same = from && from.parts.map.seed === state.map.seed, P = { phone, map: state.map, renderer: from?.renderer }, scene = same ? from.scene : new THREE.Scene();
+  if (same) Object.assign(P, { land: from.parts.land, trees: from.parts.trees, light: from.parts.light });
   const add = (key, made) => { P[key] = made; if (made.group) scene.add(made.group); };
   return { P, scene, steps: [
     ['Drawing board', () => {
-      P.renderer = renderer ?? new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      P.renderer ??= new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       P.camera = new THREE.PerspectiveCamera(VIEW.fov, 1, VIEW.near, VIEW.far); P.view = createView(state.map, VIEW);
-      P.light = createLight(scene, P.renderer, { phone });
+      P.light ??= createLight(scene, P.renderer, { phone });
     }],
-    ['Raising the hills', () => add('land', createLand(state.map))],
-    ['Planting the forest', () => { add('trees', createTrees(state.map)); P.trees.clear(state.castles); }],
+    ['Raising the hills', () => { if (!same) add('land', createCountry(state.map)); }],
+    ['Planting the forest', () => { if (!same) add('trees', createWoods(state.map)); P.trees.clear(state.castles); }],
     ['Building walls', () => { add('castles', createCastles({ map: state.map, sides: state.sides })); P.castles.update(state); }],
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
@@ -64,11 +66,15 @@ export function createPicture({ P, scene }) {
     draw(state, alpha, dt) {
       t += dt; view.step(dt); place();
       P.blend.at(alpha, dt, out);
-      P.land.update(camera, t); P.trees.update(focus, camera, dt); P.light.update(focus, view.dist);
+      P.land.update(camera, t); P.trees.update(focus, camera, dt, state.squads); P.light.update(focus, view.dist);
       P.units.update(out, state.units.n, state.units, t, camera); P.folkBlend.at(alpha, dt, near); P.folkUnits.update(near, P.folk.slots.n, P.folk.slots, t, camera); P.shots.update(state.shots, alpha, camera); P.dust.update(dt, camera);
       renderer.render(scene, camera);
     },
     pick: (px, py) => rayGround(px, py, w, h, P.map, {}, view),
-    dispose() { for (const k of ['land', 'trees', 'castles', 'units', 'folkUnits', 'shots', 'dust']) P[k]?.dispose?.(); P.light.dispose?.(); }, // the renderer lives on: the next game uses it,
+/** next: the state the following picture will show; the ground is kept when it is the same map. The renderer always is. */
+    dispose(next) {
+      const keep = next && next.map.seed === P.map.seed;
+      for (const k of ['castles', 'units', 'folkUnits', 'shots', 'dust', ...(keep ? [] : ['land', 'trees', 'light'])]) { P[k]?.dispose?.(); P[k]?.group?.removeFromParent(); }
+    },
   };
 }

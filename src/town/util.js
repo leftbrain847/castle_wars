@@ -8,7 +8,8 @@ export const no = (reason) => ({ ok: false, reason });
 export const castleOf = (state, id) => state.castles.find((c) => c.id === id) || null;
 export const sideOf = (state, castle) => state.sides.find((s) => s.id === castle.side) || null;
 export const outerRing = (castle) => castle.rings[castle.rings.length - 1];
-export const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
+// Not Math.hypot: it is many times slower, and the walkers ask this thousands of times a step.
+export const dist = (ax, az, bx, bz) => Math.sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
 export const ringLength = (r) => 2 * Math.PI * r;
 
 // A ring in the sim's shape: hp of each of its parts in segs, and their sum in hp.
@@ -100,8 +101,10 @@ export function solid(castle, b) {
 export function freeSpot(castle, x, z) {
   for (const b of castle.buildings) {
     const R = BUILDINGS[b.kind].r + TOWN.folk.r;
+    const dx = x - b.x;
+    const dz = z - b.z;
+    if (dx * dx + dz * dz >= R * R || !solid(castle, b)) continue; // nearly always: far away
     const d = dist(x, z, b.x, b.z);
-    if (d >= R || !solid(castle, b)) continue;
     x = b.x + (d ? (x - b.x) / d : 1) * R;
     z = b.z + (d ? (z - b.z) / d : 0) * R;
   }
@@ -151,7 +154,12 @@ function steerRound(castle, p, want, tx, tz) {
     hit = { id, a, half, R, x, z };
     gap = d - R;
   };
-  for (const b of castle.buildings) if (solid(castle, b)) test(b.x, b.z, BUILDINGS[b.kind].r + TOWN.folk.r, b.id);
+  for (const b of castle.buildings) {
+    const R = BUILDINGS[b.kind].r + TOWN.folk.r;
+    const dx = p.x - b.x;
+    const dz = p.z - b.z;
+    if (dx * dx + dz * dz < (gap + R) * (gap + R) && solid(castle, b)) test(b.x, b.z, R, b.id); // the far ones drop out first
+  }
   // A wall is one more round thing when both ends of the walk lie outside it.
   const out = Math.min(dist(p.x, p.z, castle.x, castle.z), dist(tx, tz, castle.x, castle.z));
   for (let i = 0; i < castle.rings.length; i++) {
