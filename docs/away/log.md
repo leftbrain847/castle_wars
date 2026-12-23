@@ -34,3 +34,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 15:51 | LA | 3D_engine #304 | LA3 round two: rounder crowns, shadows on slopes, a clean fade
 16:00 | LA | 3D_engine #318 | LA4: rocks, reeds, grass tufts
 16:31 | MG | castle_wars #56 | better-looking ground: gully ramps, rock faces that can't be climbed, hills, ragged woods
+16:50 | MG | castle_wars #62 | woods in real groups, slightly taller hills
+16:58 | MG | castle_wars (paths) | re-planning after a wall falls takes about half the time
