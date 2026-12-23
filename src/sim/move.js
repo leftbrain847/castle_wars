@@ -3,6 +3,7 @@ import { MOVE, KIND_BY_ID, HASH_CELL } from '../config/battle.js';
 import { ACT, isAlive } from './state.js';
 import { ctx, cellOf } from './ctx.js';
 import { blocked } from './walls.js';
+import { moatDrag } from './moat.js';
 
 // directions tried when the straight way is shut: a little aside first, then along the obstacle
 const TURNS = [0, 0.6, -0.6, 1.2, -1.2, 1.6, -1.6];
@@ -16,6 +17,29 @@ export function setAct(u, i, act) {
 export function halt(u, i) {
   u.speed[i] = 0;
   if (u.act[i] !== ACT.hit) setAct(u, i, ACT.idle);
+}
+
+/** Is one of its own standing close in the way toward (gx,gz)? */
+export function queued(state, i, gx, gz) {
+  const u = state.units;
+  const { cols, head, next } = ctx;
+  const dx = gx - u.x[i];
+  const dz = gz - u.z[i];
+  const len = Math.hypot(dx, dz) || 1;
+  const cx = cellOf(u.x[i]);
+  const cz = cellOf(u.z[i]);
+  for (let row = Math.max(0, cz - 1); row <= Math.min(cols - 1, cz + 1); row++) {
+    for (let col = Math.max(0, cx - 1); col <= Math.min(cols - 1, cx + 1); col++) {
+      for (let j = head[row * cols + col]; j >= 0; j = next[j]) {
+        if (j === i || u.side[j] !== u.side[i] || u.speed[j] > 0 || u.hp[j] <= 0) continue;
+        const ax = u.x[j] - u.x[i];
+        const az = u.z[j] - u.z[i];
+        const d = Math.hypot(ax, az);
+        if (d < MOVE.queue && (ax * dx + az * dz) / (len * (d || 1)) > 0.7) return true;
+      }
+    }
+  }
+  return false;
 }
 
 export function inside(map, x, z) {
@@ -54,7 +78,8 @@ export function walkTo(state, i, gx, gz, speed, run, dt) {
   const probe = Math.min(1, dist);
   const grade = (state.map.height(u.x[i] + ux * probe, u.z[i] + uz * probe) - u.y[i]) / probe;
   const slow = 1 - MOVE.climbSlow * Math.max(0, Math.min(1, grade / MOVE.maxSlope));
-  const stride = Math.min(dist, speed * slow * dt);
+  const drag = slow * moatDrag(state, u.x[i], u.z[i]);
+  const stride = Math.min(dist, speed * drag * dt);
   // the side tried first depends on the unit, so a crowd splits round an obstacle
   const hand = i & 1 ? -1 : 1;
   for (let k = 0; k < TURNS.length; k++) {
@@ -65,7 +90,7 @@ export function walkTo(state, i, gx, gz, speed, run, dt) {
     const mz = (uz * cos - ux * sin) * stride;
     if (!tryStep(state, i, mx, mz)) continue;
     u.h[i] = Math.atan2(mx, mz);
-    u.speed[i] = speed * slow;
+    u.speed[i] = speed * drag;
     setAct(u, i, run ? ACT.run : ACT.walk);
     return k === 0 && stride >= dist;
   }
