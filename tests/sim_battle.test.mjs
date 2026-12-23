@@ -54,11 +54,13 @@ function beats(name, strong, weak) {
     assert.equal(wins, SEEDS.length * 2);
   });
 }
+test('16 spears and 6 cavalry are worth the same XP', () => {
+  assert.equal(16 * KINDS.spear.xp, 6 * KINDS.cavalry.xp);
+});
 beats('spears beat cavalry of equal XP value', { kind: 'spear', count: 16 }, { kind: 'cavalry', count: 6 });
 beats('swords beat spears', { kind: 'sword', count: 16 }, { kind: 'spear', count: 16 });
 
 test('archers on a hill beat the same archers below', () => {
-  assert.equal(16 * KINDS.spear.xp, 6 * KINDS.cavalry.xp);
   const hill = (x) => 8 * Math.max(0, Math.min(1, (x - 5) / 25)); // rises toward +x
   let wins = 0;
   for (const seed of SEEDS) {
