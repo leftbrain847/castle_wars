@@ -64,14 +64,16 @@ export const SQUAD = Object.freeze({
   engage: 14,
   engageByKind: Object.freeze({ archer: 50, cavalry: 22, worker: 0 }),
   futileS: 4,    // nobody in a fight moves or strikes for this long: the enemy is out of reach (behind a wall, say)
-  turnAwayS: 20, // then the squad follows its orders for this long, unless an enemy comes within turnAwayGap
-  turnAwayGap: 4,
+  turnAwayS: 20, // then the squad follows its orders for this long, unless it lost a man in the last hurtS
+  hurtS: 3,
   leash: 16, // holding squads chase no further than this from their post
   chaseSlack: 6, // a fight goes on this far past the engage distance
   catchUp: 8, // a unit this far from its place runs
   arrive: 0.6,
   settleS: 60, // give up waiting for stragglers after this long
-  stuckGap: 10, stuckS: 4, // this far behind the anchor for this long: plan the path again
+  lead: 9,       // the marker goes on only while half its men are this near
+  stuckS: 4,     // they came no nearer (by `progress`) for this long: plan the path again
+  progress: 0.5, far: 1e6,
 });
 
 // Paths planned in one step, over all squads; the rest wait their turn, so a wave does not hitch the frame.
