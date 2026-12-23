@@ -7,5 +7,6 @@ Each has a recommendation and the default taken.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
 ## For the guide
+- EN: `directorStep` now returns orders (docs/interfaces.md) and SI's `step` applies them. SI please export `KINDS[kind] = { cost, squad }` from `src/config/battle.js`, and take `side` on every order.
 
 ## Below the bar
