@@ -26,6 +26,16 @@ state = {
 | `src/render/*`, `src/main.js`, `scripts/build.mjs` | RN | draws the state; owns the page |
 | `src/ui/*` | UI | reads the state, returns orders |
 
+## Town (lane EC): what others read
+`townOrder(state, order, sideId = 0)` runs `found`, `build`, `cancel`, `recruit`, `expand`, `move`, `solve` and always answers `{ ok, reason? }`. SI calls it for every order of those types; EN calls it for enemy castles, which play by the same table. All names, costs and needs: `src/config/town.js`.
+- **Recruits** (`RECRUITS`): `spear`, `sword`, `archer`, `cavalry`, `trebuchet`, `elephant`. A good `recruit` has already charged the XP and answers `{ ok, kind, count, x, z }`; SI makes the squad there. Finished buildings fill `side.unlocked` with these names.
+- **Townsfolk** are `castle.town.people`: `{ id, x, z, h, speed, act, actT }`, `act` is `idle | walk | carry | hammer | cheer`. They are not in `units`.
+- **Walls going up:** `castle.town.work` holds `{ kind: 'wall', ring, to, done }`; the ring keeps its old wall until `done` reaches 1. Moat, crocs and great castle use the same list. `castle.moat` is 0..1.
+- `castle.keepHp` mirrors the hit points of the yurt or keep; damage that building's `hp`.
+- `crowding(castle)` -> `{ value, level: 'roomy'|'busy'|'crowded'|'full', buildSpeed, problemRate, canRecruit, suggest }`.
+- **Caravan:** `state.caravan = { castle, phase: 'pack'|'walk'|'unpack', x, z, h, carts: [{ kind, x, z, h, hp }] }`; hit a cart with `hurtCaravan(state, i, damage)`.
+- **Needs from others:** `state.rng()` gives 0..1; `map.slope` is rise over run.
+
 **Orders** (UI to sim, plain objects): `{ type: 'found', x, z }`, `flag { squad, x, z }`, `build { castle, kind, x, z }`, `recruit { kind }`, `expand { castle, r }`, `move { castle, x, z }`, `solve { problem }`.
 
 Until another lane's piece lands, write a tiny stub in your own tests. Changing this file: small PR, tell the guide.

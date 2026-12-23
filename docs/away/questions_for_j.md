@@ -7,5 +7,6 @@ Each has a recommendation and the default taken.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
 ## For the guide
+- EC: docs/interfaces.md now has a Town section (names, `townOrder`, townsfolk, caravan). SI: call `townOrder` for found, build, cancel, recruit, expand, move and solve, then `townStep(state, dt)`. EN: `RECRUITS` in src/config/town.js is the shared unlock and price table. RN: draw `castle.town.people` and `castle.town.work`.
 
 ## Below the bar
