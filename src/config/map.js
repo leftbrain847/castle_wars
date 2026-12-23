@@ -64,4 +64,24 @@ export const PATHS = {
   lookAhead: 10,      // grid steps a field looks ahead to straighten its arrows
   keepWalls: 8,       // wall layouts remembered per map
 };
-export const SITES = {};
+// Where enemy castles can stand (src/map/castle_sites.js).
+export const SITES = {
+  count: [6, 10],         // fewest and most sites on a map
+  radius: [22, 60],       // least flat room round a site, and the most that is counted
+  rise: 2,                // ground in that room stays this close to the centre's height
+  edge: 80,               // a centre keeps this far from the map's edge (never less than radius[1])
+  spacing: [120, 100, 80], // room between sites; the next step is used only if too few fit
+  step: 4,                // grid points between the centres tried
+  tie: 2,                 // spots within this much room of each other count as equally roomy
+  hillRise: 2,            // a site this far above the land round it counts as a hill
+  ringRadius: 60,         // where "the land round it" is measured
+  plateauReach: 20,       // how far past a tier's radius its top may still stretch
+  // What makes a site strong: full marks at `rise` m above the land, `room` m of radius, water within `water` m.
+  strength: { rise: 12, room: 50, water: MAP.play.waterDist, weight: { rise: 0.5, room: 0.3, water: 0.2 } },
+  enemy: {
+    near: [170, 140, 110], // least distance from the player and other castles; eased only if too few are left
+    atLeast: 2,
+    fair: 260,             // the distance from the player an enemy likes best
+    weight: { fair: 0.6, strong: 0.4 },
+  },
+};
