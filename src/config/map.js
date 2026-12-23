@@ -5,14 +5,23 @@ export const MAP = {
   waterLevel: -1.2,   // one level for every lake
   maxWalkSlope: 0.6,  // rise over run a person can climb
   tries: 12,          // new layouts to try before the gentle fallback
-  meadow: { base: 0.25, roll: 4.5, rollSpan: 110, ripple: 0.35, rippleSpan: 14 },
+  meadow: {
+    base: 0.25, roll: 4.5, rollSpan: 110, ripple: 0.35, rippleSpan: 14,
+    rise: 2.2, riseSpan: 52, riseFrom: [0.66, 0.9],  // scattered small rises, flat ground between them
+    swell: 0.4, swellSpan: 72,                       // long gentle swells
+  },
   // Outlines are bent by smooth noise so nothing is a circle: `bend` metres over `span` metres.
   outline: { bend: 26, span: 48, blend: 14 },
   plateaus: {
     count: [3, 5], radius: [38, 50], height: [9, 18],
     lobes: 3, lobeSize: [0.45, 0.68], lobeOut: [0.6, 0.85],
-    cliff: 6.5,       // ground metres from the cliff foot to the lip
-    crag: 1.4,        // roughness of the cliff face
+    cliff: 6.5,       // usual ground metres from the cliff foot to the lip
+    steep: 4.5, slack: 14, slackSpan: 34, // the foot-to-lip run varies from steep to slack stretches
+    slackRun: 1.5,    // most run per metre of height, so slack stretches stay too steep to climb
+    jag: 5, jagSpan: 15,       // buttresses and bites along the rim
+    ledge: 0.85, ledgeSpan: 27, // how strongly some stretches break into a shoulder
+    round: 0.9, roundIn: 7,    // the lip rounds down by up to this, over this many metres
+    crag: 1.1,        // roughness of the cliff face
     topRipple: 0.25,
     gap: 56,          // least room between two plateaus
     edge: 62,         // least room between a plateau and the map edge
@@ -20,30 +29,41 @@ export const MAP = {
   },
   ramps: {
     count: [1, 3], width: [8.5, 11.5],
-    run: 3.2,         // length per metre of rise
-    minRun: 24,
-    inset: 9,         // how far a ramp cuts back into the top
-    bend: [0.22, 0.45], // sideways bow, as a share of length
-    flare: 0.7,       // how much wider the foot is than the head
-    side: 0.75,       // rise over run of the banks
-    wobble: 0.45,     // uneven edges, as a share of the half width
-    apart: 1.5,       // least angle between two ramps of one plateau
-    dry: 20,          // least room between a ramp's middle and a lake
+    run: 3.1,         // length per metre of rise
+    minRun: 26,
+    cut: 0.55,        // share of the length cut back into the top, as a gully
+    keep: 24,         // a gully stops this far short of the plateau's middle, to leave building room
+    bend: [0.08, 0.2], // sideways bow, as a share of length
+    flare: 1.0,       // how much wider the foot is than the head
+    fan: 0.48,        // rise over run of the earth banks below the rim
+    wall: 0.85,       // rise over run of the gully walls
+    soft: 5,          // metres over which a bank turns from flat to its full slope
+    ragged: 0.35,     // how much the banks' slope varies
+    wobble: 0.4,      // uneven edges, as a share of the half width
+    apart: 1.8,       // least angle between two ramps of one plateau
+    dry: 24,          // least room between a ramp's middle and a lake
+    out: 5,           // least distance from the foot to its own plateau
+    lakeSide: 1.6,    // least angle between the first plateau's ramps and the way to its lake
   },
-  hills: { count: [5, 8], radius: [34, 68], height: [3.5, 7], flat: 0.22 },
+  hills: { count: [4, 7], radius: [34, 54], height: [5, 9], flat: 0.05, lumpy: 0.45 },
   dunes: { count: [1, 2], long: [55, 85], short: [36, 55], height: [1.8, 2.5], wave: 28, climb: 0.62 },
   lakes: {
     count: [2, 4], radius: [24, 38],
     gap: 9,           // from the first plateau's cliff foot to its lake
-    shore: 18,        // width of the bank that slopes into the water
+    shore: 18,        // least width of the bank that slopes into the water
+    shoreRun: 4.2, shoreMost: 46, // high ground gets a wider bank: metres per metre of height, and the most
     grade: 0.2, depth: 3.5,
     edge: 30,
   },
   forest: {
-    cap: 900, darts: 11000, gap: [4.5, 9.5], scale: [0.75, 1.3],
+    cap: 900, darts: 11000, scale: [0.75, 1.3],
+    gap: [4.5, 9.5],         // the least two trees ever stand apart, and the most room one asks for
     clumpSpan: 85, clump: [0.45, 0.62], gladeSpan: 30, glade: [0.54, 0.68],
     maxSlope: 0.4, clear: 4, // trees keep this far from cliffs
     pine: 0.45, wood: 0.35,  // share of pines; density above which ground counts as wood
+    ragged: 0.22, raggedSpan: 17, // frays the clump edges
+    core: [4.5, 5.2], edge: [6.5, 9.5], // room a tree wants in a clump's heart and at its edge
+    lone: 0.007,             // share of throws that plant a tree on open ground
   },
   kinds: { shoreRise: 1.2, high: 8.6, sand: 0.3, ragged: 0.45 },
   // What a map must offer to be played.

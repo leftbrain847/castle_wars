@@ -32,8 +32,8 @@ The three calls allocate nothing.
 | `forest.trees` | `{n, x, z, s, kind}`: count, positions (m), scale (0.75 to 1.3), kind 0 round, 1 pine |
 | `features.plateaus` | `[{x, z, r, height, tiers, ramps}]`; `height` is the lower top (m, above zero); `r` its area radius |
 | `...tiers` | `[{x, z, r, height}]`, one or two flat tops |
-| `...ramps` | `[{top: {x,z}, foot: {x,z}, width}]`; the ramp curves between them; includes the ramp to an upper tier |
-| `features.hills` | `[{x, z, r, height}]`, height added to the meadow |
+| `...ramps` | `[{top: {x,z}, foot: {x,z}, width}]`; the ramp curves between them; `width` is the road, with earth banks spreading beyond it. Part is cut into the top as a gully, the rest is a fan widening to the foot. Includes the ramp to an upper tier |
+| `features.hills` | `[{x, z, r, height}]`, height added to the meadow. Hills are placed clear of plateaus and lakes where they fit; the small rises and swells of the meadow are not listed |
 | `features.dunes` | `[{x, z, r, rx, rz, angle}]`, half-lengths and turn (radians) |
 | `features.lakes` | same array as `water.lakes` |
 | `sites` | `[]` until enemy castle sites are built |
