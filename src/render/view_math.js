@@ -66,8 +66,15 @@ export function createView(map, C = VIEW) {
   let vx = 0, vz = 0, travelling = false, lastW = 1, lastH = 1; // last picture size seen, for focus()
   const hold = { on: false, x: 0, z: 0, px: 0, py: 0, w: 1, h: 1 }; // the ground point an easing zoom or turn pivots on
 
+  /** The least pitch that keeps the ground between the eye and (x, z) out of the way; the usual one where nothing is. */
+  function clearPitch(x, z, yaw, dist) {
+    const K = C.clear, usual = pitchAt(dist), y0 = surface(x, z), back = dist * Math.cos(usual), sin = Math.sin(yaw), cos = Math.cos(yaw); let steep = 0;
+    for (let s = K.from; s <= back; s += K.step) { const rise = surface(x - sin * s, z - cos * s) - y0; if (rise > 0.5) steep = Math.max(steep, rise / s + K.over); }
+    return steep ? clamp(Math.atan(steep), usual, K.most) : usual;
+  }
+
   function pose(x, y, z, yaw, dist, out) {
-    const p = pitchAt(dist), back = dist * Math.cos(p);
+    const p = Math.max(pitchAt(dist), drawn.pitch), back = dist * Math.cos(p);
     out.tx = x; out.ty = y; out.tz = z;
     out.ex = x - Math.sin(yaw) * back; out.ez = z - Math.cos(yaw) * back;
     out.ey = Math.max(y + dist * Math.sin(p), surface(out.ex, out.ez) + C.ground.clear);
@@ -105,7 +112,7 @@ export function createView(map, C = VIEW) {
       if (about) { hold.x = gx; hold.z = gz; hold.px = px; hold.py = py; hold.w = w; hold.h = h; }
       return;
     }
-    drawn.dist = view.dist; drawn.yaw = view.yaw; drawn.pitch = pitchAt(drawn.dist);
+    const above = drawn.pitch - pitchAt(drawn.dist); drawn.dist = view.dist; drawn.yaw = view.yaw; drawn.pitch = pitchAt(drawn.dist) + above; // what a hill added stays; step() eases it
     if (about) pin(gx, gz, px, py, w, h);
   }
 
@@ -146,10 +153,17 @@ export function createView(map, C = VIEW) {
     },
     stopGlide() { settle(); },
 
-    goTo(x, z, { dist = view.dist } = {}) {
+    /** clear: also turn to the side from which no hill stands in the way. */
+    goTo(x, z, { dist = view.dist, clear = false } = {}) {
       vx = vz = 0; hold.on = false; travelling = true;
       view.x = clamp(x, -half, half); view.z = clamp(z, -half, half);
       view.dist = clamp(dist, C.dist.min, C.dist.max);
+      if (!clear) return; const K = C.clear, usual = pitchAt(view.dist); let best = Infinity, turn = 0;
+      for (let i = 0; i < K.sides; i++) {
+        const t = ((i + 1) >> 1) * (i & 1 ? 1 : -1) * ((2 * Math.PI) / K.sides), yaw = view.yaw + t, sx = Math.cos(yaw) * K.wide, sz = -Math.sin(yaw) * K.wide, cost = Math.max(clearPitch(view.x, view.z, yaw, view.dist), clearPitch(view.x + sx, view.z + sz, yaw, view.dist), clearPitch(view.x - sx, view.z - sz, yaw, view.dist)) - usual + (Math.abs(t) / (Math.PI / 2)) * K.turnCost;
+        if (cost < best - 1e-6) { best = cost; turn = t; }
+      }
+      view.yaw += turn;
     },
 
     step(dt) {
@@ -166,9 +180,10 @@ export function createView(map, C = VIEW) {
         if (Math.hypot(vx, vz) < C.glide.min) vx = vz = 0;
       }
       const a = ease(travelling ? C.travel : C.smooth, dt);
+      const above = drawn.pitch - pitchAt(drawn.dist);
       drawn.dist += (view.dist - drawn.dist) * a;
       drawn.yaw += (view.yaw - drawn.yaw) * a;
-      drawn.pitch = pitchAt(drawn.dist);
+      const usual = pitchAt(drawn.dist); drawn.pitch = usual + above + (clearPitch(drawn.x, drawn.z, drawn.yaw, drawn.dist) - usual - above) * ease(C.clear.ease, dt);
       if (hold.on) {
         pin(hold.x, hold.z, hold.px, hold.py, hold.w, hold.h);
         if (Math.abs(view.dist - drawn.dist) < 0.01 && Math.abs(view.yaw - drawn.yaw) < 0.001) hold.on = false;

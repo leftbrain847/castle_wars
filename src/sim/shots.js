@@ -6,7 +6,7 @@ import { onWall } from './walls.js';
 
 export const SHOT = Object.freeze({ empty: 0, arrow: 1, stone: 2, bolt: 3 });
 
-function freeShot(shots) {
+export function freeShot(shots) {
   let s = 0;
   while (s < shots.n && shots.kind[s] !== SHOT.empty) s++;
   if (s >= shots.kind.length) return -1;
@@ -15,7 +15,7 @@ function freeShot(shots) {
 }
 
 /** Unit i looses at unit t, leading it a little, with scatter that grows with distance. */
-export function loose(state, i, t, heightFactor, dy) {
+export function loose(state, i, t, heightFactor, dy, dmg) {
   const u = state.units;
   const { shots, rng } = state;
   const s = freeShot(shots);
@@ -36,7 +36,7 @@ export function loose(state, i, t, heightFactor, dy) {
   shots.kind[s] = SHOT.arrow;
   shots.side[s] = u.side[i];
   shots.from[s] = i;
-  shots.dmg[s] = KIND_BY_ID[u.kind[i]].dmg * heightFactor;
+  shots.dmg[s] = (dmg ?? KIND_BY_ID[u.kind[i]].dmg) * heightFactor;
   shots.x[s] = u.x[i];
   shots.y[s] = y;
   shots.z[s] = u.z[i];
@@ -77,7 +77,8 @@ function land(state, s) {
   const z = shots.z[s];
   const j = victim(state, shots.side[s], x, z);
   // a defender on the wall is often saved by it
-  if (j < 0 || (onWall(state, j) && rng.next() >= WALL.cover)) {
+  const shrug = j < 0 ? 0 : ARCHERY.shrug[KIND_BY_ID[u.kind[j]].name] ?? 0;
+  if (j < 0 || (onWall(state, j) && rng.next() >= WALL.cover) || (shrug > 0 && rng.next() < shrug)) {
     emitCapped(state, 'arrow_miss', x, z);
     return;
   }

@@ -6,6 +6,7 @@ import { updateSquads, finishSquads } from './squads.js';
 import { actUnits, resolveDamage } from './fight.js';
 import { pushApart } from './move.js';
 import { stepShots } from './shots.js';
+import { stepStones } from './siege.js';
 
 export { setFlag } from './squads.js';
 
@@ -28,6 +29,7 @@ export function battleStep(state, dt) {
   const waiting = actUnits(state, dt);
   pushApart(state);
   stepShots(state, dt);
+  stepStones(state, dt);
   resolveDamage(state, lose);
   finishSquads(state, waiting, dt);
 }

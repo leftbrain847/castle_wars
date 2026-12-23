@@ -16,6 +16,14 @@ export function attackNews(e, state) {
   return `A ${size ? size + ' ' : ''}force is coming${c ? ` from the ${compass(e.x - c.x, e.z - c.z)}` : ''}.`;
 }
 
+/** Where a tap on the attack notice takes you: the enemy squad nearest your castle, or where the next one will come from. */
+export function attackSpot(state) {
+  const c = state.castles.find((q) => q.id === state.sides[0].castleId) ?? { x: 0, z: 0 }; let best = null, near = Infinity;
+  for (const q of state.squads) { const d = Math.hypot(q.x - c.x, q.z - c.z); if (q.side !== 0 && q.n > 0 && d < near) { near = d; best = q; } }
+  const p = best ?? state.director?.coming?.points?.[0];
+  return p && Number.isFinite(p.x) && Number.isFinite(p.z) ? { x: p.x, z: p.z } : null;
+}
+
 /** The ground as n x n RGBA, north at the top. */
 export function paintGround(map, n, cfg = UI.minimap) {
   const out = new Uint8ClampedArray(n * n * 4), step = map.size / n, kinds = cfg.kinds.map(rgb), water = rgb(cfg.water), side = map.n ?? 0;

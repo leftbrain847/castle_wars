@@ -72,7 +72,7 @@ function forestTotals(map) {
 }
 
 // The judging grid: heights, what is level, and which neighbours a person can walk between.
-const EAST = 1, SOUTH = 2, WEST = 4, NORTH = 8;
+const EAST = 1, SOUTH = 2, WEST = 4, NORTH = 8; // waysDown counts on this order
 
 function gridOf(map) {
   const stride = Math.max(1, Math.round(SITE.step / map.cell));
@@ -160,8 +160,6 @@ function cacheOf(map) {
     seen: new Int32Array(count), stamp: 0,
     queue: new Int32Array(count),
     exits: new Int32Array(count),
-    group: new Int32Array(count),
-    stack: new Int32Array(count),
     land: new Float64Array(offsets.length / 2),
   };
   caches.set(map, c);
@@ -234,61 +232,68 @@ function roomAt(map, c, x, z, h0) {
   return { room: count * step * step, flat: Math.min(1, close / ringNodes) };
 }
 
-// Separate ways up onto the spot's ground: walk everywhere not below it, and gather the places
-// where a path drops away. -1 if that ground runs so far that it is just open land.
-function waysDown(map, c, x, z, h0) {
-  const { grid, seen, queue, exits, group, stack } = c;
+// Separate ways up onto the spot's ground. Walk everywhere not below it, note where a path drops
+// away, then follow each path down: a ledge that ends at a cliff is not a way up.
+// -1 if the spot's ground runs so far that it is just open land.
+function waysDown(map, c, x, z, h0, height) {
+  const { grid, seen, queue, exits } = c;
   const { m, step, h, link } = grid;
   const half = map.size / 2;
   const start = startNode(c, half, x, z, h0, link);
   if (start < 0) return 0;
-  const stamp = ++c.stamp;
-  const floor = h0 - SITE.ways.drop;
-  const far = SITE.ways.reach ** 2;
-  const cap = SITE.ways.area / (step * step);
-  let count = 1, found = 0, spread = false, drops = false;
-  seen[start] = stamp;
+  const s = SITE.ways;
+  const top = ++c.stamp, down = ++c.stamp;
+  const floor = h0 - s.drop, foot = h0 - Math.max(s.drop + s.least, height * s.down);
+  const far = s.reach ** 2;
+  const cap = s.area / (step * step);
+  let count = 1, found = 0;
+  seen[start] = top;
   queue[0] = start;
-  const visit = (q) => {
-    if (h[q] < floor) { drops = true; return; }
-    if (seen[q] === stamp) return;
-    const dx = -half + (q % m) * step - x, dz = -half + Math.floor(q / m) * step - z;
-    if (dx * dx + dz * dz > far) { spread = true; return; }
-    seen[q] = stamp;
-    queue[count++] = q;
-  };
-  for (let head = 0; head < count && !spread; head++) {
+  for (let head = 0; head < count; head++) {
     const q = queue[head];
-    drops = false;
-    if (link[q] & EAST) visit(q + 1);
-    if (link[q] & WEST) visit(q - 1);
-    if (link[q] & SOUTH) visit(q + m);
-    if (link[q] & NORTH) visit(q - m);
-    if (drops) exits[found++] = q;
-    if (count > cap) spread = true;
-  }
-  if (spread) return -1;
-
-  // exits within two grid steps of each other are one way down
-  for (let e = 0; e < found; e++) group[e] = 0;
-  let ways = 0;
-  for (let first = 0; first < found; first++) {
-    if (group[first]) continue;
-    group[first] = 1;
-    let size = 1, top = 1;
-    stack[0] = first;
-    while (top) {
-      const a = exits[stack[--top]];
-      for (let e = first + 1; e < found; e++) {
-        if (group[e]) continue;
-        const b = exits[e];
-        if (Math.abs((a % m) - (b % m)) > 2 || Math.abs(Math.floor(a / m) - Math.floor(b / m)) > 2) continue;
-        group[e] = 1;
-        size++;
-        stack[top++] = e;
-      }
+    let drops = false;
+    for (let d = 0; d < 4; d++) {
+      if (!(link[q] & (1 << d))) continue;
+      const to = q + (d === 0 ? 1 : d === 1 ? m : d === 2 ? -1 : -m);
+      if (h[to] < floor) { drops = true; continue; }
+      if (seen[to] === top) continue;
+      const dx = -half + (to % m) * step - x, dz = -half + Math.floor(to / m) * step - z;
+      if (dx * dx + dz * dz > far) return -1;
+      seen[to] = top;
+      queue[count++] = to;
     }
-    ways += Math.max(1, Math.round((size * step) / SITE.ways.width));
+    if (drops) exits[found++] = q;
+    if (count > cap) return -1;
+  }
+
+  // Each joined stretch of slope between the top and its foot is one way, or more if it is wide.
+  let ways = 0;
+  for (let e = 0; e < found; e++) {
+    let size = 0, upper = 0, lower = 0;
+    const follow = (q) => {
+      for (let d = 0; d < 4; d++) {
+        if (!(link[q] & (1 << d))) continue;
+        const to = q + (d === 0 ? 1 : d === 1 ? m : d === 2 ? -1 : -m);
+        if (h[to] >= floor || h[to] < foot || seen[to] === down) continue;
+        seen[to] = down;
+        queue[size++] = to;
+      }
+    };
+    follow(exits[e]);
+    for (let head = 0; head < size; head++) {
+      const q = queue[head];
+      let above = false, below = false;
+      for (let d = 0; d < 4; d++) {
+        if (!(link[q] & (1 << d))) continue;
+        const to = q + (d === 0 ? 1 : d === 1 ? m : d === 2 ? -1 : -m);
+        if (seen[to] === top) above = true;
+        if (h[to] < foot) below = true;
+      }
+      upper += above ? 1 : 0;
+      lower += below ? 1 : 0;
+      follow(q);
+    }
+    if (upper && lower) ways += Math.max(1, Math.round((Math.min(upper, lower) * step) / s.width));
   }
   return ways;
 }
@@ -358,7 +363,7 @@ export function siteReport(map, x, z) {
   const water = waterAt(map, c, px, pz);
   const { room, flat } = roomAt(map, c, px, pz, h0);
   const forest = forestAt(map, c, px, pz);
-  const down = waysDown(map, c, px, pz, h0);
+  const down = waysDown(map, c, px, pz, h0, height);
   const ways = Math.min(SITE.ways.most, down < 0 ? openWays(map, c, px, pz) : down);
 
   const node = startNode(c, half, px, pz, h0, c.main);

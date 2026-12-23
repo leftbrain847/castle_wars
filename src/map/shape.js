@@ -20,6 +20,17 @@ export function inside(blob, x, z) {
   return s;
 }
 
+// True if the point is certainly more than `gap` metres outside: a cheap test before `inside`.
+export function farOut(blob, x, z, gap) {
+  const { bend, blend } = MAP.outline;
+  const most = gap + (blob.bend ?? bend) * 0.64 + blend / 4;
+  for (const c of blob.circles) {
+    const dx = x - c.x, dz = z - c.z, r = c.r + most;
+    if (dx * dx + dz * dz <= r * r) return false;
+  }
+  return true;
+}
+
 // A main circle with smaller lobes round it.
 export function blob(R, x, z, r, seed, lobes, size, out) {
   const circles = [{ x, z, r: r * 0.9 }];
