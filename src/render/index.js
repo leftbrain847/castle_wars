@@ -2,11 +2,12 @@
 //   const pic = createPicture({ canvas, state, names }); pic.stepped(state)      after every sim step
 //   pic.draw(state, alpha, dt)      every frame, alpha 0..1 between the last two steps      pic.pick(px, py) -> { x, y, z } | null
 import * as THREE from 'three';
-import { LAND_LOOK, PLASTIC, SHADOW, UNITS_LOOK, DUST, PICTURE } from '../config/render.js';
+import { LAND_LOOK, PLASTIC, SHADOW, UNITS_LOOK, DUST, FOLK, PICTURE } from '../config/render.js';
 import { VIEW } from '../config/view.js';
 import { createView, rayGround } from './view_math.js';
 import { createBlend } from './blend.js';
 import { createUnits } from './units.js';
+import { createFolk, FOLK_KINDS, FOLK_ACTS } from './folk.js';
 import { createShots } from './shots.js';
 import { createDust } from './dust.js';
 import { createLand } from './land.js';
@@ -34,6 +35,8 @@ export function pictureSteps({ canvas, state, names, renderer = null, phone = is
       P.blend = createBlend(state.units.x.length);
       add('units', createUnits({ kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK) }));
       add('shots', createShots({ sides: state.sides })); add('dust', createDust(DUST)); P.blend.take(state.units);
+      P.folk = createFolk(FOLK.cap); P.folkBlend = createBlend(FOLK.cap); P.folkBlend.take(P.folk.take(state));
+      add('folkUnits', createUnits({ kindNames: FOLK_KINDS, actNames: FOLK_ACTS, sides: state.sides, C: { ...UNITS_LOOK, cap: FOLK.cap }, plastic: PLASTIC, shadow: SHADOW }));
     }],
   ] };
 }
@@ -41,6 +44,7 @@ export function pictureSteps({ canvas, state, names, renderer = null, phone = is
 export function createPicture({ P, scene }) {
   const { renderer, camera, view } = P, eye = { ex: 0, ey: 0, ez: 0, tx: 0, ty: 0, tz: 0 }, focus = { x: 0, y: 0, z: 0 };
   const n = P.blend.cap, out = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), h: new Float32Array(n) };
+  const near = { x: new Float32Array(FOLK.cap), y: new Float32Array(FOLK.cap), z: new Float32Array(FOLK.cap), h: new Float32Array(FOLK.cap) };
   let w = 1, h = 1, t = 0;
   const puffs = PICTURE.puffs;
   const place = () => {
@@ -54,17 +58,17 @@ export function createPicture({ P, scene }) {
       camera.aspect = w / h; camera.fov = view.fovFor ? view.fovFor(w, h) : VIEW.fov; camera.updateProjectionMatrix();
     },
     stepped(state) {
-      P.blend.take(state.units); P.castles.update(state); P.trees.clear(state.castles);
+      P.blend.take(state.units); P.folkBlend.take(P.folk.take(state)); P.castles.update(state); P.trees.clear(state.castles);
       for (const e of state.events ?? []) { const power = puffs[e.type]; if (power) P.dust.puff(e.x, P.map.height(e.x, e.z), e.z, power); }
     },
     draw(state, alpha, dt) {
       t += dt; view.step(dt); place();
       P.blend.at(alpha, dt, out);
       P.land.update(camera, t); P.trees.update(focus, camera, dt); P.light.update(focus, view.dist);
-      P.units.update(out, state.units.n, state.units, t, camera); P.shots.update(state.shots, alpha, camera); P.dust.update(dt, camera);
+      P.units.update(out, state.units.n, state.units, t, camera); P.folkBlend.at(alpha, dt, near); P.folkUnits.update(near, P.folk.slots.n, P.folk.slots, t, camera); P.shots.update(state.shots, alpha, camera); P.dust.update(dt, camera);
       renderer.render(scene, camera);
     },
     pick: (px, py) => rayGround(px, py, w, h, P.map, {}, view),
-    dispose() { for (const k of ['land', 'trees', 'castles', 'units', 'shots', 'dust']) P[k]?.dispose?.(); P.light.dispose?.(); }, // the renderer lives on: the next game uses it,
+    dispose() { for (const k of ['land', 'trees', 'castles', 'units', 'folkUnits', 'shots', 'dust']) P[k]?.dispose?.(); P.light.dispose?.(); }, // the renderer lives on: the next game uses it,
   };
 }

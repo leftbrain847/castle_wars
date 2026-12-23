@@ -33,6 +33,7 @@ export const UNITS_LOOK = {
   turnRate: 9,        // rad/s a figure's drawn heading may turn
   fallSeconds: 0.5, bob: 0.09,
 };
+export const FOLK = { cap: 400 }; // most townsfolk and carts drawn at once, all towns together
 export const SHADOW = { mapPhone: 1024, mapDesktop: 2048, span: 1.15, bias: -0.0004, normalBias: 0.09, blob: { r: 0.62, opacity: 0.34, lift: 0.05 },
   steps: [26, 40, 62, 96, 150, 230], // half-widths the shadow map may cover: a few fixed sizes, so it does not swim while zooming
 };
