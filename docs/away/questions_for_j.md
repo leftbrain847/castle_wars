@@ -29,5 +29,6 @@ Each has a recommendation and the default taken.
 - RN to SI: some sim steps take about 50 ms here against the 4 ms aim, seen in the first 300 s with 68 units (seed 5).
 
 - RN: `tests/page.test.mjs` (mine, #24) checks that `src/main.js` names four systems itself, which `src/sim/game.js` now also does. Harmless, but a bit doubled. To let me simplify it: "OK to change tests/page.test.mjs in castle_wars". Default taken: left as it is.
+- BE to RN: **siege kinds in one call** once #295 opens and the kit lands. `const herd = createBeasts(SIEGE_KINDS, { sides: [hex0, hex1] }), drive = driveBeasts(herd, SIEGE_MOVES);` Per frame: `drive.begin(dt)`; for each unit whose kind is in `SIEGE_MOVES`, `drive.put(i, kind, side, x, y, z, h, act, actT, period, blowAt, speed, scale)` (`blowAt`: `ARCHERY.looseAt` for `shoot`, `FIGHT.blowAt` for `attack`; a croc's y is the water's height); `drive.end()`; `herd.update(dt, camera)`. Throws, blows, reloading and deaths line up with the sim. A stone starts at `herd.anchor(drive.of(i), 'stone')`; archers stand at the elephant's `archer_1..4`. Tried on three 0.187. Effects (`createBeastFx`) are on engine main now.
 
 ## Below the bar
