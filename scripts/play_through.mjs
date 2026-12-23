@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Plays the start of the game in a headless browser the way a thumb would, takes pictures and fails on any page error.
-//   node scripts/play_through.mjs [--page dist/castle_wars.html] [--w 430] [--h 932] [--out /tmp/play] [--seconds 60]
+//   node scripts/play_through.mjs [--page dist/castle_wars.html] [--w 430] [--h 932] [--out /tmp/play] [--seconds 60] [--idle yes]
+// --seconds: how long to go on after the first building; the game may end before that. --idle yes: build nothing.
 // Without --page it runs the source files as they are, with three from --three / THREE_DIR (default node_modules/three).
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -41,9 +42,18 @@ try {
   }
   if (!ok) errors.push('no tapped spot could be founded on'); else {
     await shot('5_founded');
-    // the sim is quick, the software picture is not: run the seconds without drawing, then look
-    const run = (s) => tab.evaluate((s) => { const { state, pic, ui } = window.castle_wars, n = s * 10; return import('/repo/src/sim/index.js').then((m) => { for (let i = 0; i < n; i++) { m.step(state, 0.1, ui.takeOrders()); pic.stepped(state); } }); }, s);
-    if (!pageFile) for (let done = 0, i = 6; done < seconds; done += Math.ceil(seconds / 3), i++) { await run(Math.ceil(seconds / 3)); await tab.waitForTimeout(1200); await shot(`${i}_after_${done + Math.ceil(seconds / 3)}s`); }
+    // the sim is quick, the software picture is not: run the time without drawing it, then look
+    const run = (s) => tab.evaluate((s) => { const g = window.castle_wars; for (let i = 0; i < s * 10 && g.state.status === 'play'; i++) g.turn(); return g.state.status; }, s);
+    const facts = () => tab.evaluate(() => { const { state } = window.castle_wars, c = state.castles[0]; return { t: Math.round(state.t), status: state.status, xp: Math.round(state.sides[0].xp), built: c?.buildings.map((b) => b.kind + (b.done < 1 ? '*' : '')), squads: state.squads.filter((q) => !q.side).length, wave: state.director.wave, keep: Math.round(c?.keepHp ?? 0) }; });
+    const press = async (sel, what) => { const b = tab.locator(sel).first(); if (!(await b.count()) || !(await b.isVisible()) || !(await b.isEnabled())) { said('not there yet:', what); return false; } await b.tap(); await tab.waitForTimeout(350); return true; };
+    // plant a flag with the first squad
+    if (await press('.cw-strip .cw-squad:not(.cw-everyone)', 'a squad')) { await tab.touchscreen.tap(w * 0.5, h * 0.36); await tab.waitForTimeout(400); const f = await tab.evaluate(() => window.castle_wars.state.squads.some((q) => !q.side && q.flag)); if (!f) errors.push('tapping the ground did not plant a flag'); await shot('6_flag'); await press('.cw-orders .cw-x', 'done with the squad'); }
+    // build the first thing on the list that can be paid for, then hire
+    const build = async (tabName, label) => { if (!(await press('.cw-build', 'Build'))) return false; await press(`.cw-tabs button:has-text("${tabName}")`, tabName); const row = tab.locator('.cw-item:not([disabled]):not([aria-disabled="true"])').filter({ hasText: label }).first(); if (!(await row.count())) { said('cannot buy', label); await press('.cw-sheet .cw-x', 'close'); return false; } await row.tap(); await tab.waitForTimeout(500); await press('.cw-placing .cw-go', `place ${label}`); await tab.waitForTimeout(500); await press('.cw-sheet .cw-x', 'close'); return true; };
+    if (flag('idle') === undefined) { if (await press('.cw-build', 'Build')) { await shot('7_build_list'); await press('.cw-sheet .cw-x', 'close'); } await build('Town', 'Barracks'); await run(5); await tab.waitForTimeout(500); await shot('8_building'); await run(60); await build('Army', 'Spear'); await run(5); }
+    said(JSON.stringify(await facts())); await tab.waitForTimeout(600); await shot('9_town');
+    let n = 10; for (let t = 0; t < seconds; t += 60) { const st = await run(60); if (t % 180 === 0 || st !== 'play') { await tab.waitForTimeout(900); said(JSON.stringify(await facts())); await shot(`${n++}_${Math.round(t + 60)}s`); } if (st !== 'play') break; }
+    if ((await facts()).status !== 'play') { await tab.waitForTimeout(600); if (!(await press('.cw-menu .cw-go:has-text("Start a new war")', 'Start a new war'))) errors.push('no way to start again after the end'); else { await tab.waitForSelector('.cw-choose .cw-go'); await tab.tap('.cw-choose .cw-go'); await tab.waitForFunction(() => window.castle_wars.running && window.castle_wars.state.status === 'site'); await tab.waitForTimeout(900); await shot(`${n++}_again`); said('started again'); } }
     said(JSON.stringify(await tab.evaluate(() => { const { state, pic } = window.castle_wars, i = pic.renderer.info; return { t: +state.t.toFixed(1), status: state.status, units: state.units.n, castles: state.castles.length, squads: state.squads.length, draws: i.render.calls, triangles: i.render.triangles, shaders: i.programs.length, textures: i.memory.textures }; })));
   }
 } catch (e) { errors.push(String(e.message ?? e).slice(0, 900)); } finally { await browser.close(); }
