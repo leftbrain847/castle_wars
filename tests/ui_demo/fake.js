@@ -1,4 +1,7 @@
 // Stand-ins for the map and the rules, just real enough to use the HUD. Not used by the game.
+import { newGame, step } from '../../src/sim/index.js';
+import { addSquad } from '../../src/sim/state.js';
+import { STEP } from '../../src/config/battle.js';
 const bump = (x, z, a, b, r) => Math.max(0, 1 - Math.hypot(x - a, z - b) / r);
 export function fakeMap() {
   const height = (x, z) => 2 + 1.5 * Math.sin(x * 0.02) * Math.cos(z * 0.025) + 14 * Math.min(1, 2.2 * bump(x, z, 90, -110, 75)) + 7 * bump(x, z, -120, 90, 90) - 8 * Math.min(1, 2 * bump(x, z, -60, -70, 70)) - 7 * Math.min(1, 2 * bump(x, z, 130, 60, 55));
@@ -16,11 +19,25 @@ export const fakeRules = {
     return { ok: true, score: Math.min(1, height / 14) * 0.5 + (water < 60 ? 0.35 : 0) + flat / 60000, height, water, room: flat, forest: 0.2, ways };
   },
 };
+/** A real game from the sim on the stand-in map, with an enemy band walking in once you have founded. */
 export function makeFake({ color = 'blue', foe = 'red', seed = 1 }) {
-  const state = {
-    v: 1, seed, t: 0, status: 'site', map: fakeMap(), events: [], squads: [], castles: [], problems: [], caravan: null, director: {},
-    sides: [{ id: 0, color, xp: 140, isPlayer: true, castleId: null }, { id: 1, color: foe, xp: 0 }],
-  };
-  Object.defineProperty(state, 'obey', { value: (o) => { if (o.type === 'found') state.status = 'play'; } });
+  const map = fakeMap(), state = newGame({ seed, color, systems: { makeMap: () => map } });
+  state.sides[1].color = foe;
+  let due = 0;
+  const waiting = [];
+  Object.defineProperty(state, 'obey', { value: (o) => { waiting.push(o); } });
+  Object.defineProperty(state, 'advance', { value(dt) {
+    due = Math.min(0.5, due + dt);
+    if (!waiting.length && due < STEP) return;
+    const before = state.status;
+    step(state, STEP, waiting.splice(0)); due = Math.max(0, due - STEP);
+    if (before === 'site' && state.status === 'play') {
+      const c = state.castles[0];
+      for (const [i, kind] of ['spear', 'sword', 'archer', 'elephant'].entries()) {
+        const q = addSquad(state, { side: 1, kind, x: c.x - 40 + i * 26, z: c.z + 80, h: Math.PI });
+        if (q) { q.flag = { x: c.x, z: c.z }; q.order = 'attack'; }
+      }
+    }
+  } });
   return state;
 }

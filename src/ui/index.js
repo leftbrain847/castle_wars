@@ -5,6 +5,7 @@ import { CSS } from './style.js';
 import { theme, colorById, foeOf } from './palette.js';
 import { chooseScreen } from './choose.js';
 import { siteScreen } from './site.js';
+import { squadLayer } from './squads.js';
 import { reason } from './words.js';
 
 /** `rules` are the read-only questions the HUD may ask: { siteReport, ... }. A missing one hides what needs it. */
@@ -12,8 +13,8 @@ export function createUI({ root, view, rules = {}, newSeed = () => crypto.getRan
   const el = h('div', { class: 'cw-ui' });
   root.append(h('style', {}, CSS), el);
   const orders = [], order = (o) => { orders.push(o); };
-  const marks = { selected: -1, site: null, ghost: null, ring: null };
-  let site = null, themed = null;
+  const marks = { selected: -1, all: false, site: null, ghost: null, ring: null };
+  let site = null, squads = null, themed = null;
 
   function setTheme(color, foe) {
     themed = color.id + foe.id;
@@ -27,8 +28,8 @@ export function createUI({ root, view, rules = {}, newSeed = () => crypto.getRan
       return new Promise((onPick) => { chooseScreen({ root: el, setTheme, saved, onPick, newSeed }); });
     },
     takeOrders() { return orders.splice(0); },
-    tap(t) { if (site) site.tap(t); },
-    update(state) {
+    tap(t) { if (site) site.tap(t); else squads?.tap(t); },
+    update(state, dt = 0) {
       const c = colorById(state.sides[0].color), f = colorById(state.sides[1]?.color ?? foeOf(c).id);
       if (themed !== c.id + f.id) setTheme(c, f);
       if (state.status === 'site') site ??= siteScreen({ root: el, view, rules, marks, order });
@@ -37,7 +38,10 @@ export function createUI({ root, view, rules = {}, newSeed = () => crypto.getRan
         for (const e of state.events) if (e.type === 'refused' && e.order?.type === 'found') site.refused(reason(e.why));
         site.update(state);
       }
+      if (state.status === 'play') squads ??= squadLayer({ root: el, view, marks, order });
+      else if (squads) { squads.destroy(); squads = null; }
+      squads?.update(state, dt);
     },
-    destroy() { site?.destroy(); el.remove(); },
+    destroy() { site?.destroy(); squads?.destroy(); el.remove(); },
   };
 }

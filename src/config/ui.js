@@ -16,6 +16,17 @@ export const UI = {
   tap: { min: 44, squad: 46 }, // smallest touch target; how near a tap must be to a squad
   update: { slowHz: 5 }, // how often texts and counts refresh (pins move every frame)
 
+  squads: {
+    enemyTap: 40,     // a tap this near an enemy squad (CSS pixels) means "attack them"
+    pinHeight: 5.5,   // metres above the ground
+    allGap: 9,        // metres between flags when everyone is sent at once
+    near: 6,          // metres from its flag at which a squad counts as arrived
+    names: {
+      spear: 'Spearmen', sword: 'Swordsmen', archer: 'Archers', cavalry: 'Cavalry', trebuchet: 'Trebuchet',
+      elephant: 'War elephant', ram: 'Ram', captain: 'Captain', worker: 'Townsfolk', croc: 'Crocodile',
+    },
+  },
+
   site: {
     // The best spots are found by asking siteReport on a grid, a few each frame so the map never stutters.
     grid: 15, perFrame: 6, edge: 0.1, keep: 5, apart: 0.12, // edge and apart are shares of the map's size

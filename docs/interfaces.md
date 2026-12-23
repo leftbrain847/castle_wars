@@ -69,7 +69,7 @@ Colours are ids from `UI.colors` in `src/config/ui.js` (`colorById(id).hex` in `
 
 Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 
-`ui.marks = { selected: squadId | -1, site: { x, z, ok } | null, ghost: { kind, x, z, ok } | null, ring: { x, z, r, ok } | null }`. The HUD draws its own simple pins for all of these, so RN can add the 3D versions later.
+`ui.marks = { selected: squadId | -1, all: bool (every squad is selected), site: { x, z, ok } | null, ghost: { kind, x, z, ok } | null, ring: { x, z, r, ok } | null }`. The HUD draws its own simple pins for all of these, so RN can add the 3D versions later.
 
 **Fields the HUD shows.** Extra fields are welcome; a missing one is simply not shown.
 - `siteReport(map, x, z) -> { ok, why, score: 0..1, height, water, room, forest: 0..1, ways }`: `height` metres above the land around it, `water` metres to the nearest water, `room` square metres of flat ground, `ways` how many ways in, `why` a few plain words when `ok` is false.

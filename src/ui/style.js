@@ -52,6 +52,30 @@ export const CSS = `
 .cw-pin{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .cw-sitepin{width:44px;height:58px;margin:-56px 0 0 -22px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.4))}
 
+.cw-i{width:24px;height:24px;display:block;flex:none}
+/* squads */
+.cw-field{position:absolute;inset:0}
+.cw-squads{position:absolute;left:0;right:0;bottom:0;padding-bottom:var(--b);display:grid;gap:8px}
+.cw-strip{display:flex;width:max-content;max-width:100%;gap:8px;overflow-x:auto;padding:6px calc(var(--r) + var(--side,0px)) 4px var(--l);pointer-events:auto;touch-action:pan-x;scrollbar-width:none;overscroll-behavior:contain}
+.cw-strip::-webkit-scrollbar{display:none}
+.cw-ui .cw-squad{position:relative;flex:none;width:78px;min-height:82px;padding:8px 6px 7px;border-radius:16px;display:grid;justify-items:center;gap:1px;background:var(--panel);box-shadow:var(--lift);transition:transform .14s ease-out}
+.cw-squad b{font-size:19px;line-height:1.1;font-weight:750}.cw-squad span:not(.cw-bar){font-size:12px;line-height:1.25;white-space:nowrap}
+.cw-squad .cw-bar{width:54px;height:5px;margin-top:3px}
+.cw-squad.on{background:linear-gradient(180deg,var(--team-lit),var(--team) 34%);color:var(--on-team);transform:translateY(-5px)}
+.cw-squad.on .cw-bar{background:rgba(10,14,18,.3)}.cw-squad.on .cw-bar i{background:var(--on-team)}
+.cw-squad.fight:not(.on){box-shadow:var(--lift),0 0 0 2px var(--foe-lit)}.cw-squad.hurt span:not(.cw-bar){font-weight:750;text-decoration:underline}
+.cw-ui .cw-everyone{width:58px;align-content:center;gap:4px}.cw-everyone b{font-size:15px}
+.cw-orders{margin:0 var(--r) 0 var(--l);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;max-width:520px}
+.cw-orders p{flex:1;font-weight:600;line-height:1.2;text-wrap:balance}.cw-orders button{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cw-ui .cw-x{padding:0;width:48px;justify-content:center}.cw-x .cw-i{width:18px;height:18px}
+.cw-sqpin{width:32px;height:32px;margin:-32px 0 0 -16px;border-radius:50%;display:grid;place-items:center;color:var(--on-team);
+ background:radial-gradient(circle closest-side,var(--team) 76%,transparent 78%),conic-gradient(#fff calc(var(--v,1)*360deg),rgba(12,16,20,.6) 0);box-shadow:0 3px 7px rgba(10,14,18,.4)}
+.cw-sqpin .cw-i{width:17px;height:17px}
+.cw-sqpin.foe{color:#fff;border-radius:9px;background:linear-gradient(var(--foe),var(--foe)) center/26px 26px no-repeat,conic-gradient(#fff calc(var(--v,1)*360deg),rgba(12,16,20,.6) 0)}
+.cw-sqpin.on{box-shadow:0 0 0 4px rgba(255,255,255,.92),0 5px 12px rgba(10,14,18,.5)}
+.cw-flag svg{display:block;width:40px;height:56px;margin:-52px 0 0 -8px;animation:cw-drop .26s cubic-bezier(.3,1.5,.5,1)}
+@keyframes cw-drop{from{transform:translateY(-34px);opacity:0}}
+
 @media (orientation:landscape) and (max-height:520px){
  .cw-choose{display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:center;justify-items:center}
  .cw-choose .cw-stage{grid-column:1;grid-row:1/5;height:100%;order:0}.cw-choose h1{align-self:end;margin-bottom:12px}

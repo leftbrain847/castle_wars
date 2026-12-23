@@ -43,9 +43,11 @@ function frame(now) {
   if (state) {
     const s = state.map.size, a = view.project(-s / 2, 0, -s / 2);
     g.drawImage(paint, a.x, a.y, s * cam.k, s * cam.k * TILT);
-    state.advance?.(dt * ui.rate, g, view, cam);
+    state.advance(dt * ui.rate);
+    const u = state.units;
+    for (let i = 0; i < u.n; i++) if (u.kind[i]) { const p = view.project(u.x[i], u.y[i], u.z[i]); g.fillStyle = u.side[i] ? '#d8432f' : '#2f6fde'; g.fillRect(p.x - 1.5, p.y - 5, 3, 6); }
     ui.update(state, dt);
-    for (const o of ui.takeOrders()) { bench.orders.push(o); state.obey?.(o); }
+    for (const o of ui.takeOrders()) { bench.orders.push(o); state.obey(o); }
   }
   requestAnimationFrame(frame);
 }
