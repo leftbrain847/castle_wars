@@ -464,5 +464,5 @@ export function verdict(r) {
   if (r.lowestKeep < VERDICT.hardKeep) return 'hard';
   const safe = r.lowestKeep >= VERDICT.dullKeep, unhurt = r.squadsLost.us === 0;
   if (safe && unhurt) return 'too_easy';
-  return safe || unhurt || r.longestQuiet > VERDICT.dullQuietS ? 'dull' : 'fair';
+  return (safe && r.squadsLost.us < VERDICT.costly) || unhurt || r.longestQuiet > VERDICT.dullQuietS ? 'dull' : 'fair';
 }

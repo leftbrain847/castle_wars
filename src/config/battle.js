@@ -279,3 +279,6 @@ export const HOME_GUARD = Object.freeze({
   near: 45, // a squad this close to its own outer ring belongs to the guard
   out: 30,  // it goes for enemies this far outside the ring
 });
+
+// Most squads one side may lead at once, the player and every enemy alike.
+export const ARMY = Object.freeze({ squads: 12, withKeep: 18 });

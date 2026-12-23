@@ -30,3 +30,9 @@ test('a tap on the attack notice goes to the nearest enemy, or to where the next
 test('the heading asked for before founding is the one the camera then takes', () => {
   const v = createView(ridge), yaw = v.clearYaw(0, 0, VIEW.dist.start); v.goTo(0, 0, { dist: VIEW.dist.start, clear: true }); assert.equal(v.yaw, yaw); assert.equal(createView(flat).clearYaw(0, 0), VIEW.yaw);
 });
+test('asked to show a wall ring, the camera stands back until all of it is in the picture', () => {
+  for (const [w, h] of [[430, 932], [932, 430]]) for (const r of [15, 32, 45]) {
+    const v = createView(flat); v.goTo(0, 0, { dist: v.distFor(r, w, h) }); settle(v);
+    for (let a = 0; a < 6.3; a += 0.3) { const p = v.project(Math.sin(a) * r, 0, Math.cos(a) * r, w, h, {}); assert.ok(p.visible, `r ${r} at ${w}x${h}, angle ${a.toFixed(1)}`); }
+  }
+});
