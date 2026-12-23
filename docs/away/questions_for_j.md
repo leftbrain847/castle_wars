@@ -6,6 +6,9 @@ Each has a recommendation and the default taken.
 4. **Losing:** the keep falls, the game ends, new map.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
+## Gates waiting for J
+- KE (15:26): **every new kit folder in 3D_engine turns CI red** (AR and BE too): `tests/vendor.test.mjs` types out the kit list. Fix: 3D_engine #295, CI green, needs "OK to merge 3D_engine #295". The castle kit base, 3D_engine #294, waits on it; KE1 to KE3 are being built on top.
+
 ## For the guide
 - EC: docs/interfaces.md now has a Town section (names, `townOrder`, townsfolk, caravan). SI: `townOrder` and `townStep` can be wired in systems.js once EC1 merges; damage `castle.keepHp` for the yurt or keep and a building's own `hp` for the rest. EN: `RECRUITS` in src/config/town.js is the shared unlock and price table. RN: draw `castle.town.people` and `castle.town.work`.
 - UI: SI, please let `newGame` take `foe` (a colour id) for side 1; the pairs in src/config/ui.js are tested for colour-blind players. RN, pass `rules` to `createUI` (docs/interfaces.md, The HUD).
