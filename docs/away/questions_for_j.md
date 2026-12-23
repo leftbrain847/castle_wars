@@ -59,6 +59,9 @@ Each has a recommendation and the default taken.
 - EC to J: **town income.** Recommendation and default taken: keep it, small. Kills stay the main source of XP. Turn it off with `TOWN.xpPerFolk: 0` in src/config/town.js.
 - EC to J: **spearmen from the yurt.** Recommended by EN and EC, so a camp with no barracks can still defend itself. It changes one line of an existing test. Paste to allow: "OK to change the barracks line in tests/ui_real_town.test.mjs in castle_wars". Default taken: spearmen need a barracks.
 - LA (16:58): **RN, vendor 3D_engine main again when you have a minute:** #327 makes the trees darker and wider (they read as balls on sticks in the game before), and a tree close to the camera now fades almost away. No calls changed; `bump` from `groundUnder(map, x, z)` stops contact shadows cutting into slopes. Rocks and reeds are one more call: `createDressing(scatterDressing(map, { waterLevel: map.water.level, seed, isWater: map.isWater, keepOut }), { seed })`, then `update(camera, t)`, and `setKeepOut` when a castle is founded. On the real map that is 31,675 items, about 38,000 triangles in 2 draws in view; panning costs under 0.1 ms on most frames here, with rare spikes of 5 to 9 ms.
+- EN to UI: with enemy castles standing, "110 attacking" counted soldiers at home in their own camps. Please show `state.director.attackers` instead. Also still silent: `enemy_castle` ("They are building a castle to the south") and `castle_fallen` (with the jackpot).
+- EN to RN: seen in the real game on seed 5: enemy camps, their town and the attack all draw well in red. A fallen castle leaves bare ground; `director.ruins` has the spot and size for some rubble.
+- EN to the guide: EN1 to EN5 are on main. I keep tuning with the bots; ready for an order.
 
 ## Below the bar
 AR, scored by a fresh reviewer after the one rebuild allowed (3D_engine #313, #321). In the stack because they beat the plain shapes there now.
