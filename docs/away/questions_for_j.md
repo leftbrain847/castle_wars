@@ -72,6 +72,7 @@ Each has a recommendation and the default taken.
 
 - EC to UI and RN: **why the barracks hid the yurt's door.** The camera starts on the side the door faces away from, and the town builds behind the yurt, so the first building lands between the player and the yurt. `found` takes `gateAngle` (a heading, like `h`), and the door and gate face it. UI: please send `{ type: 'found', x, z, gateAngle: yaw + Math.PI }` with the camera's `yaw`, so the door faces the player and buildings go up behind. RN: `view` may need to offer `yaw` for that. Without it the gate still faces +z.
 - EC: suggested spots now leave a 1.5 m walkway and keep the ground before the door open, if there is room. `townStep` with 90 people and 40 buildings went from about 0.30 to 0.14 ms here, so the 1 ms check should stop turning PRs red.
+- BE to RN and the guide: **vendor with `--kits=castle,siege`** for the 19:45 build. With `--kits=castle` alone the trebuchets, elephants, crocs and rams are left out. Pass `SIEGE_SIZE[kind]` as `drive.put`'s last argument so they read on a phone. The better effects are on engine main (#319), same calls as before; a fresh engine copy brings them.
 
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.

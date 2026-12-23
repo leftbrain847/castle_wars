@@ -65,3 +65,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 17:04 | UI | castle_wars #72 | expand and move use what the town knows
 17:14 | UI | castle_wars #81 | HUD: second reviewer's findings fixed
 17:24 | AR | status | AR1 to AR5 built. #313, #321, #324 green on today's main, waiting only for 3D_engine #295
+15:56 | BE | 3D_engine #317 | a battle sim's units played on the siege kinds
+17:01 | BE | 3D_engine #319 | battle effects, second round: arrows, boulders, debris, fire, smoke
