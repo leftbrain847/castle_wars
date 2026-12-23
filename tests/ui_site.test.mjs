@@ -32,6 +32,7 @@ test('a strong small spot says both what it gives and what it costs', () => {
 test('missing fields give no row, no water gives a row, a refusal gives its reason', () => {
   assert.deepEqual(siteRows({ ok: true, height: 2 }).map((r) => r.id), ['height']);
   assert.equal(siteRows({ ok: true, water: Infinity })[0].word, 'None near');
+  assert.equal(siteVerdict({ ok: true }), 'Plant the yurt here?', 'no facts, no claims');
   assert.equal(siteVerdict({ ok: false, why: 'That is open water.' }), 'That is open water.');
 });
 test('the search finds good spots, spread out, a few each frame', () => {
