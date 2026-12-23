@@ -27,7 +27,7 @@ export const UI = {
     },
   },
 
-  status: { soonS: 25, toastS: 3.2, sizes: { small: 'small', medium: 'medium', large: 'large' } },
+  status: { thereM: 22, soonS: 25, toastS: 3.2, sizes: { small: 'small', medium: 'medium', large: 'large' } },
 
   build: {
     tabs: [['town', 'Town'], ['walls', 'Walls'], ['army', 'Army']],
@@ -54,6 +54,7 @@ export const UI = {
       crowded: ['Crowded', 'Building is slow and trouble comes more often. Push the wall out, or move.'],
       full: ['Full', 'No room for recruits, and nobody else will come. Push the wall out, or move.'],
     },
+    homeless: ['Short of homes', 'Build tents or houses, or push the wall out to make room for them.'],
     nudgeAt: ['crowded', 'full'], // say so once, each time the town gets this bad
     nudge: { crowded: 'The town is getting crowded. Tap the people count to expand or move.', full: 'The town is full. Tap the people count to expand or move.' },
     caravan: { pack: 'Loading the carts', walk: 'On the road', unpack: 'Setting up camp' },

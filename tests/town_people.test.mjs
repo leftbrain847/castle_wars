@@ -4,7 +4,7 @@ import { addPeople, peopleStep, removePeople } from '../src/town/people.js';
 import { townOrder, townStep } from '../src/town/index.js';
 import { solid } from '../src/town/util.js';
 import { BUILDINGS, TOWN, WALLS } from '../src/config/town.js';
-import { addEnemies, run, townGame } from './town_help.mjs';
+import { addEnemies, fakeMap, run, townGame } from './town_help.mjs';
 
 const order = (s, kind) => townOrder(s, { type: 'build', castle: s.castles[0].id, kind, placed: false });
 
@@ -170,4 +170,15 @@ test('in a wide town only the side under attack takes shelter', () => {
   for (let i = 0; i < 100; i++) peopleStep(s, c, 0.1);
   assert.ok(c.town.work[0].done > before, 'the far side should keep building');
   assert.ok(!c.town.people.some((p) => p.act === 'hammer' && Math.hypot(p.x, p.z + 62) < TOWN.folk.flee));
+});
+test('townsfolk keep out of a lake inside the walls and still build the wall over it', () => {
+  const s = townGame({ xp: 10000, map: fakeMap({ water: (x, z) => Math.hypot(x - 14, z - 3) < 6 }) });
+  const c = s.castles[0];
+  for (const kind of ['stakes', 'barracks', 'tent', 'tent']) assert.ok(order(s, kind).ok, kind);
+  for (let i = 0; i < 2400; i++) {
+    run(s, 0.1);
+    for (const p of c.town.people) assert.ok(!s.map.isWater(p.x, p.z), `${p.act} in the lake at ${s.t}`);
+  }
+  assert.equal(c.rings[0].wall, 'stakes');
+  assert.ok(c.buildings.every((b) => b.done >= 1));
 });

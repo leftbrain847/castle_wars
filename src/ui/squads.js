@@ -3,7 +3,7 @@ import { UI } from '../config/ui.js';
 import { ACT } from '../sim/state.js';
 import { h, s, text, show, flag as cls, setVar } from './dom.js';
 import { icon } from './icons.js';
-import { DOING, doing, fightingSquads, kindName, pickPin, spreadFlags, squadName, strength } from './squad_logic.js';
+import { DOING, SIGN, cardNames, doing, fightingSquads, kindName, pickPin, spreadFlags, squadName, strength } from './squad_logic.js';
 
 const C = UI.squads, ATTACKS = new Set([ACT.attack, ACT.shoot]);
 
@@ -35,11 +35,11 @@ export function squadLayer({ root, view, marks, order, onPick = () => {} }) {
     if (home) send(home.x, home.z, 'fall_back');
   }
   function card(q) {
-    const c = { count: h('b', { class: 'cw-num' }), now: h('span') };
+    const c = { count: h('b', { class: 'cw-num' }), now: h('span'), sign: h('i', { class: 'cw-sign' }), act: '' };
     c.el = h('button', {
       class: 'cw-squad', type: 'button', 'aria-pressed': 'false',
       onclick: () => { const sq = state.squads.find((k) => k.id === q.id); if (marks.selected === q.id && sq) view.lookAt(sq.x, sq.z); else pick(q.id); },
-    }, icon(kindName(q.kind)), c.count, c.now, h('span', { class: 'cw-bar' }, h('i')));
+    }, icon(kindName(q.kind)), c.count, c.now, h('span', { class: 'cw-bar' }, h('i')), c.sign);
     return c;
   }
   function pin(q) {
@@ -59,22 +59,23 @@ export function squadLayer({ root, view, marks, order, onPick = () => {} }) {
 
   function refresh() {
     fightingSquads(state.units, ATTACKS, fighting);
-    const live = new Set(), own = mine();
+    const live = new Set(), own = mine(), names = cardNames(own);
     if (marks.selected >= 0 && !own.some((q) => q.id === marks.selected)) clear();
     for (const q of own) {
       live.add(q.id);
       let c = cards.get(q.id);
       if (!c) { cards.set(q.id, (c = card(q))); strip.append(c.el); }
       const act = doing(q, fighting.has(q.id)), on = marks.all || q.id === marks.selected;
-      text(c.count, q.n); text(c.now, act === 'hold' ? squadName(q) : DOING[act]); setVar(c.el, '--v', strength(q).toFixed(2));
+      text(c.count, q.n); text(c.now, names.get(q.id));
+      if (c.act !== act) { c.act = act; c.sign.replaceChildren(...(SIGN[act] ? [icon(SIGN[act])] : [])); } setVar(c.el, '--v', strength(q).toFixed(2));
       cls(c.el, 'on', on); cls(c.el, 'hurt', act === 'broken'); cls(c.el, 'fight', act === 'fight');
-      c.el.setAttribute('aria-pressed', on); c.el.setAttribute('aria-label', `${squadName(q)}, ${q.n} of ${q.size}, ${DOING[act].toLowerCase()}`);
+      c.el.setAttribute('aria-pressed', on); c.el.setAttribute('aria-label', `${names.get(q.id)}, ${q.n} of ${q.size}, ${DOING[act].toLowerCase()}`);
     }
     drop(cards, live);
     show(all, own.length > 1); cls(all, 'on', marks.all); all.setAttribute('aria-pressed', marks.all);
     const sel = chosen();
     show(bar, sel.length);
-    if (sel.length) text(what, marks.all ? 'Everyone: tap where they should go' : `${squadName(sel[0])}: tap where they should go`);
+    if (sel.length) text(what, marks.all ? 'Everyone: tap where they should go' : `${names.get(sel[0].id)}: tap where they should go`);
   }
 
   return {

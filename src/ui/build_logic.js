@@ -1,6 +1,6 @@
 // Turns the town's build and recruit lists into rows for the sheet. Pure: no DOM.
 import { UI } from '../config/ui.js';
-import { BUILDINGS } from '../config/town.js';
+import { BUILDINGS, RECRUITS } from '../config/town.js';
 import { reason } from './words.js';
 
 const C = UI.build;
@@ -11,7 +11,8 @@ const row = (o, group, xp) => {
   const code = o.reason ?? o.why, ok = o.ok !== false && !poor;
   // "Not enough XP" is said by the price itself; anything else that is in the way is said in words.
   const blocked = o.ok === false && !(poor && (!code || ['xp', 'cost', 'no_xp', 'too_few_xp'].includes(code) || /^not enough xp/i.test(code)));
-  return { kind: o.kind, name: o.name ?? o.kind, cost, group, ok, poor, short: poor && !blocked ? Math.ceil(cost - xp) : 0, placed: group !== 'army' && !!C.placed[o.spot ?? BUILDINGS[o.kind]?.spot], line: blocked ? reason(code) : (o.what ?? C.what[o.kind] ?? '') };
+  const men = group === 'army' ? RECRUITS[o.kind]?.squad ?? 1 : 1;
+  return { kind: o.kind, name: (o.name ?? o.kind) + (men > 1 ? ` × ${men}` : ''), cost, group, ok, poor, short: poor && !blocked ? Math.ceil(cost - xp) : 0, placed: group !== 'army' && !!C.placed[o.spot ?? BUILDINGS[o.kind]?.spot], line: blocked ? reason(code) : (o.what ?? C.what[o.kind] ?? '') };
 };
 
 /** { town: [...], walls: [...], army: [...] }, what you can afford now first, otherwise in the town's own order. */

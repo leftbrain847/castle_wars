@@ -37,7 +37,7 @@ export function minimap({ root, view }) {
       const paint = state.sides.map((s) => colorById(s.color).hex), color = (id) => paint[state.sides.findIndex((s) => s.id === id)] ?? '#ffffff';
       for (const c of state.castles) dot(c.x, c.z, 4.4 * dpr, color(c.side), true);
       if (state.caravan) dot(state.caravan.x, state.caravan.z, 3.4 * dpr, color(0), true);
-      for (const q of state.squads) if (q.n > 0) dot(q.x, q.z, 2.6 * dpr, color(q.side), false);
+      for (const q of state.squads) if (q.n > 0) dot(q.x, q.z, (q.side ? 3.6 : 2.6) * dpr, color(q.side), false);
       const f = view.focus(), [a, b] = toMap(map, f.x, f.z, px);
       g.beginPath(); g.arc(a, b, Math.max(5 * dpr, (f.r / map.size) * px), 0, Math.PI * 2); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.6 * dpr; g.stroke();
     },

@@ -123,25 +123,27 @@ function enemiesBite(state, side, dt) {
 }
 
 // Moves a person towards (x, z); true once there. `busy` is what they do on arrival.
-function stride(p, x, z, dt, busy) {
+// They stop at the water's edge rather than cut a corner through it.
+function stride(map, p, x, z, dt, busy) {
   const d = dist(p.x, p.z, x, z);
   const reach = TOWN.folk.hurry * dt;
   const there = d <= reach;
   if (d > 1e-6) p.h = Math.atan2(x - p.x, z - p.z);
-  p.x = there ? x : p.x + ((x - p.x) / d) * reach;
-  p.z = there ? z : p.z + ((z - p.z) / d) * reach;
-  p.speed = Math.min(d, reach) / dt;
-  const act = there && d < 0.01 ? busy : 'walk';
+  const nx = there ? x : p.x + ((x - p.x) / d) * reach, nz = there ? z : p.z + ((z - p.z) / d) * reach;
+  const held = map.isWater(nx, nz) && !map.isWater(p.x, p.z);
+  if (!held) { p.x = nx; p.z = nz; }
+  p.speed = held ? 0 : Math.min(d, reach) / dt;
+  const act = held ? 'idle' : there && d < 0.01 ? busy : 'walk';
   p.actT = p.act === act ? p.actT + dt : 0;
   p.act = act;
-  return there;
+  return there && !held;
 }
 
-function crowdTheCarts(c, people, dt) {
+function crowdTheCarts(map, c, people, dt) {
   for (let j = 0; j < people.length; j++) {
     const cart = c.carts[j % c.carts.length];
     const a = j * 2.4; // spreads them round the cart
-    stride(people[j], cart.x + Math.sin(a) * 1.8, cart.z + Math.cos(a) * 1.8, dt, 'carry');
+    stride(map, people[j], cart.x + Math.sin(a) * 1.8, cart.z + Math.cos(a) * 1.8, dt, 'carry');
   }
 }
 
@@ -152,7 +154,7 @@ function walkAlongside(state, c, people, s, dt) {
   for (let j = 0; j < people.length; j++) {
     const p = people[j];
     const along = s - ((Math.floor(j / 2) + 0.5) * train) / perFile;
-    if (along <= 0) { stride(p, p.x, p.z, dt, 'idle'); continue; } // not their turn to set off
+    if (along <= 0) { stride(state.map, p, p.x, p.z, dt, 'idle'); continue; } // not their turn to set off
     pointAt(c.path, along + 0.5, ahead);
     pointAt(c.path, along - 0.5, at);
     const h = Math.atan2(ahead.x - at.x, ahead.z - at.z);
@@ -160,7 +162,7 @@ function walkAlongside(state, c, people, s, dt) {
     pointAt(c.path, along, at);
     const x = at.x + Math.cos(h) * out, z = at.z - Math.sin(h) * out;
     const wet = state.map.isWater(x, z);
-    stride(p, wet ? at.x : x, wet ? at.z : z, dt, 'idle');
+    stride(state.map, p, wet ? at.x : x, wet ? at.z : z, dt, 'idle');
   }
 }
 
@@ -211,7 +213,7 @@ function walk(state, castle, c, dt) {
 }
 
 function pack(state, castle, c, dt) {
-  crowdTheCarts(c, castle.town.people, dt);
+  crowdTheCarts(state.map, c, castle.town.people, dt);
   if (c.t < MOVE.packSec) return;
   c.back = stripStone(state, castle, c);
   c.phase = 'walk';
@@ -222,7 +224,7 @@ function unpack(state, castle, c, dt) {
   const people = castle.town.people;
   for (let j = 0; j < people.length; j++) {
     const a = j * 2.4, r = TOWN.startRing * (0.35 + 0.5 * ((j % 5) / 4));
-    stride(people[j], c.toX + Math.sin(a) * r, c.toZ + Math.cos(a) * r, dt, 'carry');
+    stride(state.map, people[j], c.toX + Math.sin(a) * r, c.toZ + Math.cos(a) * r, dt, 'carry');
   }
   if (c.t < MOVE.unpackSec) return;
   castle.rings = [makeRing(TOWN.startRing, [goodGate(state.map, castle, TOWN.startRing, c.gate)])];
