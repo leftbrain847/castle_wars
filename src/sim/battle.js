@@ -7,6 +7,8 @@ import { actUnits, resolveDamage } from './fight.js';
 import { pushApart } from './move.js';
 import { stepShots } from './shots.js';
 import { stepStones } from './siege.js';
+import { bridges } from './moat.js';
+import { spawnCrocs } from './crocs.js';
 
 export { setFlag } from './squads.js';
 
@@ -22,8 +24,10 @@ function dropEmpty(state) {
 
 export function battleStep(state, dt) {
   syncRings(state);
+  spawnCrocs(state);
   beginStep(state);
   if (dropEmpty(state)) beginStep(state);
+  bridges(state, dt);
   updateMorale(state, dt);
   updateSquads(state, dt);
   const waiting = actUnits(state, dt);
