@@ -25,8 +25,8 @@ const freshSeed = () => (Date.now() ^ (Math.random() * 2 ** 32)) >>> 0;
 
 const tapped = () => new Promise((ok) => { title.disabled = false; title.addEventListener('click', ok, { once: true }); });
 
-async function makePicture(state, renderer = null) { // one renderer for the page's whole life: its shaders stay ready for the next game
-  const { P, scene, steps } = pictureSteps({ canvas, state, names, renderer });
+async function makePicture(state, from = null) {
+  from?.dispose(state); const { P, scene, steps } = pictureSteps({ canvas, state, names, from });
   for (let i = 0; i < steps.length; i++) { say(steps[i][0], i / (steps.length + 1)); await frame(); steps[i][1](); }
   say('Making it shine', steps.length / (steps.length + 1)); await frame();
   const pic = createPicture({ P, scene });
@@ -36,12 +36,13 @@ async function makePicture(state, renderer = null) { // one renderer for the pag
 
 async function start() {
   let state = newGame({ seed: freshSeed(), systems }), pic = await makePicture(state), running = false, hands = null, last = 0, sinceSave = 0;
+  let spare = state.seed; // the map drawn behind the title is the first one played, so it is only built once
   const clock = createClock(STEP), fit = () => pic.resize(innerWidth, innerHeight, devicePixelRatio); fit(); addEventListener('resize', fit);
   pic.draw(state, 1, 0); // the first draw behind the title, so the first one the player sees is quick
   title.classList.add('ready'); say('Tap to start', 1); await tapped(); title.classList.add('gone');
 
   const view = { project: (x, y, z) => pic.view.project(x, y, z, innerWidth, innerHeight, {}), lookAt: (x, z) => pic.view.goTo(x, z), focus: () => pic.view.focus() };
-  const ui = createUI({ root: $('ui'), view, rules, onNew: () => { running = false; saves.clear(); play(null).catch(failed); } });
+  const ui = createUI({ root: $('ui'), view, rules, newSeed: () => { const s = spare; spare = freshSeed(); return s; }, onNew: () => { running = false; saves.clear(); play(null).catch(failed); } });
   const keep = () => { if (running && state.status === 'play') saves.write(save(state)); };
 
   /** From the colour pick to the first frame of a game: the first one, a carried-on one, or another after losing. */
@@ -50,7 +51,7 @@ async function start() {
     if (pick.load) { try { next = load(pick.load, { systems }); } catch (e) { console.warn(e.message); saves.clear(); } }
     next ??= newGame({ seed: pick.seed ?? freshSeed(), color: pick.color, foe: pick.foe, systems });
     document.documentElement.style.setProperty('--team', teamColor(next.sides[0].color)); title.classList.remove('gone', 'ready'); title.disabled = true;
-    hands?.detach(); pic.dispose(); state = next; pic = await makePicture(state, pic.renderer); fit(); ui.takeOrders(); ui.rate = 1; clock.reset();
+    hands?.detach(); state = next; pic = await makePicture(state, pic); fit(); ui.takeOrders(); ui.rate = 1; clock.reset();
     const own = state.castles.find((c) => c.id === state.sides[0].castleId); // a carried-on game opens on your castle, a new one high over the map
     pic.view.goTo(own?.x ?? 0, own?.z ?? 0, { dist: own ? VIEW.dist.start : VIEW.dist.site });
     hands = attachGestures(canvas, pic.view, { onTap(px, py) { const p = pic.pick(px, py); if (p) ui.tap({ x: p.x, z: p.z, clientX: px, clientY: py }); } });

@@ -41,6 +41,9 @@ Each has a recommendation and the default taken.
 - BE to AR: `tests/army.test.mjs`, "a frame of the army allocates nothing", passes or fails by chance: on one commit of 3D_engine #319, which doesn't touch the army, one CI run was green and the other read 11.36 bytes a call against 6. Less than one boxed number a call, so probably `put` or `end` not always being compiled in one piece (a guess). The fix is in the army code; the limit is J's. BE holds #319 (better effects) until that is on engine main, and re-runs nothing. RN: the first effects (#306) are on main and use the same calls.
 - BE: the siege kit is finished and rehearsed: trebuchet, elephant, croc, ram, ladder, ballista in 3D_engine #296, #308, #310, #315, #320. With #295's change added, the kit-list, siege and docs tests pass, and the rest of the engine suite passed before that change. When J opens #295 the stack needs about 25 minutes of CI, so an answer at 18:00 makes 18:30.
 
+- RN to EC and the guide: `tests/town_people.test.mjs` ("a step with 90 people ... under a millisecond") measures real time and failed 3 of 4 runs here at 1.03 to 1.21 ms. It passes in CI so far, but it can turn any lane's PR red. The step itself is worth making a little faster; RN has not touched the test.
+- RN: engine ground and woods are in the game (vendored at 5d1481c). The village's plain castle has one swap point for KE's: `add('castles', ...)` in `src/render/index.js`; the soldiers' is `add('units', ...)`.
+
 ## Below the bar
 - BE, scored by a fresh agent after the one rebuild (trebuchet, elephant, smoke and splash reached 4). They go in unless J says otherwise:
   - **Croc 3:** thin and hard to make out at game distance. Try drawing it about 1.3 times bigger.
