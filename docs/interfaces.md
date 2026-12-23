@@ -76,7 +76,7 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 | `ui.tap({ x, z, clientX, clientY })` | a tap on the ground (not a drag, pinch or turn) |
 | `ui.marks` | read each frame: what to draw on the ground (below) |
 
-`view` (RN supplies): `project(x, y, z) -> { x, y, visible }` in CSS pixels, `lookAt(x, z)`, `focus() -> { x, z, r }` (what the camera is over, for the minimap).
+`view` (RN supplies): `project(x, y, z) -> { x, y, visible }` in CSS pixels, `lookAt(x, z, { r }?)` (with `r`, also pull back until a circle of `r` metres fits), `focus() -> { x, z, r }` (what the camera is over, for the minimap).
 
 `rules` (RN passes them in): the read-only questions the HUD may ask, by name: `{ siteReport, ...town exports, save }`, that is MG's `siteReport`, everything `src/town/index.js` exports, and SI's `save`. One that is missing just hides what needs it.
 
@@ -104,7 +104,7 @@ Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 
 ## The enemy (lane EN): what others read
 Numbers in `src/config/enemy.js`. One enemy side owns the attacks and every enemy castle.
-- **`state.director`:** `nextAt` and `size` (`'small' | 'large'`) of the next attack; `attack` (`'none' | 'small' | 'large'`) while one is on; `wave`, attacks so far; `ruins`, the last fallen castles as `{ x, z, stage, r, t }`, to draw rubble.
+- **`state.director`:** `nextAt` and `size` (`'small' | 'large'`) of the next attack; `attack` (`'none' | 'small' | 'large'`) while one is on; `attackers`, soldiers in it (garrisons at home left out); `wave`, attacks so far; `ruins`, the last fallen castles as `{ x, z, stage, r, t }`, to draw rubble.
 - **Events:** `attack_coming { x, z, size, wave, inSeconds }`, `attack_started`, `attack_over`, `enemy_castle { x, z, castle }` when one goes up, `castle_fallen { x, z, castle, side, jackpot }`. The jackpot is already paid.
 - **Enemy castles** are ordinary entries in `state.castles` with `side` 1: they build with the town's own rules and prices, and never pass the player's stage. A fallen one is removed from the list in the same step as its event.
 - `playGame` in `src/enemy/bots.js` plays whole games with no screen; `node scripts/bot_report.mjs` compares starts.

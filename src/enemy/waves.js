@@ -181,9 +181,12 @@ function look(state, wave) {
       x += u.x[k]; z += u.z[k]; count += 1;
     }
     if (!count || !state.squads.some((q) => q.id === s.id)) wave.squads.splice(i, 1);
-    else { s.px = x / count; s.pz = z / count; }
+    else { s.px = x / count; s.pz = z / count; s.n = count; }
   }
 }
+
+/** Soldiers in the attacks now on, without the garrisons at home: what the player should be told about. */
+export const attackers = (d) => d.waves.reduce((sum, wave) => sum + wave.squads.reduce((n, s) => n + (s.n ?? 0), 0), 0);
 
 function retreatBroken(state, side, wave, orders) {
   for (const s of wave.squads) {
