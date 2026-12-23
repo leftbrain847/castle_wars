@@ -1,6 +1,6 @@
 // Turning XP into a squad, and keeping each side's unlock list true to its buildings.
 import { BUILDINGS, MUSTER, RECRUITS, TOWN, WALLS } from '../config/town.js';
-import { missing, no, ok, outerRing, pay, sideOf } from './util.js';
+import { finished, missing, no, ok, outerRing, pay, sideOf } from './util.js';
 import { crowding } from './crowd.js';
 
 const KINDS_HERE = Object.keys(RECRUITS);
@@ -20,8 +20,17 @@ const needName = (n) => {
   return (BUILDINGS[n]?.name ?? n).toLowerCase();
 };
 
+/** Squads this side has standing, and how many its town can keep: { squads, limit }. */
+export function armySize(state, castle) {
+  const { base, peoplePerSquad, most, mostWithKeep } = MUSTER.army;
+  let squads = 0;
+  for (const q of state.squads) if (q.side === castle.side && q.n > 0) squads++;
+  const fed = base + Math.floor(castle.town.people.length / peoplePerSquad);
+  return { squads, limit: Math.min(fed, finished(castle, 'keep') ? mostWithKeep : most) };
+}
+
 // Why this kind can't be had right now: { reason, why }, or null when it can.
-function blocker(side, castle, kind) {
+function blocker(state, side, castle, kind) {
   const { from, needs = [], cost } = RECRUITS[kind];
   const block = (reason, why = MUSTER.why[reason]) => ({ reason, why });
   if (castle.town.away) return block('moving');
@@ -31,6 +40,10 @@ function blocker(side, castle, kind) {
     return block('locked', `Needs ${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`);
   }
   if (!allowed(side, kind)) return block('locked', 'Not yet unlocked');
+  if (side.isPlayer) {
+    const { squads, limit } = armySize(state, castle);
+    if (squads >= limit) return block('army_full');
+  }
   if (!crowding(castle).canRecruit) return block('full');
   if (side.xp < cost) return block('xp');
   return null;
@@ -41,7 +54,7 @@ export function recruitOptions(state, castle) {
   if (!side) return [];
   return KINDS_HERE.map((kind) => {
     const { name, what, cost } = RECRUITS[kind];
-    const stop = blocker(side, castle, kind);
+    const stop = blocker(state, side, castle, kind);
     return { kind, name, what, cost, group: 'army', ok: !stop, why: stop?.why ?? '' };
   });
 }
@@ -51,7 +64,7 @@ export function recruit(state, castle, kind) {
   if (typeof kind !== 'string' || !Object.hasOwn(RECRUITS, kind)) return no('unknown_kind');
   const side = sideOf(state, castle);
   if (!side) return no('no_side');
-  const stop = blocker(side, castle, kind);
+  const stop = blocker(state, side, castle, kind);
   if (stop) return no(stop.reason);
   const spot = musterSpot(state, castle, trainer(castle, kind));
   if (!spot) return no('no_ground');

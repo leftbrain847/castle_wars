@@ -57,7 +57,9 @@ export const MUSTER = {
   out: 5,           // metres beyond the outer wall (and its moat)
   turn: 0.3,        // radians to try either side of a gate whose ground is wet
   tries: 10,
-  why: { full: 'The town is full', xp: 'Not enough XP', moving: 'The town is on the move' },
+  // How many squads a town can keep: more people, more squads. The enemy has its own ceiling in enemy.js.
+  army: { base: 4, peoplePerSquad: 6, most: 12, mostWithKeep: 18 },
+  why: { army_full: 'As many squads as this town can feed. More people, more squads.', full: 'The town is full', xp: 'Not enough XP', moving: 'The town is on the move' },
 };
 
 export const TOWN = {
