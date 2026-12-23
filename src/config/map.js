@@ -85,3 +85,35 @@ export const SITES = {
     weight: { fair: 0.6, strong: 0.4 },
   },
 };
+
+// Judging a spot for a castle (src/map/site.js). Metres, square metres, shares 0..1.
+export const SITE = {
+  step: 4,             // spacing of the judging grid, a multiple of MAP.cell
+  edge: 32,            // a castle's centre keeps this far from the map's edge
+  maxSlope: 0.25,      // at the centre; no looser than the town's and the sim's founding limits
+  levelSlope: 0.32,    // ground counted as room, as TOWN.maxSlope
+  band: 3,             // height up or down that still counts as the same ground
+  startRing: 15,       // as TOWN.startRing
+  minFlat: 0.6,        // share of the starting ring that must be level and joined to the spot
+  roomRadius: 60,
+  forestRadius: 30,
+  around: { rings: [70, 95, 120], samples: 16 }, // where "the land around" is measured
+  ways: {
+    most: 12,          // "open all round"
+    drop: 2,           // ground this far below the spot is off its height
+    reach: 150,        // ground at this height that runs further, or covers more than `area`, is open land
+    area: 24000,
+    width: 28,         // a way down longer than this counts as more than one
+    rays: 24,          // on open land, directions tried from `from` to `to` metres out
+    from: 16,
+    to: 56,
+  },
+  score: {
+    weight: { height: 0.4, water: 0.25, ways: 0.25, room: 0.1 },
+    height: [1, 15],   // metres up: worth nothing, worth everything
+    water: [25, 150],  // metres away: worth everything, worth nothing
+    room: [700, 2200], // enough for a town; more adds nothing
+    sprawl: [3500, 9000], sprawlCost: 0.12, // wide ground is harder to hold
+    squeeze: 0.7,        // lost by a spot whose starting ring hangs off its ground, at the most
+  },
+};
