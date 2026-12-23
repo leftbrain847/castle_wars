@@ -83,7 +83,7 @@ export const PICTURE = {
 // Battle effects by the sim's event: dust and smoke are amounts, chips is what flies ('stone', 'wood' or 'earth') with a
 // power, size scales the puffs, up is metres over the ground.
 export const EFFECTS = {
-  engine: { arrow: { length: 1.5, shaft: 0.07, head: [0.16, 0.34], fletch: [0.24, 0.4], streak: 1.6, streakAlpha: 0.32, bury: 0.32 } }, // bigger than life, to be seen from a phone's distance
+  engine: { arrow: { length: 1.35, shaft: 0.036, head: [0.07, 0.2], fletch: [0.11, 0.3] } }, // a little over life size, to be seen from a phone's distance
   events: {
     clash: { dust: 0.35, size: 0.55 }, death: { dust: 0.8, size: 0.8 }, trample: { dust: 1, size: 1 }, charge: { dust: 1.2, size: 1.1 },
     founded: { dust: 2.5, size: 2.2 }, built: { dust: 1.6, size: 1.4 }, recruited: { dust: 0.6, size: 1 },
