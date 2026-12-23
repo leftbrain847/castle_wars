@@ -13,6 +13,7 @@ const BODY = {
   elephant: { move: 0.6, turn: 0.25, alive: true, roll: 1.45, lift: 0.9, blob: [2.3, 3.4] },
   trebuchet: { move: 0, turn: 0.08, roll: 0.45, lift: 0, blob: [2.6, 3.8] },
   ram: { move: 1, turn: 0.08, roll: 0.45, lift: 0, blob: [2.2, 3.9] },
+  cart: { move: 0, turn: 0.25, roll: 1.2, lift: 0.2, blob: [1.5, 2.6] },
   croc: { move: 0.5, turn: 0.2, alive: true, roll: Math.PI, lift: 0.3, blob: null, floats: true },
 };
 
@@ -68,7 +69,7 @@ export function createUnits({ kindNames, actNames, sides, C, plastic, shadow = S
     return r;
   };
   // by the sim's kind number; 'none' is an empty slot and is never drawn
-  const known = ['spear', 'sword', 'archer', 'cavalry', 'trebuchet', 'elephant', 'ram', 'captain', 'croc', 'worker', 'townsfolk'];
+  const known = ['spear', 'sword', 'archer', 'cavalry', 'trebuchet', 'elephant', 'ram', 'captain', 'croc', 'worker', 'townsfolk', 'cart'];
   const byKind = kindNames.map((k) => (k === 'none' ? null : record(known.includes(k) ? k : 'sword')));
   const records = [...made.values()];
 
