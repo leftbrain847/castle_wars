@@ -52,7 +52,7 @@ export function createPicture({ P, scene }) {
   const { renderer, camera, view } = P, eye = { ex: 0, ey: 0, ez: 0, tx: 0, ty: 0, tz: 0 }, focus = { x: 0, y: 0, z: 0 };
   const n = P.blend.cap, out = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), h: new Float32Array(n) };
   const near = { x: new Float32Array(FOLK.cap), y: new Float32Array(FOLK.cap), z: new Float32Array(FOLK.cap), h: new Float32Array(FOLK.cap) };
-  let w = 1, h = 1, t = 0, first = true;
+  let w = 1, h = 1, t = 0, first = true; // the first draw of every game happens behind the title: shaders of a picture that was cleared away are gone
   const place = () => {
     view.eye(eye); camera.position.set(eye.ex, eye.ey, eye.ez); camera.lookAt(eye.tx, eye.ty, eye.tz); camera.updateMatrixWorld();
     focus.x = eye.tx; focus.y = eye.ty; focus.z = eye.tz;
@@ -73,6 +73,7 @@ export function createPicture({ P, scene }) {
       P.land.update(camera, t); P.trees.update(focus, camera, dt, state.squads); P.light.update(focus, view.dist);
       P.folkBlend.at(alpha, dt, near); P.units.draw(out, state.units.n, state.units, near, P.folk.slots, dt, camera, h * renderer.getPixelRatio());
       P.castles.frame(camera, dt); P.effects.update(state.shots, alpha, dt, state.units);
+      if (first) { P.effects.prime(focus.x, focus.z); P.effects.update({ n: 1, kind: [1], side: [0], x: [focus.x], y: [focus.y], z: [focus.z], vx: [0], vy: [1], vz: [0] }, 0, 0.001, null); }
       P.rings.update(marks, state.squads, BUILDINGS, t);
       renderer.render(scene, camera);
       if (first) { first = false; P.castles.update(state); } // the tent behind the title has done its work

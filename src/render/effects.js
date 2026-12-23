@@ -21,6 +21,8 @@ export function createEffects({ map, sides }) {
       if (E.smoke) { at.size = E.size; at.amount = E.smoke; fx.smoke(e.x, y + (E.up ?? 1), e.z, at); }
       if (E.chips) { at.kind = E.chips; at.power = E.power ?? 1; at.groundY = y; fx.impact(e.x, y + (E.up ?? 0.3), e.z, at); }
     },
+    /** One of everything, thrown behind the title, so the first clash of the game finds its shaders ready. It has faded by the time anyone looks. */
+    prime(x, z) { const y = map.height(x, z); for (const kind of ['stone', 'wood', 'earth']) { at.kind = kind; at.power = 1; at.size = 0.5; at.groundY = y; fx.impact(x, y + 1, z, at); } at.amount = 1; fx.dust(x, y, z, at); fx.smoke(x, y, z, at); fx.splash(x, y, z, at); fx.trail(x, y, z, at); fx.shots.stuck(x, y - 3, z, 0, -1, 0.2, 0); },
     /** alpha: how far from the last sim step to the next. units: the sim's; a few running feet raise dust. */
     update(shots, alpha, dt, units) {
       const S = fx.shots, ahead = Math.max(0, Math.min(1, alpha)) * SIM_STEP, n = shots?.n ?? 0; S.begin();

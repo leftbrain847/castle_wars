@@ -1,7 +1,7 @@
 {
   "engine": "3d_engine",
   "version": "0.50.0",
-  "commit": "85491c0cb1b9bd26764cfba346ec22067e24930d",
+  "commit": "dc34c7d978f523e68b126994a484ccfb40ef5242",
   "branch": "tryout",
   "dirty": false,
   "kits": [
@@ -16,7 +16,7 @@
     "street_1924"
   ],
   "files": {
-    "README.md": "a7012f631b2776534e0439db0069aa9a35ff3c276fcb29aea456bb2bf784bb06",
+    "README.md": "75a1253f20bcae852f275851de70af52d3e3c2ef5c2757edf2bef5bf8bf80ebf",
     "acts.js": "600b0bd23d862c829949589f8549ad9be4b2deb0642f5bbbce404dc57929221b",
     "acts_climb.js": "668e903ccaa505ad850c716e564c28703c94ae0fd59b44e86ff517bd71e25e7e",
     "acts_duty.js": "6b32074c5a32540eb7c14f958c2b91c361dc58349896aea7d7bda1fc23e31217",

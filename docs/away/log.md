@@ -46,7 +46,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:58 | MG | castle_wars (paths) | re-planning after a wall falls takes about half the time
 16:55 | LA | 3D_engine #327 | trees and rocks round two after a fresh review
 17:05 | KE | status | KE1 to KE5 built, scored, defects fixed; everything left is behind the 3D_engine #295 gate. On wake-ups, ready to land.
-17:10 | EN | castle_wars (attackers) | a count of soldiers really attacking, for the HUD
+17:10 | EN | castle_wars #80 | a count of soldiers really attacking, for the HUD
 16:23 | RN | castle_wars #55 | engine ground and woods; each map built once
 16:42 | RN | castle_wars #61 | a hill never hides the castle; tap the attack notice to go there
 16:53 | RN | castle_wars #66 | engine battle effects
@@ -64,6 +64,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:37 | UI | castle_wars #51 | ground words set from real maps
 17:04 | UI | castle_wars #72 | expand and move use what the town knows
 17:14 | UI | castle_wars #81 | HUD: second reviewer's findings fixed
+17:20 | EN | castle_wars (shorter waits) | less waiting between the first attacks, measured with SI's halved kill XP
 17:24 | AR | status | AR1 to AR5 built. #313, #321, #324 green on today's main, waiting only for 3D_engine #295
 15:56 | BE | 3D_engine #317 | a battle sim's units played on the siege kinds
 17:01 | BE | 3D_engine #319 | battle effects, second round: arrows, boulders, debris, fire, smoke
