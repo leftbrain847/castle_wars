@@ -46,7 +46,7 @@ export const MAP = {
     out: 5,           // least distance from the foot to its own plateau
     lakeSide: 1.6,    // least angle between the first plateau's ramps and the way to its lake
   },
-  hills: { count: [4, 7], radius: [30, 46], height: [6, 10], flat: 0.05, lumpy: 0.45 },
+  hills: { count: [4, 7], radius: [36, 52], height: [7, 10], flat: 0.15, lumpy: 0.45 },
   dunes: { count: [1, 2], long: [55, 85], short: [36, 55], height: [1.8, 2.5], wave: 28, climb: 0.62 },
   lakes: {
     count: [2, 4], radius: [24, 38],
