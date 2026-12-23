@@ -17,6 +17,12 @@ export const BOT = {
 export const BOTS = {
   idle: { plan: [], army: 0, mix: {}, meet: 0, moves: false },
 
+  // A first game: builds what the list shows first, hires a few men and leaves them where they stand.
+  beginner: {
+    plan: [['barracks', 1], ['tent', 2], ['stakes', 1], ['well', 1], ['range', 1]],
+    army: 0.35, mix: { spear: 3, archer: 1 }, meet: 0, moves: false,
+  },
+
   turtle: {
     plan: [['barracks', 1], ['stakes', 1], ['range', 1], ['palisade', 1], ['tent', 2], ['watchtower', 4],
       ['workshop', 1], ['stone', 1], ['tower', 4]],
