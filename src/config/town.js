@@ -45,12 +45,19 @@ export const STAGES = ['yurt', 'stakes', 'palisade', 'stone', 'keep', 'moat', 'g
 const price = (kind) => ({ cost: KINDS[kind].cost, squad: KINDS[kind].squad });
 // What a finished building lets a side field. Enemies read this same table.
 export const RECRUITS = {
-  spear:     { name: 'Spearmen',   from: 'barracks',      ...price('spear') },
-  sword:     { name: 'Swordsmen',  from: 'barracks',      ...price('sword'), needs: ['stage:palisade'] },
-  archer:    { name: 'Archers',    from: 'range',         ...price('archer') },
-  cavalry:   { name: 'Cavalry',    from: 'stables',       ...price('cavalry') },
-  trebuchet: { name: 'Trebuchet',  from: 'workshop',      ...price('trebuchet') },
-  elephant:  { name: 'War elephant', from: 'elephant_yard', ...price('elephant') },
+  spear:     { name: 'Spearmen',     what: 'Long spears that stop a charge.',        from: 'barracks',      ...price('spear') },
+  sword:     { name: 'Swordsmen',    what: 'Tough fighters for close work.',         from: 'barracks',      ...price('sword'), needs: ['stage:palisade'] },
+  archer:    { name: 'Archers',      what: 'Shoot from a long way off.',             from: 'range',         ...price('archer') },
+  cavalry:   { name: 'Cavalry',      what: 'Fast riders that run down archers.',     from: 'stables',       ...price('cavalry') },
+  trebuchet: { name: 'Trebuchet',    what: 'Throws great stones at walls and men.',  from: 'workshop',      ...price('trebuchet') },
+  elephant:  { name: 'War elephant', what: 'Huge, slow to tire, hard to stop.',      from: 'elephant_yard', ...price('elephant') },
+};
+// Where a new squad forms up, and what the list says when it can't.
+export const MUSTER = {
+  out: 5,           // metres beyond the outer wall (and its moat)
+  turn: 0.3,        // radians to try either side of a gate whose ground is wet
+  tries: 10,
+  why: { full: 'The town is full', xp: 'Not enough XP', moving: 'The town is on the move' },
 };
 
 export const TOWN = {
@@ -78,11 +85,14 @@ export const TOWN = {
 };
 
 export const CROWD = {
-  arriveSec: 11,       // one newcomer this often while there is room
+  arriveSec: 17,       // one newcomer this often while there is room
   granaryFaster: 0.2,  // each granary shortens the wait by this share
-  pathShare: 1.9,      // a footprint uses this many times its own area, for paths and yards
-  roughSleeper: 12,    // square metres taken by someone with no home
-  soldierSpace: 1.6,   // square metres taken by one soldier of this castle
+  granaryFloor: 0.4,   // the wait never drops below this share
+  soldierReach: 40,    // soldiers this far outside the outer wall still take up room
+  calmBy: 0.05,        // crowding must fall this far below a mood before it is announced again
+  pathShare: 1.5,      // a footprint uses this many times its own area, for paths and yards
+  roughSleeper: 10,    // square metres taken by someone with no home
+  soldierSpace: 0.6,   // square metres taken by one soldier of this castle
   levels: [            // level = space used / flat ground inside the walls
     { at: 0,    mood: 'roomy',   buildSpeed: 1,    problemRate: 1 },
     { at: 0.6,  mood: 'busy',    buildSpeed: 0.9,  problemRate: 1.3 },
