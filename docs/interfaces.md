@@ -37,7 +37,7 @@ state = {
 Until another lane's piece lands, write a tiny stub in your own tests. Changing this file: small PR, tell the guide.
 
 ## The HUD (lane UI) and what it reads
-`src/ui/index.js` exports `createUI({ root, view })`. It is plain DOM over the canvas; RN owns the canvas, the camera and the frame loop. It never changes the state: it only returns orders.
+`src/ui/index.js` exports `createUI({ root, view, rules })`. It is plain DOM over the canvas; RN owns the canvas, the camera and the frame loop. It never changes the state: it only returns orders.
 
 | RN calls | When |
 |---|---|
@@ -49,6 +49,12 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 | `ui.marks` | read each frame: what to draw on the ground (below) |
 
 `view` (RN supplies): `project(x, y, z) -> { x, y, visible }` in CSS pixels, `lookAt(x, z)`, `focus() -> { x, z, r }` (what the camera is over, for the minimap).
+
+`rules` (RN passes them in): the read-only questions the HUD may ask, by name: `{ siteReport, ...town exports, save }`, that is MG's `siteReport`, everything `src/town/index.js` exports, and SI's `save`. One that is missing just hides what needs it.
+
+Colours are ids from `UI.colors` in `src/config/ui.js` (`colorById(id).hex` in `src/ui/palette.js`). `newGame({ seed, color, foe })` should give side 1 the `foe` colour: each pair is tested to stay apart for colour-blind players.
+
+Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 
 `ui.marks = { selected: squadId | -1, site: { x, z, ok } | null, ghost: { kind, x, z, ok } | null, ring: { x, z, r, ok } | null }`. The HUD draws its own simple pins for all of these, so RN can add the 3D versions later.
 
