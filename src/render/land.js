@@ -33,6 +33,32 @@ function rippleMap(size = 256) {
   return t;
 }
 
+/** The lakes: one see-through sheet over the wet cells, with a ripple that drifts. */
+export function createWater(map, look = LAND_LOOK) {
+  const ripple = rippleMap(), W = look.water3;
+  const waterMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: W.roughness, metalness: 0.05, normalMap: ripple, normalScale: new THREE.Vector2(W.normal, W.normal), transparent: true, depthWrite: false });
+  const water = new THREE.Mesh(new THREE.BufferGeometry(), waterMaterial);
+  water.receiveShadow = true; water.renderOrder = -1; // under anything else see-through
+  const fillWater = () => {
+    const d = buildWater(map, look), g = new THREE.BufferGeometry(), up = new Float32Array(d.position.length);
+    for (let i = 1; i < up.length; i += 3) up[i] = 1;
+    g.setAttribute('position', new THREE.BufferAttribute(d.position, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(up, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(d.uv, 2));
+    g.setAttribute('color', new THREE.BufferAttribute(d.color, 4));
+    g.setIndex(new THREE.BufferAttribute(d.index, 1));
+    g.computeBoundingSphere();
+    water.geometry.dispose(); water.geometry = g; water.visible = d.index.length > 0;
+  };
+  fillWater();
+
+  return {
+    group: water, fill: fillWater,
+    update(seconds) { ripple.offset.set((seconds * W.drift[0]) % 1, (seconds * W.drift[1]) % 1); },
+    dispose() { water.geometry.dispose(); waterMaterial.dispose(); ripple.dispose(); water.removeFromParent(); },
+  };
+}
+
 export function createLand(map, look = LAND_LOOK) {
   const group = new THREE.Group();
   const n = gridSize(map), normals = gridNormals(map);
@@ -49,23 +75,7 @@ export function createLand(map, look = LAND_LOOK) {
     return c;
   });
 
-  const ripple = rippleMap(), W = look.water3;
-  const waterMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: W.roughness, metalness: 0.05, normalMap: ripple, normalScale: new THREE.Vector2(W.normal, W.normal), transparent: true, depthWrite: false });
-  const water = new THREE.Mesh(new THREE.BufferGeometry(), waterMaterial);
-  water.receiveShadow = true; water.renderOrder = -1; // under anything else see-through
-  group.add(water);
-  const fillWater = () => {
-    const d = buildWater(map, look), g = new THREE.BufferGeometry(), up = new Float32Array(d.position.length);
-    for (let i = 1; i < up.length; i += 3) up[i] = 1;
-    g.setAttribute('position', new THREE.BufferAttribute(d.position, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(up, 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(d.uv, 2));
-    g.setAttribute('color', new THREE.BufferAttribute(d.color, 4));
-    g.setIndex(new THREE.BufferAttribute(d.index, 1));
-    g.computeBoundingSphere();
-    water.geometry.dispose(); water.geometry = g; water.visible = d.index.length > 0;
-  };
-  fillWater();
+  const water = createWater(map, look); group.add(water.group);
 
   return {
     group,
@@ -77,7 +87,7 @@ export function createLand(map, look = LAND_LOOK) {
         const d = Math.hypot(dx, dy, dz), far = c.mesh.geometry === c.far;
         c.mesh.geometry = d > (far ? look.lodDist - look.lodBand : look.lodDist) ? c.far : c.near;
       }
-      ripple.offset.set((seconds * W.drift[0]) % 1, (seconds * W.drift[1]) % 1);
+      water.update(seconds);
     },
     /** Call after map.h or map.kinds changed inside this box (metres): for digging. */
     rebuild(x0, z0, x1, z1) {
@@ -92,11 +102,11 @@ export function createLand(map, look = LAND_LOOK) {
         Object.assign(c, make(r));
         c.mesh.geometry = far ? c.far : c.near;
       }
-      fillWater();
+      water.fill();
     },
     dispose() {
       for (const c of chunks) { c.near.dispose(); c.far.dispose(); }
-      water.geometry.dispose(); material.dispose(); waterMaterial.dispose(); ripple.dispose();
+      water.dispose(); material.dispose();
       group.removeFromParent(); group.clear();
     },
   };
