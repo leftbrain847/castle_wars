@@ -60,13 +60,14 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 - **Only JSON-safe fields** in your own keys (no Sets, Maps or typed arrays): they are saved as they are.
 
 ## The HUD (lane UI) and what it reads
-`src/ui/index.js` exports `createUI({ root, view, rules })`. It is plain DOM over the canvas; RN owns the canvas, the camera and the frame loop. It never changes the state: it only returns orders.
+`src/ui/index.js` exports `createUI({ root, view, rules, onNew })`. `onNew()` is called when the player starts over (from pause, or after losing): clear the save, then `ui.choose()` again. It is plain DOM over the canvas; RN owns the canvas, the camera and the frame loop. It never changes the state: it only returns orders.
 
 | RN calls | When |
 |---|---|
 | `ui.choose({ saved }) -> Promise<{ color, foe, seed } \| { load: json }>` | after "Tap to start": the colour pick, or carry on |
 | `ui.update(state, dt)` | every drawn frame, real seconds |
 | `ui.stepped(state)` | after every sim step, so no event is missed |
+| `ui.pause()` | the page was hidden: opens the pause screen |
 | `ui.takeOrders() -> orders[]` | before each sim step; empties the list |
 | `ui.rate` | 0 paused, 1, 2: sim steps to run per step due |
 | `ui.tap({ x, z, clientX, clientY })` | a tap on the ground (not a drag, pinch or turn) |
@@ -77,6 +78,8 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 `rules` (RN passes them in): the read-only questions the HUD may ask, by name: `{ siteReport, ...town exports, save }`, that is MG's `siteReport`, everything `src/town/index.js` exports, and SI's `save`. One that is missing just hides what needs it.
 
 Colours are ids from `UI.colors` in `src/config/ui.js` (`colorById(id).hex` in `src/ui/palette.js`). `newGame({ seed, color, foe })` should give side 1 the `foe` colour: each pair is tested to stay apart for colour-blind players.
+
+For a saved game, call `ui.choose({ saved: what && { json, what } })` with `what = describeSave(json)`, also exported here; it is null for a save not worth carrying on.
 
 Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 
