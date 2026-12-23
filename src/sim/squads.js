@@ -1,0 +1,270 @@
+// Squads and flags: formation places, the anchor's march, and when a squad is fighting.
+import { SQUAD, WALL, ARCHERY, KIND_BY_ID } from '../config/battle.js';
+import { squadById, isAlive } from './state.js';
+import { ctx, isEnemy } from './ctx.js';
+import { enemyCastleAt } from './walls.js';
+import { halt } from './move.js';
+import { rangeBonus } from './targeting.js';
+
+/** Plants a squad's flag. Broken squads do not listen. */
+export function setFlag(state, squadId, x, z, order = 'march') {
+  const squad = squadById(state, squadId);
+  if (!squad || squad.broken || !Number.isFinite(x) || !Number.isFinite(z)) return false;
+  squad.flag = { x, z };
+  squad.order = order;
+  squad.goal = null;
+  return true;
+}
+
+const ranksOf = (kind) => SQUAD.ranksByKind[KIND_BY_ID[kind].name] ?? SQUAD.ranks;
+const spacingOf = (kind) => KIND_BY_ID[kind].spacing * (SQUAD.loose[KIND_BY_ID[kind].name] ?? 1);
+
+const place = { row: 0, col: 0, wide: 1, rows: 1 };
+
+/** Rank and file of slot number `slot` in a squad of `n`; rank 0 is the front. */
+function rankFile(kind, n, slot) {
+  const ranks = ranksOf(kind);
+  if (ranks === 0) { // wedge: 1, 2, 3 ...
+    let row = 0;
+    let first = 0;
+    while (slot >= first + row + 1) { first += row + 1; row++; }
+    let rows = row;
+    for (let used = first + row + 1; used < n; used += rows + 1) rows++;
+    place.row = row;
+    place.col = slot - first;
+    place.wide = Math.min(row + 1, n - first);
+    place.rows = rows + 1;
+    return place;
+  }
+  const rows = Math.min(ranks, n);
+  const wide = Math.ceil(n / rows);
+  place.row = Math.floor(slot / wide);
+  place.col = slot % wide;
+  place.rows = Math.ceil(n / wide);
+  place.wide = Math.min(wide, n - place.row * wide);
+  return place;
+}
+
+/** World offset of a slot from the squad's anchor, facing `h`. */
+export function slotOffset(kind, n, slot, h, out) {
+  const p = rankFile(kind, n, slot);
+  const gap = spacingOf(kind);
+  const across = (p.col - (p.wide - 1) / 2) * gap;
+  const back = (p.row - (p.rows - 1) / 2) * gap;
+  const sin = Math.sin(h);
+  const cos = Math.cos(h);
+  out.x = -cos * across - sin * back;
+  out.z = sin * across - cos * back;
+  return out;
+}
+
+const members = [];
+const byDepth = [];
+const bySide = [];
+
+/**
+ * Deals the places afresh without anyone crossing: the units furthest forward take the front rank,
+ * and each rank keeps its left to right order.
+ */
+function deal(state, squad) {
+  const u = state.units;
+  members.length = 0;
+  for (let i = 0; i < u.n; i++) if (u.squad[i] === squad.id && isAlive(u, i)) members.push(i);
+  const sin = Math.sin(squad.h);
+  const cos = Math.cos(squad.h);
+  for (const i of members) {
+    byDepth[i] = u.x[i] * sin + u.z[i] * cos;
+    bySide[i] = -u.x[i] * cos + u.z[i] * sin;
+  }
+  members.sort((a, b) => byDepth[b] - byDepth[a] || a - b);
+  const n = members.length;
+  for (let from = 0; from < n;) {
+    const { wide } = rankFile(squad.kind, n, from);
+    const rank = members.slice(from, from + wide).sort((a, b) => bySide[a] - bySide[b] || a - b);
+    for (let k = 0; k < rank.length; k++) u.slot[rank[k]] = from + k;
+    from += wide;
+  }
+  squad.dealt = n;
+}
+
+/** Only friendly rings are the path finder's business; enemy walls are walls.js's. */
+function friendlyRings(state, side) {
+  const blocks = [];
+  for (const c of state.castles) {
+    if (isEnemy(state, side, c.side)) continue;
+    for (const ring of c.rings) {
+      if (ring.wall === 'none') continue;
+      blocks.push({ x: c.x, z: c.z, r: ring.r, gates: ring.gates, gateWidth: WALL.gateHalf * 2, thick: WALL.thick });
+    }
+  }
+  return blocks;
+}
+
+/** Changes when a friendly wall goes up or down, so paths are planned again. */
+function wallKey(state, side) {
+  let key = 0;
+  for (let c = 0; c < state.castles.length; c++) {
+    const castle = state.castles[c];
+    if (isEnemy(state, side, castle.side)) continue;
+    for (let n = 0; n < castle.rings.length; n++) if (castle.rings[n].wall !== 'none') key += castle.rings[n].r;
+  }
+  return key;
+}
+
+function plan(state, squad, info) {
+  const { flag } = squad;
+  const from = { x: info.cx, z: info.cz };
+  squad.x = from.x;
+  squad.z = from.z;
+  const find = state.systems.findPath;
+  const path = find ? find(state.map, from, flag, friendlyRings(state, squad.side)) : null;
+  squad.path = (path?.length ? path : [flag]).map((p) => ({ x: p.x, z: p.z }));
+  squad.leg = 0;
+  squad.goal = { x: flag.x, z: flag.z };
+  squad.walls = wallKey(state, squad.side);
+  squad.settled = false;
+  squad.wait = 0;
+  squad.stuck = 0;
+  const next = squad.path.find((p) => p.x !== from.x || p.z !== from.z);
+  if (next) squad.h = Math.atan2(next.x - from.x, next.z - from.z);
+  deal(state, squad);
+}
+
+const stale = (state, squad) => !squad.goal || squad.goal.x !== squad.flag.x || squad.goal.z !== squad.flag.z
+  || squad.walls !== wallKey(state, squad.side)
+  || (state.systems.findPath !== null && squad.stuck > SQUAD.stuckS); // only a path finder can do better
+
+function advance(squad, dt) {
+  let stride = KIND_BY_ID[squad.kind].speed * dt;
+  while (squad.path && squad.leg < squad.path.length) {
+    const p = squad.path[squad.leg];
+    const dx = p.x - squad.x;
+    const dz = p.z - squad.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > stride) {
+      squad.x += (dx / dist) * stride;
+      squad.z += (dz / dist) * stride;
+      squad.h = Math.atan2(dx, dz);
+      return;
+    }
+    squad.x = p.x;
+    squad.z = p.z;
+    stride -= dist;
+    squad.leg++;
+  }
+}
+
+const atEnd = (squad) => !squad.path || squad.leg >= squad.path.length;
+
+export function engageOf(kind) {
+  return SQUAD.engageByKind[KIND_BY_ID[kind].name] ?? SQUAD.engage;
+}
+
+function isEngaged(squad, info) {
+  const kind = KIND_BY_ID[squad.kind];
+  if (squad.broken || squad.order === 'fall_back' || info.foe < 0 || kind.reach <= 0) return false;
+  const slack = squad.engaged ? SQUAD.chaseSlack : 0;
+  if (squad.order === 'attack') return info.gap <= Math.max(kind.sight, engageOf(squad.kind)) + slack;
+  if (squad.order === 'march') return info.gap <= engageOf(squad.kind) + slack;
+  const post = squad.flag ?? squad;
+  const foe = ctx.info[info.foe];
+  const reach = kind.range ? kind.range.max + rangeBonus(ARCHERY.rangeHeightMax) : SQUAD.leash;
+  return Math.hypot(foe.cx - post.x, foe.cz - post.z) - foe.rad <= reach + slack;
+}
+
+/** Where an attacking squad goes when it has no enemy in front of it. */
+function hunt(state, squad, info) {
+  let best = null;
+  let bestD = Infinity;
+  for (let c = 0; c < state.castles.length; c++) {
+    const castle = state.castles[c];
+    if (!isEnemy(state, squad.side, castle.side) || castle.keepHp <= 0) continue;
+    const d = Math.hypot(castle.x - info.cx, castle.z - info.cz);
+    if (d < bestD) { bestD = d; best = castle; }
+  }
+  if (best) { squad.siege = best.id; return; }
+  if (info.foe < 0) return;
+  const foe = ctx.info[info.foe];
+  setFlag(state, squad.id, foe.cx, foe.cz, 'attack');
+}
+
+function march(state, squad, info, dt) {
+  if (stale(state, squad)) plan(state, squad, info);
+  advance(squad, dt);
+  const behind = Math.hypot(info.cx - squad.x, info.cz - squad.z) > SQUAD.stuckGap;
+  squad.stuck = behind ? squad.stuck + dt : 0;
+}
+
+/** One step of every squad's thinking; unit walking happens in fight.js. */
+export function updateSquads(state, dt) {
+  const { squads } = state;
+  for (let k = 0; k < squads.length; k++) {
+    const squad = squads[k];
+    const info = ctx.info[k];
+    if (!info.n) continue;
+    const engaged = isEngaged(squad, info);
+    const was = squad.engaged === true;
+    squad.engaged = engaged;
+    squad.siege = null;
+    if (squad.broken) continue;
+    if (engaged) {
+      // the formation is left behind: keep the anchor with the fight (a holding squad keeps its post)
+      if (squad.order !== 'hold') { squad.x = info.cx; squad.z = info.cz; }
+      squad.settled = false;
+      squad.wait = 0;
+    } else if (was) {
+      squad.goal = null;
+      squad.dealt = -1;
+    }
+    const moving = squad.order !== 'hold' && squad.flag !== null;
+    if (moving) squad.marching = true;
+    else if (squad.marching) { // the order was withdrawn: stand where you are
+      squad.marching = false;
+      squad.x = info.cx;
+      squad.z = info.cz;
+      squad.goal = null;
+      squad.settled = true;
+    }
+    if (!engaged) {
+      if (moving) march(state, squad, info, dt);
+      if (squad.dealt !== undefined && squad.dealt !== info.n) {
+        deal(state, squad);
+        squad.settled = false;
+        squad.wait = 0;
+      }
+    }
+    if (moving) {
+      const castle = enemyCastleAt(state, squad.side, squad.flag.x, squad.flag.z, 1);
+      if (castle) squad.siege = castle.id;
+    }
+    if (squad.order === 'attack' && !engaged && squad.siege === null && (!squad.flag || atEnd(squad))) {
+      hunt(state, squad, info);
+    }
+  }
+}
+
+/** Arrivals: a march ends in a hold, a reformed squad stands easy. */
+export function finishSquads(state, waiting, dt) {
+  const u = state.units;
+  const { squads } = state;
+  for (let k = 0; k < squads.length; k++) {
+    const squad = squads[k];
+    const info = ctx.info[k];
+    if (!info.n || squad.broken || squad.engaged || squad.settled !== false) continue;
+    if (squad.order !== 'hold' && !atEnd(squad)) continue;
+    squad.wait = (squad.wait ?? 0) + dt;
+    if (waiting[k] && squad.wait < SQUAD.settleS) continue;
+    squad.settled = true;
+    if (squad.order !== 'march' && squad.order !== 'fall_back') continue;
+    squad.order = 'hold';
+    squad.marching = false;
+    if (info.foe >= 0 && info.gap <= KIND_BY_ID[squad.kind].sight) {
+      squad.h = Math.atan2(ctx.info[info.foe].cx - squad.x, ctx.info[info.foe].cz - squad.z);
+    }
+    for (let i = 0; i < u.n; i++) {
+      if (ctx.squadOf[i] !== k || !isAlive(u, i)) continue;
+      halt(u, i);
+      u.h[i] = squad.h;
+    }
+  }
+}

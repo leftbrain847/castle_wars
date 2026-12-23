@@ -4,6 +4,7 @@ import {
   START_XP, START_UNLOCKED, SIDE_COLORS, FORM_ASPECT, KINDS, KIND_BY_ID,
 } from '../config/battle.js';
 import { makeRng } from './rng.js';
+import { syncRing } from './walls.js';
 
 export const ACT = Object.freeze({
   idle: 0, walk: 1, run: 2, attack: 3, shoot: 4, hit: 5, fall: 6, climb: 7, cheer: 8, work: 9, load: 10,
@@ -151,7 +152,7 @@ export function addCastle(state, {
   const hpMax = WALL_HP[wall];
   const castle = {
     id: state.nextId++, side, x, z, stage,
-    rings: [{ r, wall, gates: [...gates], hp: hpMax * WALL_SEGS, hpMax, segs: new Array(WALL_SEGS).fill(hpMax) }],
+    rings: [{ r, wall, gates: [...gates], hp: hpMax * WALL_SEGS, hpMax, segWall: wall, segs: new Array(WALL_SEGS).fill(hpMax) }],
     moat: false, crocs: 0, keepHp, buildings: [], town: {},
   };
   state.castles.push(castle);
@@ -169,6 +170,7 @@ export function segAt(ring, angle) {
 export function damageRing(state, castle, ringIndex, angle, dmg) {
   const ring = castle.rings[ringIndex];
   if (!ring || !(dmg > 0) || !Number.isFinite(angle)) return;
+  syncRing(ring);
   const seg = segAt(ring, angle);
   const before = ring.segs[seg];
   if (before <= 0) return;
