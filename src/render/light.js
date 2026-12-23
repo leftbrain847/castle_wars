@@ -21,7 +21,7 @@ function sky(renderer, env) {
 
 export function createLight(scene, renderer, { phone = false } = {}) {
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.LinearToneMapping;
   renderer.toneMappingExposure = LIGHT.exposure;
   scene.background = new THREE.Color(LIGHT.sky);

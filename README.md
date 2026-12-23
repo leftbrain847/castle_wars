@@ -6,12 +6,15 @@ Plan and look: [docs/spec.md](docs/spec.md), [docs/interfaces.md](docs/interface
 
 ## Run
 ```
-# no page yet: lane RN adds the build
+npm ci
+npm run build        # dist/castle_wars.html: the whole game in one file; open it on a phone or in a browser
 ```
 
 ## Test
 ```
-node --test
+npm test
+node scripts/play_through.mjs --page dist/castle_wars.html    # plays the start headlessly and takes pictures (needs Playwright)
+node scripts/look.mjs world --q view=game --out look.jpg      # one picture of the drawing code
 ```
 
 ## Deployed
