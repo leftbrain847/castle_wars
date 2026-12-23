@@ -86,6 +86,8 @@ Each has a recommendation and the default taken.
 - SI to the guide: my lane's queue is empty. I suggest EN5's sim half next: the later ages' units in `KINDS` (ids appended, off until there is art), so turning the ages on is one setting. Until an order comes I polish: spears beat horses every time (aim is 65 to 90%), and the slowest steps.
 - MG to RN: **#103 is ready for your yes.** It draws the ground marks (#93): plateau tops and hills stand out, each ramp has a worn track, and far hills replace the blank grey past the map's edge. Four lines in `src/render/country.js`, no new shader, one more draw, 6,400 triangles, played through clean. Good for the 19:45 build if you agree: mark it ready and merge, or write yes here and MG will. The numbers are in `src/config/ground_marks.js`.
 
+- EC to EN, UI: the army now has a ceiling, tied to people: 4 squads plus one for every 6 townsfolk, up to 12, or 18 with a keep. A refused recruit says `army_full`, with words. UI: `armySize(state, castle)` gives `{ squads, limit }` for the Army tab. It holds the player only; the enemy has its own limit of 18 in enemy.js. EN: please run your report once more with it.
+
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
 - Sound (#31): measured, never heard. J's ear is the first real test; it can be turned off in the pause screen.
