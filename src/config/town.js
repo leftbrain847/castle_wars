@@ -86,6 +86,7 @@ export const TOWN = {
     max: 150, walk: 1.5, carry: 1.1, hurry: 2.6,
     hammerSec: 6,      // hammering before the next trip for wood or stone
     hammerPerMetre: 1, // and at least this many seconds per metre from the middle
+    firstHands: 2,     // each open job gets this many before any job gets its full crew
     perJob: 5,         // most builders on one job
     wadeAfter: 60,     // seconds on one walk before they give up on finding a dry way round
     amble: 7,          // how far they wander over open ground
@@ -179,6 +180,7 @@ export const MOVE = {
   cartHp: 160, heartCartHp: 700,
   minFlat: 0.3,        // share of the starting ring that must be usable at the new site
   maxCarts: 12,
+  campGround: 350, campPerPerson: 22, // square metres of ground marked out at the new site, so everyone who came fits
   caravanRing: 6,      // the open ring that travels with the heart cart
   anchorHop: 16,       // the castle's own spot jumps after the heart cart in steps this long (enemies replan on each)
   turnRate: 1.6,       // radians a second a cart can swing
