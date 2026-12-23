@@ -45,3 +45,7 @@ test('the attack line counts down, warns, then counts attackers', () => {
   assert.equal(attackLine(s, 48).text, '48 attacking');
   assert.equal(clock(-3), '0:00');
 });
+test('the price tag says how many XP you are short, only when that is the reason', () => {
+  const s = play(), town = Object.fromEntries(sheetRows(s, fakeRules).town.map((q) => [q.kind, q.short]));
+  assert.equal(town.workshop, 30); assert.equal(town.tent, 0); assert.equal(town.house, 0);
+});

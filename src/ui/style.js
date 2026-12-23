@@ -21,7 +21,7 @@ export const CSS = `
 .cw-num{font-variant-numeric:tabular-nums}
 
 /* colour pick */
-.cw-choose{position:absolute;inset:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;
+.cw-choose{position:absolute;inset:0;z-index:6;pointer-events:auto;display:flex;flex-direction:column;align-items:center;
  padding:calc(var(--t) + 14px) var(--r) calc(var(--b) + 6px) var(--l);background:radial-gradient(120% 62% at 50% 38%,var(--panel-up),var(--panel) 72%)}
 .cw-choose h1{text-align:center}
 .cw-stage{flex:1;min-height:0;width:100%;max-width:520px;display:flex;align-items:flex-end;justify-content:center;gap:2%;padding:10px 0 18px}
@@ -90,10 +90,10 @@ export const CSS = `
 .cw-map{position:absolute;right:var(--r);top:calc(var(--t) + 54px);width:104px;height:104px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px var(--panel),var(--lift);pointer-events:auto;touch-action:none;background:var(--panel)}
 .cw-map canvas{display:block;width:100%;height:100%}
 /* trouble in town */
-.cw-trouble{flex-basis:100%;max-width:330px;display:grid;grid-template-columns:1fr;gap:9px;padding:11px 12px 12px;pointer-events:auto}
-.cw-ui .cw-trouble .cw-where{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:center;text-align:left}
-.cw-trouble .cw-where .cw-i{color:var(--team-lit);width:26px;height:26px}.cw-trouble .cw-where span{display:grid;font-size:14px;line-height:1.3}.cw-trouble .cw-where b{font-size:17px}
-.cw-ui .cw-trouble .cw-go{min-height:46px;font-size:16px;padding:0 12px}.cw-trouble .cw-bar{height:5px}
+.cw-trouble{flex-basis:100%;max-width:330px;display:grid;grid-template-columns:1fr;gap:7px;padding:8px 8px 11px 12px;pointer-events:auto}
+.cw-trouble .cw-row{align-items:center}.cw-ui .cw-trouble .cw-where{flex:1;min-width:0;min-height:46px;display:flex;gap:9px;align-items:center;text-align:left;white-space:normal}.cw-trouble p{font-size:14px;line-height:1.3}
+.cw-trouble .cw-where .cw-i{color:var(--team-lit);width:26px;height:26px}.cw-trouble .cw-where b{font-size:17px}
+.cw-ui .cw-trouble .cw-go{min-height:46px;font-size:15px;padding:0 12px;flex:none}.cw-trouble .cw-bar{height:5px}
 /* pause and the end */
 .cw-menu{position:absolute;inset:0;z-index:5;pointer-events:auto;display:grid;place-items:center;padding:var(--t) var(--r) var(--b) var(--l);background:rgba(12,16,20,.5)}
 .cw-menu .cw-card{width:100%;max-width:380px;padding:22px 20px 20px;display:grid;gap:12px;text-align:center}
@@ -112,20 +112,22 @@ export const CSS = `
 .cw-slide::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;border:3px solid #fff;background:var(--team);box-shadow:0 3px 8px rgba(0,0,0,.4)}
 .cw-slide::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--team)}
 .cw-ring{position:absolute;inset:0;width:100%;height:100%}.cw-ring path{fill:color-mix(in srgb,var(--team) 16%,transparent);stroke:#fff;stroke-width:3;stroke-dasharray:10 7;stroke-linejoin:round}.cw-ring.bad path{stroke:var(--foe-lit)}
-.cw-busy .cw-squads,.cw-busy .cw-build,.cw-moving .cw-status{display:none!important}
+.cw-busy .cw-squads,.cw-busy .cw-build,.cw-moving .cw-status>:not(.cw-attack){display:none!important}
+.cw-moving .cw-top{top:calc(var(--t) + 54px);right:calc(var(--r) + 116px);text-align:left}.cw-moving .cw-top h1{font-size:22px}.cw-moving .cw-top p{font-size:14px}
+.cw-ring.cw-inside path{stroke-width:2;stroke-dasharray:6 7;fill:color-mix(in srgb,var(--team) 12%,transparent)}
 /* build */
 .cw-ui .cw-build{position:absolute;right:var(--r);bottom:calc(var(--b) + 104px);display:flex;align-items:center;gap:8px;padding:0 20px 0 16px}
 .cw-squads:has(.cw-orders:not([hidden]))~.cw-build{display:none}
 .cw-sheet{position:absolute;left:var(--l);right:var(--r);bottom:var(--b);margin:0 auto;max-width:520px;max-height:min(58%,560px);display:flex;flex-direction:column;padding:8px 8px 0;border-radius:22px;overflow:hidden}
 .cw-tabs{display:flex;gap:4px;padding-bottom:8px}.cw-ui .cw-tabs button{flex:1;min-height:46px;border-radius:14px;font-weight:650;color:rgba(244,246,243,.74)}
 .cw-ui .cw-tabs button.on{background:rgba(255,255,255,.14);color:#fff}.cw-ui .cw-tabs .cw-x{flex:none;display:grid;place-items:center}
-.cw-list{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:10px;scrollbar-width:none}
+.cw-list{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:22px;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
 .cw-ui .cw-item{width:100%;display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 6px;text-align:left;border-radius:14px}
 .cw-item+.cw-item{margin-top:2px}.cw-item:active:not(.no){background:rgba(255,255,255,.1)}
 .cw-badge{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--on-team);background:linear-gradient(180deg,var(--team-lit),var(--team) 40%);box-shadow:0 -2px 0 var(--team-deep) inset}
 .cw-text{flex:1;min-width:0;display:grid}.cw-text b{font-size:17px;line-height:1.25;font-weight:700}.cw-text span{font-size:14px;line-height:1.3}
-.cw-cost{flex:none;min-width:62px;text-align:center;padding:9px 12px;border-radius:12px;font-weight:750;font-size:17px;background:var(--team);color:var(--on-team)}
-.cw-item.no .cw-badge{background:rgba(255,255,255,.13);color:rgba(255,255,255,.72);box-shadow:none}.cw-item.no .cw-cost{background:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.28) inset;color:rgba(255,255,255,.8)}.cw-item.no b{color:rgba(255,255,255,.86)}
+.cw-cost{flex:none;width:80px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 5px;padding:8px 10px;border-radius:12px;font-weight:750;font-size:17px;background:var(--team);color:var(--on-team)}
+.cw-item.no .cw-badge{background:rgba(255,255,255,.13);color:rgba(255,255,255,.72);box-shadow:none}.cw-item.no .cw-cost{background:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.28) inset;color:rgba(255,255,255,.8)}.cw-cost .cw-i{width:15px;height:15px}.cw-cost b{font-weight:750}.cw-cost span{flex-basis:100%;text-align:center;font-size:12px;font-weight:600}.cw-item.no b{color:rgba(255,255,255,.86)}
 .cw-empty{padding:18px 10px 26px}
 .cw-placing{position:absolute;left:0;right:0;bottom:calc(var(--b) + 104px)}.cw-ui .cw-placing .cw-go{min-height:48px}
 .cw-ghost{width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:grid;place-items:center;color:var(--on-team);background:var(--team);box-shadow:0 0 0 4px rgba(255,255,255,.92),0 6px 16px rgba(10,14,18,.45)}
@@ -141,6 +143,7 @@ export const CSS = `
  .cw-fact{grid-template-columns:62px 1fr auto 40px;font-size:14px}.cw-ui .cw-row .cw-go,.cw-ui .cw-row .cw-soft{padding:0 12px;font-size:16px}
  .cw-top{right:calc(var(--r) + 340px)}
  .cw-grow{left:auto;margin:0;width:360px}
+ .cw-squads .cw-orders{max-width:440px;padding:5px 5px 5px 14px;font-size:15px}
  .cw-sheet{left:auto;margin:0;width:400px;max-height:calc(100% - var(--t) - var(--b) - 56px)}
  .cw-ui .cw-build{bottom:calc(var(--b) + 4px)}.cw-placing{bottom:var(--b);left:auto;right:0;width:470px}.cw-strip{max-width:calc(100% - 150px)}
 }

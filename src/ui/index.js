@@ -21,7 +21,8 @@ export { describeSave } from './map_logic.js';
 /** `rules` are the read-only questions the HUD may ask: { siteReport, ... }. A missing one hides what needs it. */
 export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] }) {
   const el = h('div', { class: 'cw-ui' });
-  root.append(h('style', {}, CSS), el);
+  const style = h('style', {}, CSS);
+  root.append(style, el);
   const sound = createSound({
     makeContext: () => new (globalThis.AudioContext ?? globalThis.webkitAudioContext)(),
     storage: (() => { try { return localStorage; } catch { return null; } })(),
@@ -32,11 +33,11 @@ export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = (
   for (const type of ['pointerdown', 'pointerup', 'keydown']) globalThis.addEventListener(type, wake, true);
   el.addEventListener('click', press);
   const soundKey = h('button', { class: 'cw-soft', type: 'button', onclick: () => { sound.set(!sound.on); text(soundKey, soundWord()); } });
-  const soundWord = () => (sound.on ? 'Sound is on' : 'Sound is off');
+  const soundWord = () => (sound.on ? 'Sound: on' : 'Sound: off');
   text(soundKey, soundWord());
   const across = (state) => (x, z) => { const p = view.project(x, state.map.height(x, z), z); return Math.max(-1, Math.min(1, (p.x / Math.max(1, el.clientWidth)) * 2 - 1)) * 0.7; };
   const marks = { selected: -1, all: false, site: null, ghost: null, ring: null };
-  let site = null, squads = null, status = null, build = null, grow = null, map = null, menu = null, themed = null;
+  let site = null, squads = null, status = null, build = null, grow = null, map = null, menu = null, game = null, themed = null;
 
   function setTheme(color, foe) {
     themed = color.id + foe.id;
@@ -52,6 +53,7 @@ export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = (
   const ui = {
     el, marks, sound, rate: 1,
     choose({ saved = null } = {}) {
+      menu?.hide(); leavePlay(); site?.destroy(); site = null; orders.length = 0; ui.rate = 1;
       return new Promise((onPick) => { chooseScreen({ root: el, setTheme, saved, onPick, newSeed }); });
     },
     /** Opens the pause screen: call it when the page is hidden. */
@@ -69,6 +71,7 @@ export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = (
       }
     },
     update(state, dt = 0) {
+      if (game !== state) { game = state; leavePlay(); site?.destroy(); site = null; } // another game: nothing of the last one stays
       const c = colorById(state.sides[0].color), f = colorById(state.sides[1]?.color ?? foeOf(c).id);
       if (themed !== c.id + f.id) setTheme(c, f);
       if (state.status === 'site') site ??= siteScreen({ root: el, view, rules, marks, order });
@@ -81,13 +84,13 @@ export function createUI({ root, view, rules = {}, onNew = () => {}, newSeed = (
         build = buildLayer({ root: el, view, rules, marks, order, onOpen: () => { squads.clear(); grow.close(); } });
         grow = growLayer({ root: el, view, rules, marks, order, onOpen: () => { squads.clear(); build.close(); } });
         map = minimap({ root: el, view });
-        status = statusBar({ root: el, rules, view, order, onTrouble: () => sound.play('trouble'), onPeople: () => grow.open() });
+        status = statusBar({ root: el, rules, view, order, onTrouble: () => sound.play('trouble'), onPeople: () => { grow.open(); status.hush(); } });
       } else if (state.status !== 'play') leavePlay();
       squads?.update(state, dt); build?.update(state, dt); grow?.update(state, dt); map?.update(state, dt);
       menu ??= gameMenu({ root: el, setRate: (r) => { ui.rate = r; }, onNew, extras: [soundKey] });
       menu.update(state); status?.update(state, dt);
     },
-    destroy() { site?.destroy(); leavePlay(); menu?.destroy(); el.remove(); for (const type of ['pointerdown', 'pointerup', 'keydown']) globalThis.removeEventListener(type, wake, true); },
+    destroy() { site?.destroy(); leavePlay(); menu?.destroy(); el.remove(); style.remove(); sound.close(); for (const type of ['pointerdown', 'pointerup', 'keydown']) globalThis.removeEventListener(type, wake, true); },
   };
   return ui;
 }

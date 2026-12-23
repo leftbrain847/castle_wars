@@ -3,10 +3,12 @@ import { UI } from '../config/ui.js';
 import { h, text, show, flag, setVar } from './dom.js';
 import { icon } from './icons.js';
 import { playerCastle, sheetRows } from './build_logic.js';
+import { groundRing } from './ring.js';
+import { outerRing } from './grow_logic.js';
 import { reason } from './words.js';
 
 export function buildLayer({ root, view, rules, marks, order, onOpen }) {
-  let state = null, tab = 'town', open = false, slow = 0, placing = null, spot = null;
+  let state = null, tab = 'town', open = false, stocked = false, look = 0, slow = 0, placing = null, spot = null;
   const rows = new Map(), works = new Map();
   const tabs = UI.build.tabs.map(([id, name]) => h('button', { type: 'button', role: 'tab', onclick: () => { tab = id; list.scrollTop = 0; refresh(); } }, name));
   const list = h('div', { class: 'cw-list', role: 'tabpanel' }), empty = h('p', { class: 'cw-dim cw-empty' }, 'Nothing here yet.');
@@ -15,14 +17,14 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
   const button = h('button', { class: 'cw-go cw-build', type: 'button', onclick: toggle }, icon('hammer'), 'Build');
   const line = h('p', { 'aria-live': 'polite' }), yes = h('button', { class: 'cw-go', type: 'button', onclick: confirm });
   const bar = h('div', { class: 'cw-card cw-orders cw-placing' }, line, yes, h('button', { class: 'cw-soft cw-x', type: 'button', 'aria-label': 'Cancel', onclick: stopPlacing }, icon('close')));
-  const ghost = h('div', { class: 'cw-pin cw-ghost' }), field = h('div', { class: 'cw-field' }, ghost);
+  const ghost = h('div', { class: 'cw-pin cw-ghost' }), inside = groundRing(view, 'cw-inside'), field = h('div', { class: 'cw-field' }, inside.el, ghost);
   root.prepend(field);
   root.append(button, bar, sheet);
   show(sheet, false); show(bar, false); show(ghost, false);
 
   function toggle() { if (open) close(); else { stopPlacing(); onOpen(); open = true; show(sheet, true); show(button, false); refresh(); } }
   function close() { open = false; show(sheet, false); stopPlacing(); }
-  function stopPlacing() { placing = spot = null; marks.ghost = null; show(bar, false); show(ghost, false); show(button, !open); }
+  function stopPlacing() { placing = spot = null; inside.hide(); marks.ghost = null; show(bar, false); show(ghost, false); show(button, !open && stocked); }
 
   function choose(r) {
     if (!r.ok) return;
@@ -32,7 +34,7 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
     close();
     placing = r;
     ghost.replaceChildren(icon(r.kind)); show(bar, true); show(button, false);
-    text(yes, `Build ${r.cost}`);
+    text(yes, `Build · ${r.cost} XP`);
     const s = rules.suggestSpot?.(state, castle, r.kind);
     if (s) { at(s.x, s.z); view.lookAt(s.x, s.z); } else { text(line, `${r.name}: tap where it goes`); yes.disabled = true; }
   }
@@ -51,8 +53,8 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
   }
 
   function rowEl(kind) {
-    const r = { name: h('b'), line: h('span', { class: 'cw-dim' }), cost: h('span', { class: 'cw-cost cw-num' }), data: null };
-    r.el = h('button', { class: 'cw-item', type: 'button', onclick: () => choose(r.data) }, h('span', { class: 'cw-badge' }, icon(kind)), h('span', { class: 'cw-text' }, r.name, r.line), r.cost);
+    const r = { name: h('b'), line: h('span', { class: 'cw-dim' }), cost: h('b', { class: 'cw-num' }), short: h('span', { class: 'cw-num' }), star: icon('xp'), data: null };
+    r.el = h('button', { class: 'cw-item', type: 'button', onclick: () => choose(r.data) }, h('span', { class: 'cw-badge' }, icon(kind)), h('span', { class: 'cw-text' }, r.name, r.line), h('span', { class: 'cw-cost' }, r.star, r.cost, r.short));
     return r;
   }
   function refresh() {
@@ -65,11 +67,14 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
       let r = rows.get(id);
       if (!r) rows.set(id, (r = rowEl(d.kind)));
       r.data = d;
-      text(r.name, d.name); text(r.line, d.line); text(r.cost, d.cost || 'Free');
+      text(r.name, d.name); text(r.line, d.line); text(r.cost, d.cost || 'Free'); r.star.style.display = d.cost ? '' : 'none';
+      show(r.short, d.short); if (d.short) text(r.short, `${d.short} short`);
       flag(r.el, 'no', !d.ok); r.el.setAttribute('aria-disabled', !d.ok);
       if (list.children[i] !== r.el) list.insertBefore(r.el, list.children[i] ?? null);
     });
     for (const [id, r] of rows) if (!live.has(id)) { r.el.remove(); rows.delete(id); }
+    UI.build.tabs.forEach(([id], i) => show(tabs[i], data[id].length));
+    if (!data[tab].length) { const other = UI.build.tabs.find(([id]) => data[id].length); if (other) { tab = other[0]; refresh(); return; } }
     show(empty, !data[tab].length); show(list, data[tab].length);
   }
   const place = (el, x, y, z) => { const p = view.project(x, y, z); el.style.visibility = p.visible ? 'visible' : 'hidden'; if (p.visible) el.style.transform = `translate(${p.x}px,${p.y}px)`; };
@@ -80,7 +85,12 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
     close() { if (open || placing) close(); },
     update(st, dt) {
       if (state !== st) { state = st; close(); }
+      if (!open && (look -= dt) <= 0) { // no button while there is nothing to build
+        look = 1; stocked = Object.values(sheetRows(st, rules)).some((r) => r.length);
+        show(button, stocked && !placing);
+      }
       if (open && (slow -= dt) <= 0) { slow = 1 / UI.update.slowHz; refresh(); }
+      if (placing) { const c = playerCastle(st); if (c) inside.draw(st.map, c.x, c.z, outerRing(c)); }
       if (spot) place(ghost, spot.x, st.map.height(spot.x, spot.z), spot.z);
       const live = new Set();
       for (const b of playerCastle(st)?.buildings ?? []) {
