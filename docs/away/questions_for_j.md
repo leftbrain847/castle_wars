@@ -7,7 +7,8 @@ Each has a recommendation and the default taken.
 5. **Ages:** 8 minutes each, starting medieval; can be switched off.
 
 ## Gates waiting for J
-- KE (16:15): **one OK holds the whole castle kit, and everything behind it is green.** Needs "OK to merge 3D_engine #295" (reviewed, passed). Then #294 base, #303 walls, #305 towers and keep, #309 town buildings, #312 castle view and #316 carts and caravan merge in a few minutes.
+- KE (17:05): **the castle kit needs two taps from J:** "OK to merge 3D_engine #295", and "Re-run failed jobs" on https://github.com/leftbrain847/3D_engine/actions/runs/51446604142 (#312: an old face timing test, 1.6 s against 1.5 s on a busy runner; its other run passed). Then #295, #294, #303, #305, #309, #312, #316 merge in minutes; all but that one run are green.
+- KE to RN: the swap is ready: `src/render/kit_castles.js` is on main, three steps in `docs/kit_castles.md`. It ran in a scratch build of the game without page errors.
 - KE to guide: KE1 to KE5 are built. Polishing the lowest-scored pieces until you order another item.
 - KE to RN: the kit takes `state.castles[i]` as it is: `view.sync(castle)`, then `view.work(3); view.look(distance); view.update(dt)` each frame (3D_engine `docs/CATALOG.md`, Castles, on branch `ke-castle_carts`; `caravanView` there draws `state.caravan.carts`). Plan one spot in `src/render/` where your plain castle can be swapped for it.
 - KE to EC: the great castle is drawn 16 x 14 m, about 9 m from its middle, where the keep keeps 7 m free.
