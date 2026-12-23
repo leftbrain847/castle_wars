@@ -1,5 +1,5 @@
 // Squads and flags: formation places, the anchor's march, and when a squad is fighting.
-import { SQUAD, WALL, ARCHERY, KIND_BY_ID } from '../config/battle.js';
+import { SQUAD, WALL, ARCHERY, SIEGE, PATHS_PER_STEP, KIND_BY_ID } from '../config/battle.js';
 import { squadById, isAlive } from './state.js';
 import { ctx, isEnemy } from './ctx.js';
 import { enemyCastleAt } from './walls.js';
@@ -117,6 +117,7 @@ function plan(state, squad, info) {
   squad.x = from.x;
   squad.z = from.z;
   const find = state.systems.findPath;
+  squad.askedAt = null;
   const path = find ? find(state.map, from, flag, friendlyRings(state, squad.side)) : null;
   squad.path = (path?.length ? path : [flag]).map((p) => ({ x: p.x, z: p.z }));
   squad.leg = 0;
@@ -188,8 +189,43 @@ function hunt(state, squad, info) {
   setFlag(state, squad.id, foe.cx, foe.cz, 'attack');
 }
 
+// Squads waiting for a path carry `askedAt` (saved), so the longest waiting goes first after a load too.
+const granted = [];
+let spare = 0;
+
+/** Hands this step's paths to those who have waited longest; ties go by the order of the squads. */
+function grantPaths(state) {
+  const { squads } = state;
+  granted.length = 0;
+  while (granted.length < PATHS_PER_STEP) {
+    let best = null;
+    for (let k = 0; k < squads.length; k++) {
+      const s = squads[k];
+      if (s.askedAt === null || s.askedAt === undefined || granted.includes(s)) continue;
+      if (!best || s.askedAt < best.askedAt) best = s;
+    }
+    if (!best) break;
+    granted.push(best);
+  }
+  spare = PATHS_PER_STEP - granted.length;
+}
+
+/** May this squad plan now? If not, it takes its place in the queue and stands for the moment. */
+function myTurn(state, squad) {
+  if (!state.systems.findPath || granted.includes(squad)) return true;
+  if ((squad.askedAt === null || squad.askedAt === undefined) && spare > 0) {
+    spare--;
+    return true;
+  }
+  squad.askedAt ??= state.t;
+  return false;
+}
+
 function march(state, squad, info, dt) {
-  if (stale(state, squad)) plan(state, squad, info);
+  if (stale(state, squad)) {
+    if (!myTurn(state, squad)) return;
+    plan(state, squad, info);
+  }
   advance(squad, dt);
   const behind = Math.hypot(info.cx - squad.x, info.cz - squad.z) > SQUAD.stuckGap;
   squad.stuck = behind ? squad.stuck + dt : 0;
@@ -198,6 +234,7 @@ function march(state, squad, info, dt) {
 /** One step of every squad's thinking; unit walking happens in fight.js. */
 export function updateSquads(state, dt) {
   const { squads } = state;
+  grantPaths(state);
   for (let k = 0; k < squads.length; k++) {
     const squad = squads[k];
     const info = ctx.info[k];
@@ -217,6 +254,7 @@ export function updateSquads(state, dt) {
       squad.dealt = -1;
     }
     const moving = squad.order !== 'hold' && squad.flag !== null;
+    if (!moving || engaged) squad.askedAt = null; // no path wanted any more
     if (moving) squad.marching = true;
     else if (squad.marching) { // the order was withdrawn: stand where you are
       squad.marching = false;
@@ -237,8 +275,13 @@ export function updateSquads(state, dt) {
       const castle = enemyCastleAt(state, squad.side, squad.flag.x, squad.flag.z, 1);
       if (castle) squad.siege = castle.id;
     }
-    if (squad.order === 'attack' && !engaged && squad.siege === null && (!squad.flag || atEnd(squad))) {
+    const queued = squad.askedAt !== null && squad.askedAt !== undefined;
+    if (squad.order === 'attack' && !engaged && !queued && squad.siege === null && (!squad.flag || atEnd(squad))) {
       hunt(state, squad, info);
+    }
+    if (squad.siege !== null) {
+      squad.siegeSince ??= state.t;
+      if (state.t - squad.siegeSince > SIEGE.giveUpS) squad.morale = 0;
     }
   }
 }
@@ -251,6 +294,7 @@ export function finishSquads(state, waiting, dt) {
     const squad = squads[k];
     const info = ctx.info[k];
     if (!info.n || squad.broken || squad.engaged || squad.settled !== false) continue;
+    if (squad.askedAt !== null && squad.askedAt !== undefined) continue; // not set off yet
     if (squad.order !== 'hold' && !atEnd(squad)) continue;
     squad.wait = (squad.wait ?? 0) + dt;
     if (waiting[k] && squad.wait < SQUAD.settleS) continue;

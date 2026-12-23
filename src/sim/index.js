@@ -7,6 +7,7 @@ import { battleStep } from './battle.js';
 import { makeRng } from './rng.js';
 import {
   createState, emit, addCastle, addSquad, squadById, sweepFallen, makeUnits, makeShots, UNIT_FIELDS, SHOT_FIELDS,
+  LATE_FIELDS,
 } from './state.js';
 
 const FLAG_ORDERS = new Set(['march', 'attack', 'fall_back']);
@@ -96,6 +97,7 @@ function flag(state, side, order) {
   if (dx || dz) squad.h = Math.atan2(dx, dz);
   squad.flag = { x: order.x, z: order.z };
   squad.order = how;
+  squad.siegeSince = null;
 }
 
 function roomFor(units, count) {
@@ -196,6 +198,7 @@ function unpackSlots(saved, fields, make, name) {
   Object.assign(slots, saved, Object.fromEntries(fields.map(([field]) => [field, slots[field]])));
   for (const [field] of fields) {
     const values = saved[field];
+    if (values === undefined && LATE_FIELDS.includes(field)) continue;
     need(Array.isArray(values) && values.length === n && values.every(Number.isFinite), `${name}.${field}`);
     slots[field].set(values);
   }
