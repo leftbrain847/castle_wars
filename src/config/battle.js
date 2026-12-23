@@ -135,7 +135,9 @@ export const WALL = Object.freeze({
   cover: 0.5, // share of arrows that still find a defender on the wall
   keepReach: 4,
   // metres a man would sooner walk than hack a whole stretch of this wall; stone sends him to a gate or a hole
-  hack: per(8, 16, Infinity),
+  hack: per(8, 16, 45),
+  room: 8, queueCost: 3, // past this many at a stretch, each one more is worth this many metres of walking
+  pressBand: 5, atFront: 1.9,
   gateEase: 0.6, // a gate counts as this share of a wall's work
   over: 1.2, overShare: 0.5, // defenders at the wall strike across it: extra reach, share of damage
   overKinds: Object.freeze(['spear', 'sword', 'captain']),
@@ -164,7 +166,7 @@ export const MORALE = Object.freeze({
 
 // share of a blow a wall takes, by the kind that strikes (others use `foot`)
 export const BLOWS = Object.freeze({
-  foot: per(0.009, 0.0048, 0.0037),
+  foot: per(0.016, 0.0095, 0.009),
   cavalry: per(0.003, 0.0015, 0.001),
   elephant: per(0.06, 0.035, 0.008),
   ram: per(0.06, 0.042, 0.055),
@@ -227,17 +229,17 @@ export const CROC = Object.freeze({
 
 export const CLIMB = Object.freeze({
   wall: per(false, true, false), // stakes break fast; stone is too high for these ladders
-  seconds: per(0, 30, 40),
+  seconds: per(0, 45, 60),
   kinds: Object.freeze(['spear', 'sword', 'captain']),
-  perSeg: 2,
+  perSeg: 1,
   close: 2.8, // how near the wall a man can set his ladder from
   ramNear: 14, // with a ram at work nobody bothers
   exposed: 1.6, // a man on a ladder cannot guard himself
 });
 
 export const GARRISON = Object.freeze({
-  calmS: 10, near: 25,
-  meleeBack: 0.6, archerBack: 8, spread: 7,
+  calmS: 8, switchAt: 2, sameStretch: 1,
+  meleeBack: 1.4, archerBack: 8, spread: 7,
   out: 1.6, // a defender goes after nobody further outside than this
 });
 

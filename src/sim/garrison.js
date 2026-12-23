@@ -1,6 +1,7 @@
 // Squads holding inside their walls answer an attack on them, and never sally out on their own.
-import { GARRISON, KIND_BY_ID } from '../config/battle.js';
-import { ctx, isEnemy } from './ctx.js';
+import { GARRISON, KIND_BY_ID, WALL_SEGS } from '../config/battle.js';
+import { press } from './walls.js';
+import { ctx } from './ctx.js';
 
 const TAU = Math.PI * 2;
 
@@ -32,25 +33,21 @@ export function outer(castle) {
   return best;
 }
 
-/** The stretch under attack: the one last struck, else a hole with enemies about. -1 when all is quiet. */
-function alarm(state, castle, ring) {
+/** The stretch under attack: where most enemies are at the wall, holding on to `was` unless clearly beaten. */
+function alarm(state, castle, was) {
+  const c = state.castles.indexOf(castle) * WALL_SEGS;
+  if (c < 0 || c >= press.length) return -1;
   let seg = -1;
-  let last = state.t - GARRISON.calmS;
-  if (ring.hitAt) for (let s = 0; s < ring.segs.length; s++) if (ring.hitAt[s] > last) { last = ring.hitAt[s]; seg = s; }
-  if (seg >= 0) return seg;
-  for (let s = 0; s < ring.segs.length; s++) {
-    if (ring.segs[s] > 0) continue;
-    const mid = ((s + 0.5) / ring.segs.length) * TAU;
-    const x = castle.x + Math.sin(mid) * ring.r;
-    const z = castle.z + Math.cos(mid) * ring.r;
-    for (let k = 0; k < state.squads.length; k++) {
-      const info = ctx.info[k];
-      if (!info.n || state.squads[k].broken || !isEnemy(state, castle.side, state.squads[k].side)) continue;
-      if (Math.hypot(info.cx - x, info.cz - z) - info.rad <= GARRISON.near) return s;
-    }
-  }
-  return -1;
+  let most = 0;
+  for (let s = 0; s < WALL_SEGS; s++) if (press[c + s] > most) { most = press[c + s]; seg = s; }
+  if (was >= 0 && press[c + was] > 0 && press[c + was] * GARRISON.switchAt >= most) return was;
+  return seg;
 }
+
+const near = (a, b) => {
+  const d = Math.abs(a - b);
+  return Math.min(d, WALL_SEGS - d) <= GARRISON.sameStretch;
+};
 
 function stand(squad, x, z, h) {
   squad.x = x;
@@ -78,9 +75,11 @@ export function garrisons(state) {
     }
     squad.ward = castle.id;
     const ring = outer(castle);
-    const seg = alarm(state, castle, ring);
+    const was = squad.post ? squad.alarm : -1;
+    const seg = alarm(state, castle, was);
     if (seg < 0) {
-      if (squad.post) {
+      // quiet for a while before falling back to the old post
+      if (squad.post && state.t - squad.alarmAt > GARRISON.calmS) {
         stand(squad, squad.post.x, squad.post.z, squad.post.h);
         squad.post = null;
         squad.alarm = -1;
@@ -88,7 +87,9 @@ export function garrisons(state) {
       continue;
     }
     const n = turnAt++;
-    if (squad.post && squad.alarm === seg) continue;
+    squad.alarmAt = state.t;
+    // the neighbouring stretch is near enough: no need to shuffle along
+    if (squad.post && near(squad.alarm, seg)) continue;
     squad.post ??= { x: squad.x, z: squad.z, h: squad.h };
     squad.alarm = seg;
     // squads take places side by side along the wall; bowmen stand further back

@@ -1,6 +1,6 @@
 // One step of the battle, in order. The parts are in the files beside this one.
 import { beginStep, ctx } from './ctx.js';
-import { syncRings } from './walls.js';
+import { syncRings, countPress } from './walls.js';
 import { updateMorale, lose } from './morale.js';
 import { updateSquads, finishSquads } from './squads.js';
 import { actUnits, resolveDamage } from './fight.js';
@@ -28,6 +28,7 @@ export function battleStep(state, dt) {
   beginStep(state);
   if (dropEmpty(state)) beginStep(state);
   bridges(state, dt);
+  countPress(state);
   updateMorale(state, dt);
   updateSquads(state, dt);
   const waiting = actUnits(state, dt);

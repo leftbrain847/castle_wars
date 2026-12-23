@@ -3,6 +3,7 @@ import { MORALE, BEAST, KINDS, KIND_BY_ID } from '../config/battle.js';
 import { emit, freeUnit, isAlive } from './state.js';
 import { ctx, isEnemy } from './ctx.js';
 import { inside } from './move.js';
+import { walledOff } from './walls.js';
 
 export function lose(state, k) {
   const squad = state.squads[k];
@@ -98,6 +99,8 @@ function dread(state, k) {
       if (gap <= MORALE.near) friends += worth(other, them.n);
       continue;
     }
+    // nobody is daunted by the numbers on the far side of a wall
+    if (walledOff(state, me.cx, me.cz, them.cx, them.cz)) continue;
     if (gap <= MORALE.near) foes += worth(other, them.n);
     if (other.kind === KINDS.elephant.id && gap <= MORALE.elephantNear) elephant = true;
   }

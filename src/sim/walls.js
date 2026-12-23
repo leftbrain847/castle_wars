@@ -103,21 +103,56 @@ export function walledOff(state, ax, az, bx, bz) {
   return false;
 }
 
+// How many of a castle's enemies are at each stretch of its outer wall, counted once a step.
+const CASTLES = 32;
+export const press = new Int16Array(CASTLES * WALL_SEGS);
+
+export function countPress(state) {
+  const u = state.units;
+  const { castles } = state;
+  press.fill(0);
+  for (let c = 0; c < castles.length && c < CASTLES; c++) {
+    const castle = castles[c];
+    let ring = null;
+    for (let n = 0; n < castle.rings.length; n++) {
+      const it = castle.rings[n];
+      if (standing(it) && (!ring || it.r > ring.r)) ring = it;
+    }
+    if (!ring) continue;
+    for (let i = 0; i < u.n; i++) {
+      if (u.kind[i] === 0 || u.hp[i] <= 0 || u.squad[i] < 0 || !isEnemy(state, u.side[i], castle.side)) continue;
+      const d = Math.hypot(u.x[i] - castle.x, u.z[i] - castle.z) - ring.r;
+      if (d < -0.5 || d > WALL.pressBand) continue;
+      press[c * WALL_SEGS + segAt(ring, angleOf(castle, u.x[i], u.z[i]))]++;
+    }
+  }
+}
+
 /**
- * The stretch an enemy at angle `from` should make for: a hole, or the place where walking and hacking
- * together cost least. `hack` is what a whole stretch is worth in metres of walking.
+ * The stretch an enemy at angle `from` should make for: a hole, or the place where walking, hacking and
+ * waiting behind others together cost least. `hack` is what a whole stretch is worth in metres of walking.
+ * A man already at the wall stays where he is.
  */
-function weakest(ring, from, hack) {
-  const work = Number.isFinite(hack) ? hack : WALL.hack.palisade;
+function weakest(state, castle, ring, from, hack, depth) {
+  if (!Number.isFinite(hack)) hack = 0; // horse and rams: gates and holes only
+  const at = segAt(ring, from);
+  const settled = depth <= WALL.atFront && (hack > 0 || hasGate(ring, at));
+  const c = state.castles.indexOf(castle);
   let best = from;
   let bestCost = Infinity;
   for (let s = 0; s < ring.segs.length; s++) {
-    const mid = segMid(ring, s);
     const gate = hasGate(ring, s);
-    if (ring.segs[s] > 0 && !gate && !Number.isFinite(hack)) continue;
-    const left = Math.min(1, ring.segs[s] / (ring.hpMax || 1));
-    const angle = gate ? gateIn(ring, s) : mid;
-    const cost = Math.abs(turn(from, angle)) * ring.r + left * work * (gate ? WALL.gateEase : 1);
+    const hole = ring.segs[s] <= 0;
+    if (!hole && !gate && !hack) continue;
+    const angle = gate ? gateIn(ring, s) : segMid(ring, s);
+    const walk = Math.abs(turn(from, angle)) * ring.r;
+    let cost = walk;
+    if (!hole) {
+      const left = Math.min(1, ring.segs[s] / (ring.hpMax || 1));
+      cost += left * hack * (gate ? WALL.gateEase : 1);
+      if (settled && s === at) cost = 0;
+      else if (c >= 0 && c < CASTLES) cost += Math.max(0, press[c * WALL_SEGS + s] - WALL.room) * WALL.queueCost;
+    }
     if (cost < bestCost) { bestCost = cost; best = angle; }
   }
   return best;
@@ -133,10 +168,10 @@ const hasGate = (ring, seg) => {
 };
 
 /** The way through, for someone at angle `from`. */
-function opening(state, castle, ring, side, from, hack) {
+function opening(state, castle, ring, side, from, hack, depth) {
   // already in front of a hole: straight through, or big bodies shove each other off the middle of it for ever
   if (ring.segs[segAt(ring, from)] <= 0 && isEnemy(state, side, castle.side)) return from;
-  if (isEnemy(state, side, castle.side)) return weakest(ring, from, hack);
+  if (isEnemy(state, side, castle.side)) return weakest(state, castle, ring, from, hack, depth);
   let best = null;
   let bestD = Infinity;
   for (let g = 0; g < ring.gates.length; g++) {
@@ -194,7 +229,7 @@ export function route(state, side, x, z, gx, gz, hack = Infinity) {
   if (!pick) return roundWalls(state, x, z, gx, gz);
   const ring = pick.rings[pickN];
   const here = angleOf(pick, x, z);
-  const at = opening(state, pick, ring, side, here, hack);
+  const at = opening(state, pick, ring, side, here, hack, Math.abs(Math.hypot(x - pick.x, z - pick.z) - ring.r));
   const open = passable(state, pick, ring, side, at);
   const d = turn(here, at);
   const s = pickIn ? -1 : 1;

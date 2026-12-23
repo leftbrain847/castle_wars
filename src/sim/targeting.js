@@ -1,5 +1,5 @@
 // Who a unit goes for: the nearest enemy it can get at.
-import { HASH_CELL, SQUAD, KIND_BY_ID, ARCHERY } from '../config/battle.js';
+import { HASH_CELL, SQUAD, KIND_BY_ID, ARCHERY, WALL } from '../config/battle.js';
 import { isAlive } from './state.js';
 import { ctx, cellOf, isEnemy } from './ctx.js';
 import { walledOff } from './walls.js';
@@ -34,7 +34,8 @@ function consider(state, j, melee, post, leash) {
     if (KIND_BY_ID[u.kind[j]].name === 'croc' && d > kind.reach + KIND_BY_ID[u.kind[j]].radius) return;
     if (look.ward && !inWard(state, look.ward, ctx.px[j], ctx.pz[j])) return;
   }
-  if (melee && walledOff(state, ctx.px[i], ctx.pz[i], ctx.px[j], ctx.pz[j])) return;
+  if (melee && walledOff(state, ctx.px[i], ctx.pz[i], ctx.px[j], ctx.pz[j])
+    && !(look.ward && WALL.overKinds.includes(kind.name) && d <= kind.reach + kind.radius + WALL.over)) return;
   look.score = score;
   look.best = j;
 }

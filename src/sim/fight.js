@@ -99,7 +99,7 @@ function hackOf(state, side, x, z, gx, gz) {
 }
 
 /** Walk toward (gx,gz) by way of gates and breaches, hitting a shut wall that bars the way. */
-function goTo(state, i, gx, gz, speed, run, prevT, dt) {
+function goTo(state, i, gx, gz, speed, run, prevT, dt, inRanks = false) {
   const u = state.units;
   const kind = KIND_BY_ID[u.kind[i]];
   const hack = kind.name === 'ram' || kind.name === 'cavalry' ? Infinity : null;
@@ -118,7 +118,7 @@ function goTo(state, i, gx, gz, speed, run, prevT, dt) {
     else if (swing(u, i, ACT.attack, prevT, FIGHT.blowAt)) hitWall(state, w.castle, w.ring, w.seg, kind.dmg, kind.name);
     return false;
   }
-  if (queued(state, i, w.x, w.z)) {
+  if (!inRanks && queued(state, i, w.x, w.z)) {
     // someone is in the way: work round his side rather than pile up behind him
     const dx = w.x - u.x[i];
     const dz = w.z - u.z[i];
@@ -233,14 +233,14 @@ function keepPlace(state, i, squad, info, prevT, dt) {
     halt(u, i);
     return false;
   }
-  slotOffset(squad.kind, squad.dealt ?? info.n, Math.max(0, u.slot[i]), squad.h, offset);
+  slotOffset(squad.kind, squad.dealt > 0 ? squad.dealt : info.n, Math.max(0, u.slot[i]), squad.h, offset);
   u.goalX[i] = squad.x + offset.x;
   u.goalZ[i] = squad.z + offset.z;
   const far = Math.hypot(u.goalX[i] - u.x[i], u.goalZ[i] - u.z[i]);
   const run = far > SQUAD.catchUp;
   // standing near enough (someone may be on the very spot) counts as there
   if ((far <= SQUAD.arrive && u.speed[i] === 0)
-    || goTo(state, i, u.goalX[i], u.goalZ[i], run ? kind.run : kind.speed, run, prevT, dt)) {
+    || goTo(state, i, u.goalX[i], u.goalZ[i], run ? kind.run : kind.speed, run, prevT, dt, true)) {
     halt(u, i);
     u.h[i] = squad.h;
     return false;

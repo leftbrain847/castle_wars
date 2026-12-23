@@ -187,6 +187,19 @@ function reform(squad, info) {
   squad.wait = 0;
 }
 
+/** Is the flag planted on an enemy castle whose keep is already down? */
+function overFallen(state, squad) {
+  const { flag } = squad;
+  for (let c = 0; c < state.castles.length; c++) {
+    const castle = state.castles[c];
+    if (castle.keepHp > 0 || !isEnemy(state, squad.side, castle.side)) continue;
+    for (let n = 0; n < castle.rings.length; n++) {
+      if (Math.hypot(flag.x - castle.x, flag.z - castle.z) <= castle.rings[n].r) return true;
+    }
+  }
+  return false;
+}
+
 /** Where an attacking squad goes when it has no enemy in front of it. */
 function hunt(state, squad, info) {
   let best = null;
@@ -278,8 +291,9 @@ export function updateSquads(state, dt) {
       squad.goal = null;
       squad.settled = true;
     }
-    if (!engaged) {
-      if (moving) march(state, squad, info, dt);
+    if (!engaged || squad.post) {
+      // a garrison takes its places with the enemy at the wall
+      if (moving && !engaged) march(state, squad, info, dt);
       if (squad.dealt !== undefined && squad.dealt !== info.n) {
         deal(state, squad);
         squad.settled = false;
@@ -291,7 +305,8 @@ export function updateSquads(state, dt) {
       if (castle) squad.siege = castle.id;
     }
     const queued = squad.askedAt !== null && squad.askedAt !== undefined;
-    if (squad.order === 'attack' && !engaged && !queued && squad.siege === null && (!squad.flag || atEnd(squad))) {
+    if (squad.order === 'attack' && !engaged && !queued && squad.siege === null
+      && (!squad.flag || atEnd(squad) || overFallen(state, squad))) {
       hunt(state, squad, info);
     }
     if (squad.siege !== null) {
