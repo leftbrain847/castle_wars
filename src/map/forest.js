@@ -1,6 +1,6 @@
 // Light forest: a density field with clumps and glades, then trees scattered into it.
 import { MAP } from '../config/map.js';
-import { rng, fbm, smooth } from './noise.js';
+import { rng, fbm, noise, smooth } from './noise.js';
 import { between, eachPoint } from './shape.js';
 
 export function growForest(map, ground, seed) {
@@ -19,7 +19,10 @@ export function growForest(map, ground, seed) {
   };
   eachPoint(-half, half, -half, half, (k, x, z) => {
     if (h[k] < MAP.waterLevel + MAP.kinds.shoreRise || ground.ramp[k]) return;
-    const clump = smooth(c.clump[0], c.clump[1], fbm(x / c.clumpSpan, z / c.clumpSpan, seed + 901, 3));
+    const broad = fbm(x / c.clumpSpan, z / c.clumpSpan, seed + 901, 3);
+    if (broad < c.clump[0] - c.ragged) return;
+    const fray = c.ragged * (noise(x / c.raggedSpan, z / c.raggedSpan, seed + 905) - 0.5) * 2;
+    const clump = smooth(c.clump[0], c.clump[1], broad + fray);
     if (!clump || nearCliff(k % n, Math.floor(k / n))) return;
     const glade = smooth(c.glade[0], c.glade[1], fbm(x / c.gladeSpan, z / c.gladeSpan, seed + 911, 3));
     density[k] = clump * (1 - glade) * (1 - smooth(0.05, 0.35, ground.sand[k]));
@@ -34,8 +37,13 @@ export function growForest(map, ground, seed) {
   for (let dart = 0; dart < c.darts && count < c.cap; dart++) {
     const px = Math.fround((R() - 0.5) * (size - 2 * cell)), pz = Math.fround((R() - 0.5) * (size - 2 * cell));
     const k = Math.round((pz + half) / cell) * n + Math.round((px + half) / cell);
-    if (R() >= density[k] || map.isWater(px, pz) || map.slope(px, pz) > c.maxSlope) continue;
-    const room = between(R, c.gap);
+    // thick in the heart, thin and straggling at the edge, and now and then one on its own
+    const thick = density[k] * density[k];
+    const lone = R() < c.lone && !ground.ramp[k] && ground.sand[k] < 0.05
+      && map.height(px, pz) >= MAP.waterLevel + MAP.kinds.shoreRise && !nearCliff(k % n, Math.floor(k / n));
+    if ((R() >= thick && !lone) || map.isWater(px, pz) || map.slope(px, pz) > c.maxSlope) continue;
+    const inner = between(R, c.core), outer = between(R, c.edge);
+    const room = outer + (inner - outer) * thick;
     const bi = Math.floor(px / wide), bj = Math.floor(pz / wide);
     let crowded = false;
     for (let b = bj - 1; b <= bj + 1; b++) {
