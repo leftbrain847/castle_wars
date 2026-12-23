@@ -29,7 +29,7 @@ export const TREES = { max: 1400, every: 5.5, seeThrough: 0.34, clearNear: 26, l
 };
 export const COUNTRY = { // the engine's ground and woods
   kinds: { sand: 1, shore: 0.85, bed: 0.6, rock: 1 }, // how strongly each of the map's kinds is painted
-  land: {},           // any of the engine's LAND settings
+  land: { colors: { low: '#6f7a58', grass: '#868c62', high: '#98946f' } }, // any of the engine's LAND settings; a little warmer and greener than its own
   trees: { scale: 1, sink: 0.05, tall: 0.2, bush: 0.12, keepClear: 4, focus: 7, squad: 6, near: 24 }, // focus, squad: metres of trees that fade round the look point and round each squad
 };
 export const UNITS_LOOK = {
@@ -42,8 +42,8 @@ export const FOLK = { cap: 400 }; // most townsfolk and carts drawn at once, all
 export const SHADOW = { mapPhone: 1024, mapDesktop: 2048, span: 1.15, bias: -0.0004, normalBias: 0.09, blob: { r: 0.62, opacity: 0.34, lift: 0.05 },
   steps: [26, 40, 62, 96, 150, 230], // half-widths the shadow map may cover: a few fixed sizes, so it does not swim while zooming
 };
-export const LIGHT = { sky: '#c9ccc8', fog: [170, 460], sun: '#fff3df', sunPower: 3.1, sunFrom: [-0.62, 0.72, -0.46], hemiSky: '#f3f6ff', hemiGround: '#8a8268', hemiPower: 1.6, exposure: 0.92,
-  env: { top: '#b9c8e6', horizon: '#d9d9d2', ground: '#6d6654', power: 0.5 }, // a tiny sky made once: the sheen on plastic and water
+export const LIGHT = { sky: '#c9ccc8', fog: [170, 460], sun: '#ffedd0', sunPower: 3.3, sunFrom: [-0.62, 0.72, -0.46], hemiSky: '#eef2fb', hemiGround: '#8a8268', hemiPower: 0.95, exposure: 0.86,
+  env: { top: '#b9c8e6', horizon: '#d9d9d2', ground: '#6d6654', power: 0.34 }, // a tiny sky made once: the sheen on plastic and water
 };
 
 // Castles and camps: sizes in metres. Heights are to the walkway or the eaves.
