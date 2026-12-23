@@ -61,7 +61,10 @@ export function shop(box, { kinds, unlocked, walled, opening, limit }) {
     if (opening && style) options = options.filter((kind) => kind === style.lead);
     if (!options.length && !bought.length) options = [...unlocked].filter(can);
     if (!options.length) return bought;
-    buy(weighted(box, options, (kind) => style?.mix[kind] ?? 1));
+    // What each place left could cost: a rich side fills them with better soldiers, a poor one with cheap ones.
+    const each = money / Math.max(1, limit.squads - bought.length);
+    const liked = (kind) => (kinds[kind].cost <= each ? (kinds[kind].cost / cheapestCost(kinds, unlocked)) ** ENEMY.richLikes : 1);
+    buy(weighted(box, options, (kind) => (style?.mix[kind] ?? 1) * liked(kind)));
   }
 }
 
