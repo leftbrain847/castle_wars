@@ -167,21 +167,33 @@ export function assign(state, castle) {
   }
   const limit = Math.ceil(people.length * TOWN.folk.builders);
   if (busy >= limit) return;
-  for (const job of listJobs(state, castle)) {
-    const { cap, at, ...what } = job;
-    const taken = [];
-    for (const p of people) if (p.job && sameJob(p.job, what)) taken[p.job.slot] = true;
-    for (let slot = 0; slot < cap && busy < limit; slot++) {
-      if (taken[slot]) continue;
-      const spot = standFor(state, castle, { ...what, slot });
-      const p = freeHand(people, spot.x, spot.z);
-      if (!p) return;
-      p.job = { ...what, slot, phase: 'go', t: 0 };
-      p.gx = null;
-      busy++;
+  const jobs = listJobs(state, castle);
+  // A great wall would swallow every hand for minutes, so small jobs get a start first.
+  for (const share of [TOWN.folk.firstHands, Infinity]) {
+    for (const { cap, at, ...what } of jobs) {
+      busy = fill(state, castle, what, Math.min(cap, share), busy, limit);
+      if (busy >= limit) return;
     }
-    if (busy >= limit) return;
   }
+}
+
+// Sends the nearest free hands to a job's empty places. Returns how many are busy now, or `limit` if no one is left.
+function fill(state, castle, what, places, busy, limit) {
+  const { people } = castle.town;
+  const taken = [];
+  let on = 0;
+  for (const p of people) if (p.job && sameJob(p.job, what)) { taken[p.job.slot] = true; on++; }
+  for (let slot = 0; on < places && busy < limit; slot++) {
+    if (taken[slot]) continue;
+    const spot = standFor(state, castle, { ...what, slot });
+    const p = freeHand(people, spot.x, spot.z);
+    if (!p) return limit;
+    p.job = { ...what, slot, phase: 'go', t: 0 };
+    p.gx = null;
+    busy++;
+    on++;
+  }
+  return busy;
 }
 
 const workNeeded = (castle, w) => (w.kind === 'wall' ? WALLS[w.to].workPerM * ringLength(castle.rings[w.ring].r)

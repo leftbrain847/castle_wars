@@ -127,7 +127,7 @@ function workFault(state, castle) {
 // A castle on the road elsewhere has already claimed the ground it is heading for.
 function claimed(state, castle, r) {
   const c = state.caravan;
-  return Boolean(c) && dist(castle.x, castle.z, c.toX, c.toZ) < r + TOWN.startRing + TOWN.wallGap;
+  return Boolean(c) && dist(castle.x, castle.z, c.toX, c.toZ) < r + (c.ring ?? TOWN.startRing) + TOWN.wallGap;
 }
 
 function groundFault(state, castle, r) {

@@ -3,7 +3,7 @@
 // that reads outerRing() still works) and castle.town.away is set.
 import { BUILDINGS, MOVE, TOWN } from '../config/town.js';
 import { measureGround } from './crowd.js';
-import { left, setUp, stripStone } from './pack.js';
+import { campRadius, left, setUp, stripStone } from './pack.js';
 import { lengthOf, pointAt, route } from './route.js';
 import { enemiesInside, goodGate, overlapsCastle, ringOnMap, survey } from './expand.js';
 import { castleOf, dist, emit, makeRing, no, ok, outerRing, pay, sideOf } from './util.js';
@@ -67,6 +67,13 @@ function loadCarts(castle, h) {
   return carts;
 }
 
+// The camp's ring at the new site: as wide as the people need, or as wide as fits there.
+function roomAt(state, castle, x, z) {
+  let r = campRadius(castle);
+  while (r > TOWN.startRing && (!ringOnMap(state.map, x, z, r) || overlapsCastle(state, castle, x, z, r))) r--;
+  return Math.max(r, TOWN.startRing);
+}
+
 export function move(state, castle, x, z) {
   const { code, path } = plan(state, castle, x, z);
   if (code) return no(code);
@@ -76,7 +83,7 @@ export function move(state, castle, x, z) {
   const len = lengthOf(path);
   state.caravan = {
     castle: castle.id, phase: 'pack', x: castle.x, z: castle.z, h, toX: x, toZ: z, t: 0,
-    path, len, carts: loadCarts(castle, h), left: totalSeconds(len), back: left(castle), gate: outerRing(castle).gates[0] ?? 0,
+    path, len, carts: loadCarts(castle, h), left: totalSeconds(len), back: left(castle), gate: outerRing(castle).gates[0] ?? 0, ring: roomAt(state, castle, x, z),
   };
   castle.town.away = true;
   for (const p of castle.town.people) p.job = null;
@@ -227,7 +234,8 @@ function unpack(state, castle, c, dt) {
     stride(state.map, people[j], c.toX + Math.sin(a) * r, c.toZ + Math.cos(a) * r, dt, 'carry');
   }
   if (c.t < MOVE.unpackSec) return;
-  castle.rings = [makeRing(TOWN.startRing, [goodGate(state.map, castle, TOWN.startRing, c.gate)])];
+  const r = c.ring ?? TOWN.startRing; // saves from before camps had a size
+  castle.rings = [makeRing(r, [goodGate(state.map, castle, r, c.gate)])];
   setUp(state, castle, c);
   endCaravan(state, castle);
   measureGround(state, castle);

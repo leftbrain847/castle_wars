@@ -1,10 +1,11 @@
 // The two ends of a move: what stays behind (and pays back XP), and setting the carts' loads down again.
-import { BUILDINGS, MOVE, TOWN, WALLS, WALL_ORDER, WORKS } from '../config/town.js';
+import { BUILDINGS, CROWD, MOVE, TOWN, WALLS, WALL_ORDER, WORKS } from '../config/town.js';
 import { measureGround } from './crowd.js';
-import { buildable, dist, makeRing, nextId, outerRing, ringLength, sideOf } from './util.js';
+import { around, buildable, dist, makeRing, nextId, outerRing, ringLength, segmentDist, sideOf } from './util.js';
 
 const standing = (b) => b.hp > 0 || b.done < 1;
-const paid = (b) => BUILDINGS[b.kind].cost * b.done;
+const priceOf = (b) => b.paid ?? BUILDINGS[b.kind].cost; // tents pitched for nothing pay nothing back
+const paid = (b) => priceOf(b) * b.done;
 
 // XP sunk into a wall up to `level`: every level was bought in turn.
 function wallCost(level, r) {
@@ -46,7 +47,9 @@ function remember(castle) {
   if (castle.town.ruins.length > MOVE.ruinsKept) castle.town.ruins.shift();
 }
 
-const load = (b) => ({ kind: b.kind, done: b.done, share: b.hp / BUILDINGS[b.kind].hp });
+const load = (b) => ({
+  kind: b.kind, done: b.done, share: b.hp / BUILDINGS[b.kind].hp, paid: priceOf(b), ...(b.site && { site: true }),
+});
 
 // Turns each cart's list of building ids into what is really on it now.
 function fillCarts(castle, c) {
@@ -94,12 +97,14 @@ function fits(map, placed, x, z, r) {
 
 // The free spot nearest the heart, or null. `from` remembers, for each size, how far out the ground is already full.
 function spotFor(map, castle, r, from) {
-  const reach = TOWN.startRing - TOWN.wallGap - r;
+  const ring = outerRing(castle);
+  const reach = ring.r - TOWN.wallGap - r;
+  const gate = around(castle, ring.gates[0] ?? 0, ring.r);
   for (let d = from.get(r) ?? BUILDINGS.yurt.r + r + TOWN.gap; d <= reach; d += 0.5) {
     for (let i = 0; i < 36; i++) {
       const a = (i / 36) * Math.PI * 2;
       const x = castle.x + Math.sin(a) * d, z = castle.z + Math.cos(a) * d;
-      if (!fits(map, castle.buildings, x, z, r)) continue;
+      if (segmentDist(x, z, castle, gate) < r + TOWN.lane / 2 || !fits(map, castle.buildings, x, z, r)) continue;
       from.set(r, d);
       return { x, z };
     }
@@ -108,9 +113,27 @@ function spotFor(map, castle, r, from) {
   return null;
 }
 
-function raise(castle, kind, x, z, done, hp) {
+function raise(state, castle, kind, x, z, done, hp, more) {
   const ry = Math.atan2(castle.x - x, castle.z - z);
-  castle.buildings.push({ id: nextId(castle), kind, x, z, ry, done, hp });
+  castle.buildings.push({ id: nextId(castle), kind, x, z, ry, done, hp, at: state.t, ...more });
+}
+
+/** How wide a ring the new site needs so that everyone who came along has ground to live on. */
+export function campRadius(castle) {
+  const wide = Math.sqrt((MOVE.campGround + MOVE.campPerPerson * castle.town.people.length) / Math.PI);
+  return Math.round(Math.min(Math.max(TOWN.startRing, outerRing(castle).r), Math.max(TOWN.startRing, wide)));
+}
+
+// Houses stay behind, so those left without a bed get tents. A few can squeeze in.
+function pitchTents(state, castle, full) {
+  const { r, hp, homes } = BUILDINGS.tent;
+  let beds = 0;
+  for (const b of castle.buildings) beds += BUILDINGS[b.kind].homes;
+  for (; beds + CROWD.overLeast < castle.town.people.length; beds += homes) {
+    const spot = spotFor(state.map, castle, r, full);
+    if (!spot) return;
+    raise(state, castle, 'tent', spot.x, spot.z, 1, hp, { paid: 0 });
+  }
 }
 
 /** Sets the yurt and every load down round it. What will not fit pays its cost back. */
@@ -118,7 +141,7 @@ export function setUp(state, castle, c) {
   const [heart, ...carts] = c.carts;
   castle.keepMax = BUILDINGS.yurt.hp;
   castle.keepHp = (castle.keepMax * heart.hp) / heart.hpMax;
-  raise(castle, 'yurt', castle.x, castle.z, 1, castle.keepHp);
+  raise(state, castle, 'yurt', castle.x, castle.z, 1, castle.keepHp);
   castle.buildings[0].ry = c.gate;
   const goods = carts.flatMap((cart) => cart.load.map((l) => ({ ...l, share: l.share * (cart.hp / cart.hpMax) })));
   goods.sort((a, b) => BUILDINGS[b.kind].r - BUILDINGS[a.kind].r);
@@ -126,7 +149,9 @@ export function setUp(state, castle, c) {
   for (const g of goods) {
     const spec = BUILDINGS[g.kind];
     const spot = spotFor(state.map, castle, spec.r, full);
-    if (!spot) { sideOf(state, castle).xp += Math.round(spec.cost * g.done); continue; }
-    raise(castle, g.kind, spot.x, spot.z, g.done, Math.max(g.done >= 1 ? 1 : 0, spec.hp * g.share));
+    if (!spot) { sideOf(state, castle).xp += Math.round(g.paid * g.done); continue; }
+    const hp = Math.max(g.done >= 1 ? 1 : 0, spec.hp * g.share);
+    raise(state, castle, g.kind, spot.x, spot.z, g.done, hp, { paid: g.paid, ...(g.site && { site: true }) });
   }
+  pitchTents(state, castle, full);
 }
