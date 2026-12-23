@@ -5,19 +5,20 @@ import { createToyTrees, groundUnder } from '../../vendor/3d_engine/toy_trees.js
 import { createDressing, scatterDressing } from '../../vendor/3d_engine/land_dressing.js';
 import { COUNTRY, LAND_LOOK } from '../config/render.js';
 import { KIND } from '../config/map.js';
+import { createBeyond, groundMarks } from './ground_marks.js';
 import { createWater } from './land.js';
 import { gridSize, waterLevelOf } from './land_mesh.js';
 
 export function createCountry(map) {
   const n = gridSize(map), sand = new Float32Array(n * n), rock = new Float32Array(n * n), of = COUNTRY.kinds;
   const paint = () => { for (let k = 0; k < n * n; k++) { const q = map.kinds[k]; sand[k] = q === KIND.sand ? of.sand : q === KIND.shore ? of.shore : q === KIND.bed ? of.bed : 0; rock[k] = q === KIND.rock ? of.rock : 0; } }; paint();
-  const land = engineLand({ n, cell: map.cell, size: map.size, h: map.h }, { sand, rock, seed: map.seed ?? 1, config: { waterLevel: waterLevelOf(map, LAND_LOOK), ...COUNTRY.land } }), water = createWater(map);
-  land.group.add(water.group);
+  const marks = groundMarks(map), land = engineLand({ n, cell: map.cell, size: map.size, h: map.h }, { sand, rock, path: marks.path, seed: map.seed ?? 1, config: { ...marks.tint, waterLevel: waterLevelOf(map, LAND_LOOK), ...COUNTRY.land, colors: { ...marks.tint?.colors, ...COUNTRY.land.colors } } }), water = createWater(map), beyond = createBeyond(map, land.material);
+  land.group.add(water.group, beyond.mesh);
   return {
     group: land.group,
     update(camera, seconds) { land.update(camera); water.update(seconds); },
     rebuild(x0, z0, x1, z1) { paint(); const r = { x0, z0, x1, z1 }; land.setHeights(r); land.setKinds(r); water.fill(); },
-    dispose() { water.dispose(); land.dispose(); },
+    dispose() { beyond.dispose(); water.dispose(); land.dispose(); },
   };
 }
 
