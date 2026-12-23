@@ -5,6 +5,7 @@ import {
 import { systems as defaultSystems } from './systems.js';
 import { battleStep } from './battle.js';
 import { makeRng } from './rng.js';
+import { armyLimit, squadsOf } from './army.js';
 import { musterPlace } from './muster.js';
 import {
   createState, emit, addCastle, addSquad, squadById, sweepFallen, makeUnits, makeShots, UNIT_FIELDS, SHOT_FIELDS,
@@ -120,7 +121,9 @@ function hireAtEdge(state, side, order) {
 function recruit(state, side, order) {
   const stats = Object.hasOwn(KINDS, order.kind ?? '') ? KINDS[order.kind] : null;
   if (!stats?.squad) return refuse(state, order, 'unknown_kind');
-  if (!roomFor(state.units, stats.squad)) return refuse(state, order, 'field_full'); // before anyone is charged
+  // Both before anyone is charged. The player's ceiling is the town's (`armySize`), which also counts people.
+  if (!side.isPlayer && squadsOf(state, side.id) >= armyLimit(state, side.id)) return refuse(state, order, 'army_full');
+  if (!roomFor(state.units, stats.squad)) return refuse(state, order, 'field_full');
   const edge = !side.isPlayer && order.x !== undefined;
   const hired = edge ? hireAtEdge(state, side, order) : askTown(state, side, order);
   if (!hired.ok) return refuse(state, order, hired.reason);
