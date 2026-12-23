@@ -5,6 +5,13 @@ import { KIND_BY_ID } from '../config/battle.js';
 const C = UI.squads;
 export const kindName = (kind) => (typeof kind === 'number' ? KIND_BY_ID[kind]?.name : kind) ?? 'spear';
 export const squadName = (sq) => C.names[kindName(sq.kind)] ?? 'Squad';
+/** Names for the cards: two squads of the same kind become "Spearmen 1" and "Spearmen 2". */
+export function cardNames(squads) {
+  const all = new Map(), seen = new Map(), out = new Map();
+  for (const q of squads) all.set(squadName(q), (all.get(squadName(q)) ?? 0) + 1);
+  for (const q of squads) { const n = squadName(q), i = (seen.get(n) ?? 0) + 1; seen.set(n, i); out.set(q.id, all.get(n) > 1 ? `${n} ${i}` : n); }
+  return out;
+}
 export const strength = (sq) => (sq.size > 0 ? Math.max(0, Math.min(1, sq.n / sq.size)) : 0);
 
 /** 'broken' | 'back' | 'fight' | 'march' | 'hold' */
@@ -15,6 +22,7 @@ export function doing(sq, fighting = false) {
   if (sq.flag && Math.hypot(sq.flag.x - sq.x, sq.flag.z - sq.z) > C.near) return 'march';
   return 'hold';
 }
+export const SIGN = { broken: 'back', back: 'back', fight: 'feud', march: 'flag' }; // the small icon on the card
 export const DOING = { broken: 'Running', back: 'Falling back', fight: 'Fighting', march: 'Marching', hold: 'Holding' };
 
 /** Marks in `out` (a Set of squad ids, cleared first) every squad with someone swinging or shooting. */

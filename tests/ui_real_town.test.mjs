@@ -8,9 +8,10 @@ import { ICONS } from '../src/ui/icons.js';
 import { playerCastle, sheetRows } from '../src/ui/build_logic.js';
 import { makeMap, siteReport } from '../src/map/index.js';
 import { siteRows, siteSearch } from '../src/ui/site_words.js';
+import { cardNames } from '../src/ui/squad_logic.js';
 import { addSquad } from '../src/sim/state.js';
 import { attackNews } from '../src/ui/map_logic.js';
-import { caravanLine, hasTown, homesLine, moodOf, moveCost, ringRange, ringWords } from '../src/ui/grow_logic.js';
+import { caravanLine, hasTown, homesLine, moodOf, moodWords, moveCost, ringRange, ringWords } from '../src/ui/grow_logic.js';
 import { fakeMap } from './ui_demo/fake.js';
 
 const found = () => { const s = newGame({ seed: 5, color: 'gold', foe: 'purple', systems: { makeMap: fakeMap } }); step(s, 0.1, [{ type: 'found', x: 0, z: 0 }]); assert.equal(s.status, 'play'); return s; };
@@ -87,4 +88,12 @@ test('move the way the card does: too near is refused in words, a good spot show
   assert.match(moveCost(to.r), /^Costs 30 XP\..*on the road, and the carts can be attacked\.$/);
   run(s, 20, [{ type: 'move', castle: c.id, x: to.x, z: to.z }]);
   assert.ok(s.caravan); assert.match(caravanLine(s.caravan), /^(Loading the carts|On the road, \d+ m to go)$/);
+});
+test('same-kind squads get numbers, and the town card puts homes before space', () => {
+  const s = found(); addSquad(s, { side: 0, kind: 'spear', x: 5, z: 40 });
+  const own = s.squads.filter((q) => q.side === 0), names = [...cardNames(own).values()];
+  assert.equal(new Set(names).size, own.length); assert.ok(names.includes('Spearmen 2') && names.includes('Archers'));
+  assert.equal(moodWords({ people: 15, homes: 12, level: 0.3, mood: 'roomy' })[0], 'Short of homes');
+  assert.equal(moodWords({ people: 5, homes: 12, level: 0.3, mood: 'roomy' })[0], 'Room to spare');
+  assert.equal(moodWords({ people: 15, homes: 12, level: 1, mood: 'full' })[0], 'Full');
 });

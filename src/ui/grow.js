@@ -4,7 +4,7 @@ import { MOVE } from '../config/town.js';
 import { h, text, show, flag, setVar } from './dom.js';
 import { icon } from './icons.js';
 import { playerCastle } from './build_logic.js';
-import { homesLine, moodOf, ready, ringRange, ringWords } from './grow_logic.js';
+import { homesLine, moodWords, ready, ringRange, ringWords } from './grow_logic.js';
 import { groundRing } from './ring.js';
 import { siteScreen } from './site.js';
 import { reason } from './words.js';
@@ -36,7 +36,7 @@ export function growLayer({ root, view, rules, marks, order, onOpen }) {
       const c = playerCastle(state), g = ringRange(c);
       if (!g) { go('town'); return; }
       slide.min = g.min; slide.max = g.max; const first = Math.min(g.max, Math.max(g.min, Math.round(rules.expandReport?.(state, c.id)?.r || g.start))); // the town knows a good size
-      slide.value = first; setRing(first); view.lookAt(c.x, c.z);
+      slide.value = first; setRing(first); view.lookAt(c.x, c.z, { r: g.max });
     }
     if (to === 'move') {
       const c = playerCastle(state);
@@ -61,8 +61,9 @@ export function growLayer({ root, view, rules, marks, order, onOpen }) {
     const castle = playerCastle(state), c = castle && rules.crowding?.(castle);
     if (!c) { close(); return; }
     if (mode === 'expand') { setRing(ring); return; }
-    const m = moodOf(c), g = ringRange(castle), busy = !!state.caravan;
-    text(title, UI.grow.moods[m][0]); text(why, busy ? 'The town is on the move.' : UI.grow.moods[m][1]);
+    const g = ringRange(castle), busy = !!state.caravan;
+    const say = moodWords(c);
+    text(title, say[0]); text(why, busy ? 'The town is on the move.' : say[1]);
     text(count, homesLine(c));
     setVar(bar, '--v', Math.max(0, Math.min(1, c.level)).toFixed(2));
     show(out, !g || ready(rules.expandReport?.(state, castle.id, g.start))); show(away, ready(rules.moveReport?.(state, castle.id, castle.x, castle.z)));

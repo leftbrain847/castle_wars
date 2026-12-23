@@ -104,6 +104,7 @@ export * from './horizon.js';
 export * from './street_dressing.js';
 export * from './roof_lift.js';
 export * from './cut_opening.js';
+export * from './cutscene.js';
 export * from './fold_looks.js';
 export * from './pack_textures.js';
 export * from './room_dressing.js';

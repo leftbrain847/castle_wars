@@ -57,6 +57,7 @@ export function createUI({ root, view, rules = {}, onNew = () => location.reload
     for (const e of state.events) {
       const news = attackNews(e, state);
       if (news) status?.say(news);
+      if (e.type === 'moved' && e.castle === state.sides[0].castleId) view.lookAt(e.x, e.z);
       if (e.type !== 'refused' || (e.order?.side ?? 0) !== 0) continue;
       if (site && e.order?.type === 'found') site.refused(reason(e.why)); else { status?.say(reason(e.why)); sound.play('no'); }
     }
