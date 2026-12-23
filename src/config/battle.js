@@ -1,4 +1,5 @@
 // Every number of the battle sim. Metres, seconds, radians.
+import { MAP } from './map.js';
 export const UNIT_CAP = 1200;
 export const SHOT_CAP = 400;
 export const STEP = 0.1;
@@ -47,3 +48,105 @@ export const KINDS = Object.freeze({
   worker: kind(10, 'worker', { cost: 0, squad: 1, hp: 30, speed: 1.6, run: 3.2, reach: 1, dmg: 2, period: 1.5, armour: 0, radius: 0.5, sight: 20, xp: 2, spacing: 1.6 }),
 });
 export const KIND_BY_ID = Object.freeze(Object.values(KINDS));
+
+// ---- Squads, movement and fighting ----
+export const HASH_CELL = 4;
+export const RETARGET_EVERY = 5; // steps; a unit looks again at once when its target is gone
+
+export const SQUAD = Object.freeze({
+  // ranks deep by kind; 0 = wedge. Missing kinds use `ranks`.
+  ranks: 2,
+  ranksByKind: Object.freeze({ spear: 2, sword: 3, archer: 2, cavalry: 0, trebuchet: 1, elephant: 1, ram: 1 }),
+  loose: Object.freeze({ archer: 1.4 }), // spacing multiplier
+  // an enemy squad this close makes a marching squad fight
+  engage: 14,
+  engageByKind: Object.freeze({ archer: 50, cavalry: 22, worker: 0 }),
+  leash: 16, // holding squads chase no further than this from their post
+  chaseSlack: 6, // a fight goes on this far past the engage distance
+  catchUp: 8, // a unit this far from its place runs
+  arrive: 0.6,
+  settleS: 60, // give up waiting for stragglers after this long
+  stuckGap: 10, stuckS: 4, // this far behind the anchor for this long: plan the path again
+});
+
+export const MOVE = Object.freeze({
+  maxSlope: MAP.maxWalkSlope, // rise over run; steeper is not walkable
+  climbSlow: 0.6, // share of speed lost at maxSlope
+  runIn: 12, // melee units run the last metres
+  push: 0.8, // share of an overlap removed per step
+  maxPush: 0.5, // metres a step
+  dryStep: 1, dryRings: 40, // search for dry ground for a unit found in water
+});
+
+export const FIGHT = Object.freeze({
+  blowAt: 0.5, // share of the period at which a blow lands
+  followThrough: 0.75, // a swing holds the unit until this share
+  hitS: 0.35,
+  spread: 0.15, // damage varies by this share either way
+  minDmg: 1,
+  weakMelee: 0.5, // archers and other shooters in melee
+  heightBonus: 0.3,
+  heightFull: 6, // metres of height for the whole bonus or penalty
+});
+
+// attacker -> defender
+export const MATCHUP = Object.freeze({
+  spear: Object.freeze({ cavalry: 1.8, elephant: 1.6 }),
+  sword: Object.freeze({ spear: 1.4 }),
+  cavalry: Object.freeze({ archer: 1.7 }),
+});
+
+export const ARCHERY = Object.freeze({
+  looseAt: 0.6, // share of the period at which the arrow leaves
+  gravity: 9.8,
+  speed: 28, // ground speed used to set the flight time
+  minFlight: 0.5,
+  eye: 1.5, body: 1,
+  lead: 0.8,
+  scatter: 0.3, scatterPerM: 0.025,
+  scatterHeight: 0.06, // scatter shrinks (or grows) by this share per metre of height
+  scatterMin: 0.5, scatterMax: 1.5,
+  rangePerM: 2.5, rangeHeightMax: 8, // metres of range per metre of height, capped at this height
+  hitNear: 0.35, // beyond the unit's radius
+  stepBack: 5, // archers give ground to an enemy this close
+  stepBackLeash: 14, // but no further than this from their squad
+});
+
+export const WALL = Object.freeze({
+  gateHalf: 2, // metres either side of the gate's angle
+  thick: 1,
+  standOff: 1,
+  through: 2,
+  arcStep: 0.35, // radians per waypoint when going round
+  reach: 2, // extra reach against a wall, so a second rank can help
+  // share of a melee blow a wall takes
+  melee: Object.freeze({ stakes: 1, palisade: 0.6, stone: 0.15 }),
+  onWallBand: 3, // inside the ring, this close to it, counts as on the wall
+  hotS: 8, // a segment stays "attacked" this long
+  wallHeight: 3,
+  cover: 0.5, // share of arrows that still find a defender on the wall
+  keepReach: 4,
+  keepFactor: 1,
+  buildingRadius: 2.5,
+  buildingFactor: 1,
+  hearts: Object.freeze(['keep', 'yurt']),
+});
+
+export const MORALE = Object.freeze({
+  breakAt: 0.25,
+  rallyAt: 0.6,
+  loss: 1, // morale lost if the whole squad dies; each death takes its share
+  near: 20, // radius for counting friends and foes
+  outnumber: 1.5, outnumberPerS: 0.02, outnumberMax: 0.08,
+  elephantNear: 15, elephantPerS: 0.04,
+  calm: 25, // no enemy this close
+  quietS: 8, // and nobody lost for this long
+  recoverPerS: 0.03,
+  homePerS: 0.06, homeRadius: 30,
+  edge: 3, // a fleeing unit this close to the map edge is gone
+  fleeMaxS: 120,
+});
+
+export const EVENT_CAP = Object.freeze({
+  clash: 4, arrow_loose: 4, arrow_hit: 4, arrow_miss: 4, wall_hit: 3, keep_hit: 2, building_hit: 3,
+});

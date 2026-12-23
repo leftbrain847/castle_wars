@@ -207,7 +207,7 @@ export function load(json, { systems } = {}) {
   need(Number.isInteger(data.rng?.s), 'rng');
   need(Number.isInteger(data.nextId), 'nextId');
   need(allObjects(data.sides) && data.sides.length >= 2 && data.sides.every((s) => Array.isArray(s.unlocked)), 'sides');
-  need(allObjects(data.castles) && data.castles.every((c) => allObjects(c.rings) && c.rings.every((r) => Array.isArray(r.segs))), 'castles');
+  need(allObjects(data.castles) && data.castles.every((c) => allObjects(c.rings)), 'castles');
   need(allObjects(data.squads), 'squads');
   need(Array.isArray(data.events), 'events');
   const units = unpackSlots(data.units, UNIT_FIELDS, makeUnits, 'units');
