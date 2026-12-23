@@ -1,7 +1,7 @@
 // Townsfolk and the caravan's carts live in the towns' own lists, not in state.units. This copies them into the same
 // kind of slots the soldiers use, so one way of blending and drawing serves everybody. No three, no DOM.
 export const FOLK_KINDS = ['none', 'worker', 'cart'];
-export const FOLK_ACTS = ['idle', 'walk', 'walk', 'work', 'cheer']; // the poses for the town's words below
+export const FOLK_ACTS = ['idle', 'walk', 'carry', 'work', 'cheer']; // the poses for the town's words below
 const ACT_OF = { idle: 0, walk: 1, carry: 2, hammer: 3, cheer: 4 };
 
 export function createFolk(cap = 400) {

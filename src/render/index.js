@@ -6,7 +6,7 @@ import { LAND_LOOK, PLASTIC, SHADOW, UNITS_LOOK, DUST, FOLK, PICTURE } from '../
 import { VIEW } from '../config/view.js';
 import { createView, rayGround } from './view_math.js';
 import { createBlend } from './blend.js';
-import { createUnits } from './units.js';
+import { createMen } from './men.js';
 import { createFolk, FOLK_KINDS, FOLK_ACTS } from './folk.js';
 import { createShots } from './shots.js';
 import { createDust } from './dust.js';
@@ -35,10 +35,10 @@ export function pictureSteps({ canvas, state, names, from = null, phone = isPhon
     ['Building walls', () => { add('castles', createCastles({ map: state.map, sides: state.sides })); P.castles.update(state); }],
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
-      add('units', createUnits({ kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK) }));
+      add('units', createMen({ tall: () => P.renderer.domElement.height, files: ['foot', 'horse', 'people'], kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK) }));
       add('shots', createShots({ sides: state.sides })); add('dust', createDust(DUST)); P.blend.take(state.units);
       P.folk = createFolk(FOLK.cap); P.folkBlend = createBlend(FOLK.cap); P.folkBlend.take(P.folk.take(state));
-      add('folkUnits', createUnits({ kindNames: FOLK_KINDS, actNames: FOLK_ACTS, sides: state.sides, C: { ...UNITS_LOOK, cap: FOLK.cap }, plastic: PLASTIC, shadow: SHADOW }));
+      add('folkUnits', createMen({ tall: () => P.renderer.domElement.height, files: ['people'], kindNames: FOLK_KINDS, actNames: FOLK_ACTS, sides: state.sides, C: { ...UNITS_LOOK, cap: FOLK.cap }, plastic: PLASTIC, shadow: SHADOW }));
     }],
   ] };
 }
