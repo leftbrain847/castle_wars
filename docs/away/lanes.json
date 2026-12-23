@@ -1,0 +1,13 @@
+{"held_min": 45, "quiet_min": 90,
+ "lanes": [
+  {"lane": "AR", "repo": "leftbrain847/3D_engine", "prefix": "ar-", "done": false},
+  {"lane": "LA", "repo": "leftbrain847/3D_engine", "prefix": "la-", "done": false},
+  {"lane": "KE", "repo": "leftbrain847/3D_engine", "prefix": "ke-", "done": false},
+  {"lane": "BE", "repo": "leftbrain847/3D_engine", "prefix": "be-", "done": false},
+  {"lane": "SI", "repo": "leftbrain847/castle_wars", "prefix": "si-", "done": false},
+  {"lane": "MG", "repo": "leftbrain847/castle_wars", "prefix": "mg-", "done": false},
+  {"lane": "EC", "repo": "leftbrain847/castle_wars", "prefix": "ec-", "done": false},
+  {"lane": "EN", "repo": "leftbrain847/castle_wars", "prefix": "en-", "done": false},
+  {"lane": "RN", "repo": "leftbrain847/castle_wars", "prefix": "rn-", "done": false},
+  {"lane": "UI", "repo": "leftbrain847/castle_wars", "prefix": "ui-", "done": false}
+ ]}

@@ -1,15 +1,17 @@
-# PROJECT_NAME
+# Castle Wars
 
-One line: what this does and who it's for.
+A phone-first castle defense game with toy-soldier armies: pick a color, choose your ground, grow a yurt into a great castle, and hold it.
+
+Plan and look: [docs/spec.md](docs/spec.md), [docs/interfaces.md](docs/interfaces.md), [docs/look](docs/look/README.md).
 
 ## Run
 ```
-# exact commands from a clean clone
+# no page yet: lane RN adds the build
 ```
 
 ## Test
 ```
-# exact test command (CI runs the same thing)
+node --test
 ```
 
 ## Deployed
