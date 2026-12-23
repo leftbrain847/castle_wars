@@ -13,9 +13,15 @@ export const BOT = {
 // plan: what it builds, in order, as [kind, how many wanted]. A kind the town does not offer is skipped;
 //       one it cannot pay for yet is saved up for.
 // army: share of spending that goes on soldiers; mix weighs the kinds.
+// most: squads it hires in all (no limit when left out).
 // meet: go and fight enemies this close to the keep (0 = only hold the posts).
 export const BOTS = {
   idle: { plan: [], army: 0, mix: {}, meet: 0, moves: false },
+
+  // Builds a barracks, hires one squad and then only watches.
+  onlooker: {
+    plan: [['barracks', 1]], army: 0.4, mix: { spear: 1 }, most: 1, meet: 0, moves: false,
+  },
 
   // A first game: builds what the list shows first, hires a few men and leaves them where they stand.
   beginner: {

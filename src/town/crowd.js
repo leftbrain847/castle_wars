@@ -46,7 +46,7 @@ export function crowding(castle) {
     if (inside) used += Math.PI * spec.r * spec.r * CROWD.pathShare;
   }
   const people = town.people.length;
-  used += people * CROWD.personSpace + Math.max(0, people - homes) * CROWD.roughSleeper + (town.soldiers || 0) * CROWD.soldierSpace;
+  used += people * CROWD.personSpace * (CROWD.grander[castle.stage] ?? 1) + Math.max(0, people - homes) * CROWD.roughSleeper + (town.soldiers || 0) * CROWD.soldierSpace;
   const flat = town.flat || 0;
   const level = flat > 0 ? used / flat : 0;
   const { mood, buildSpeed, problemRate } = CROWD.levels[levelIndex(level)];

@@ -9,11 +9,12 @@ import { freeSpot, nearest, rallySpot, reach } from './ground.js';
 const W = ENEMY.waves;
 export const sizeOf = (wave) => (wave % W.largeEvery === 0 ? 'large' : 'small');
 
+// Enemy squads out in the field. Those guarding a castle at home do not take up an attack's places.
 function alive(state) {
-  const u = state.units;
+  const u = state.units, home = new Set((state.director.fort?.list ?? []).flatMap((r) => r.squads));
   let soldiers = 0;
-  for (let i = 0; i < u.n; i++) if (u.hp[i] > 0 && u.side[i] !== 0) soldiers += 1;
-  const squads = state.squads.filter((s) => s.side !== 0 && headCount(u, s.id) > 0).length;
+  for (let i = 0; i < u.n; i++) if (u.hp[i] > 0 && u.side[i] !== 0 && !home.has(u.squad[i])) soldiers += 1;
+  const squads = state.squads.filter((s) => s.side !== 0 && !home.has(s.id) && headCount(u, s.id) > 0).length;
   return { soldiers, squads };
 }
 

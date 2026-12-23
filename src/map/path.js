@@ -13,6 +13,7 @@ const TAU = Math.PI * 2;
 // ---------- ground (cached per map) ----------
 
 const grounds = new WeakMap();
+const changed = new WeakSet(); // maps whose ground is no longer as makeMap left it
 
 function groundOf(map) {
   let g = grounds.get(map);
@@ -427,7 +428,12 @@ export const wallsOf = (castle, gatesOpen = true) => castle.rings
   .map((ring) => ({ x: castle.x, z: castle.z, r: ring.r, segs: ring.segs, gates: gatesOpen ? ring.gates : [] }));
 
 /** Call after changing a map's heights, walk or forest (a dug moat, say), so paths see the new ground. */
-export const forgetMap = (map) => grounds.delete(map);
+export function forgetMap(map) {
+  changed.add(map);
+  return grounds.delete(map);
+}
+/** Has this map's ground been changed since it was made? */
+export const groundChanged = (map) => changed.has(map);
 
 /**
  * Waypoints [{x,z}, ...] from a (first) to b (last). If b cannot be stood on or reached, the last

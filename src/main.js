@@ -9,6 +9,7 @@ import { createClock } from './clock.js';
 import { createSaves, SAVES } from './saves.js';
 import * as town from './town/index.js';
 import * as ground from './map/index.js';
+import { keepMap } from './map/ready.js';
 import { rules } from './rules.js';
 import { VIEW } from './config/view.js';
 import { teamColor } from './config/render.js';
@@ -18,6 +19,7 @@ const canvas = $('view'), title = $('title'), said = $('said'), bar = title.quer
 const names = { kinds: KIND_BY_ID.map((k) => k.name), acts: Object.keys(ACT).sort((a, b) => ACT[a] - ACT[b]) };
 // the map and town the page plays with; game.js joins the rest (tests/page.test.mjs checks these four)
 const systems = { makeMap: ground.makeMap, findPath: ground.findPath, townOrder: town.townOrder, townStep: town.townStep };
+const kept = { ...systems, makeMap: keepMap(systems.makeMap) }; // the map behind the title is the one played: made, walked and weighed up once
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
 const say = (text, share) => { said.textContent = text; if (share != null) bar.style.transform = `scaleX(${share})`; };
 const saves = createSaves((() => { try { return localStorage; } catch { return null; } })());
@@ -37,7 +39,7 @@ async function makePicture(state, from = null) {
 let carrying = false; // from picking "Carry on" until that game's first frame is drawn
 
 async function start() {
-  let state = newGame({ seed: freshSeed(), systems }), pic = await makePicture(state), running = false, hands = null, last = 0, sinceSave = 0;
+  let state = newGame({ seed: freshSeed(), systems: kept }), pic = await makePicture(state), running = false, hands = null, last = 0, sinceSave = 0;
   let spare = state.seed; // the map drawn behind the title is the first one played, so it is only built once
   const clock = createClock(STEP), fit = () => pic.resize(innerWidth, innerHeight, devicePixelRatio); fit(); addEventListener('resize', fit);
   pic.draw(state, 1, 0); // the first draw behind the title, so the first one the player sees is quick
@@ -50,9 +52,10 @@ async function start() {
   /** From the colour pick to the first frame of a game: the first one, a carried-on one, or another after losing. */
   async function play(saved) {
     const pick = await ui.choose({ saved }); let next = null;
-    carrying = !!pick.load; if (pick.load) { try { next = load(pick.load, { systems }); } catch (e) { console.warn(e.message); saves.clear(); } }
-    next ??= newGame({ seed: pick.seed ?? freshSeed(), color: pick.color, foe: pick.foe, systems });
-    document.documentElement.style.setProperty('--team', teamColor(next.sides[0].color)); title.classList.remove('gone', 'ready'); title.disabled = true;
+    title.classList.remove('gone', 'ready'); title.disabled = true; say('Laying out the land', 0); await frame(); await frame(); // another map takes a moment: the title is up before it starts
+    carrying = !!pick.load; if (pick.load) { try { next = load(pick.load, { systems: kept }); } catch (e) { console.warn(e.message); saves.clear(); } }
+    next ??= newGame({ seed: pick.seed ?? freshSeed(), color: pick.color, foe: pick.foe, systems: kept });
+    document.documentElement.style.setProperty('--team', teamColor(next.sides[0].color));
     hands?.detach(); state = next; pic = await makePicture(state, pic); fit(); ui.takeOrders(); ui.rate = 1; clock.reset();
     const own = state.castles.find((c) => c.id === state.sides[0].castleId); // a carried-on game opens on your castle, a new one high over the map
     pic.view.goTo(own?.x ?? 0, own?.z ?? 0, { dist: own ? VIEW.dist.start : VIEW.dist.site, clear: !!own });
