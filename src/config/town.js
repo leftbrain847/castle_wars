@@ -125,6 +125,31 @@ export const MOVE = {
   refund: 0.5,         // share of the XP paid back for what stays behind
   cartHp: 160, heartCartHp: 700,
   minFlat: 0.3,        // share of the starting ring that must be usable at the new site
+  maxCarts: 12,
+  caravanRing: 6,      // the open ring that travels with the heart cart
+  anchorHop: 16,       // the castle's own spot jumps after the heart cart in steps this long (enemies replan on each)
+  turnRate: 1.6,       // radians a second a cart can swing
+  fileOut: 2.4,        // how far to each side of the carts people walk
+  biteReach: 2.5,      // an enemy this close to a cart hacks at it
+  biteDps: 4,          // damage a second from each such enemy
+  corner: 3,           // metres of each leg rounded off at a turn
+  lineStep: 2,         // step for checking a straight route
+  shortOf: 2,          // a route may end this far from the spot and still count
+  ruinsKept: 3,
+  why: {
+    bad_spot: 'Pick a spot on the map.',
+    off_map: 'That is off the map.',
+    too_close: 'Too close. Move somewhere further off.',
+    water: 'You cannot camp on water.',
+    steep: 'That ground is too steep.',
+    no_room: 'Not enough flat ground there.',
+    overlap: 'Another castle is there.',
+    no_route: 'The carts cannot get there.',
+    enemies_inside: 'Enemies are inside the walls.',
+    caravan_out: 'A caravan is already on the road.',
+    fallen: 'The heart of this castle has fallen.',
+    xp: 'Not enough XP.',
+  },
 };
 
 export const PROBLEMS = {
