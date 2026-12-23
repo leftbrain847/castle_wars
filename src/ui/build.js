@@ -101,6 +101,16 @@ export function buildLayer({ root, view, rules, marks, order, onOpen }) {
         setVar(w, '--v', b.done.toFixed(2));
         place(w, b.x, st.map.height(b.x, b.z) + 4, b.z);
       }
+      // walls, moats and the like go up all round: one pin where the ring faces you
+      const home = playerCastle(st);
+      for (const [i, job] of (home?.town?.work ?? []).entries()) {
+        const id = `job${i}${job.to ?? job.kind}`, r = home.rings[job.ring]?.r ?? outerRing(home), px = home.x + (i - (home.town.work.length - 1) / 2) * 7, pz = home.z + r;
+        live.add(id);
+        let w = works.get(id);
+        if (!w) { works.set(id, (w = h('div', { class: 'cw-pin cw-work' }, icon(job.to ?? job.kind)))); field.append(w); }
+        setVar(w, '--v', (job.done ?? 0).toFixed(2));
+        place(w, px, st.map.height(px, pz) + 4, pz);
+      }
       for (const [id, w] of works) if (!live.has(id)) { w.remove(); works.delete(id); }
     },
     destroy() { stopPlacing(); for (const e of [field, button, bar, sheet]) e.remove(); },

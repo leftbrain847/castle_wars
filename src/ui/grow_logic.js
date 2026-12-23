@@ -8,6 +8,11 @@ export const peopleText = (c) => (Number.isFinite(c.homes) && c.homes > 0 ? `${c
 export const hasTown = (c) => !!c && (c.people > 0 || c.homes > 0);
 /** A rule that answers 'not_ready' is a placeholder: leave its button out. */
 export const ready = (answer) => !!answer && answer.why !== 'not_ready' && answer.reason !== 'not_ready';
+export function homesLine(c) {
+  if (!Number.isFinite(c.homes)) return `${c.people} people`;
+  const out = c.people - c.homes;
+  return out > 0 ? `${c.people} people, ${out} of them without a home` : `${c.people} people, homes for ${c.homes}`;
+}
 export const outerRing = (castle) => castle.rings.reduce((a, r) => Math.max(a, r.r), 0);
 
 /** Slider limits for the next ring, or null when the wall can go no further. */

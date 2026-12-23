@@ -2,13 +2,14 @@
 import { newGame, step, save, load } from './sim/game.js';
 import { ACT } from './sim/state.js';
 import { KIND_BY_ID, STEP } from './config/battle.js';
-import { createUI } from './ui/index.js';
+import { createUI, describeSave } from './ui/index.js';
 import { pictureSteps, createPicture } from './render/index.js';
 import { attachGestures } from './render/gestures.js';
 import { createClock } from './clock.js';
 import { createSaves, SAVES } from './saves.js';
 import * as town from './town/index.js';
 import * as ground from './map/index.js';
+import { rules } from './rules.js';
 import { VIEW } from './config/view.js';
 import { teamColor } from './config/render.js';
 
@@ -22,11 +23,6 @@ const say = (text, share) => { said.textContent = text; if (share != null) bar.s
 const saves = createSaves((() => { try { return localStorage; } catch { return null; } })());
 const freshSeed = () => (Date.now() ^ (Math.random() * 2 ** 32)) >>> 0;
 
-/** The save, with the one line the colour pick shows about it; null when there is none worth carrying on. */
-function savedGame() {
-  const json = saves.read(); if (!json) return null;
-  try { const min = Math.max(1, Math.round(JSON.parse(json).t / 60)); return { json, what: min === 1 ? 'one minute in' : `${min} minutes in` }; } catch { saves.clear(); return null; }
-}
 const tapped = () => new Promise((ok) => { title.disabled = false; title.addEventListener('click', ok, { once: true }); });
 
 async function makePicture(state, renderer = null) { // one renderer for the page's whole life: its shaders stay ready for the next game
@@ -39,36 +35,45 @@ async function makePicture(state, renderer = null) { // one renderer for the pag
 }
 
 async function start() {
-  let state = newGame({ seed: freshSeed(), systems }), pic = await makePicture(state);
-  const view = { project: (x, y, z) => pic.view.project(x, y, z, innerWidth, innerHeight, {}), lookAt: (x, z) => pic.view.goTo(x, z), focus: () => pic.view.focus() };
-  const fit = () => pic.resize(innerWidth, innerHeight, devicePixelRatio); fit(); addEventListener('resize', fit);
-  pic.draw(state, 1, 0);
+  let state = newGame({ seed: freshSeed(), systems }), pic = await makePicture(state), running = false, hands = null, last = 0, sinceSave = 0;
+  const clock = createClock(STEP), fit = () => pic.resize(innerWidth, innerHeight, devicePixelRatio); fit(); addEventListener('resize', fit);
+  pic.draw(state, 1, 0); // the first draw behind the title, so the first one the player sees is quick
   title.classList.add('ready'); say('Tap to start', 1); await tapped(); title.classList.add('gone');
 
-  const ui = createUI({ root: $('ui'), view, rules: { ...ground, ...town } }), saved = savedGame(), pick = await ui.choose({ saved });
-  // the ground on screen is only right for the seed it was made from: another seed or a saved game is drawn again
-  let next = null;
-  if (pick.load) { try { next = load(pick.load, { systems }); } catch (e) { console.warn(e.message); saves.clear(); } }
-  next ??= newGame({ seed: pick.seed ?? state.seed, color: pick.color, foe: pick.foe, systems });
-  document.documentElement.style.setProperty('--team', teamColor(next.sides[0].color));
-  title.classList.remove('gone', 'ready'); title.disabled = true; pic.dispose(); state = next; pic = await makePicture(state, pic.renderer); fit(); title.classList.add('gone');
+  const view = { project: (x, y, z) => pic.view.project(x, y, z, innerWidth, innerHeight, {}), lookAt: (x, z) => pic.view.goTo(x, z), focus: () => pic.view.focus() };
+  const ui = createUI({ root: $('ui'), view, rules, onNew: () => { running = false; saves.clear(); play(null).catch(failed); } });
+  const keep = () => { if (running && state.status === 'play') saves.write(save(state)); };
 
-  const own = state.castles.find((c) => c.id === state.sides[0].castleId); // a carried-on game opens on your castle, a new one high over the map
-  pic.view.goTo(own?.x ?? 0, own?.z ?? 0, { dist: own ? VIEW.dist.start : VIEW.dist.site });
-  const clock = createClock(STEP); let last = performance.now(), sinceSave = 0;
-  attachGestures(canvas, pic.view, { onTap(px, py) { const p = pic.pick(px, py); if (p) ui.tap({ x: p.x, z: p.z, clientX: px, clientY: py }); } });
-  const keep = () => { if (state.status === 'play') saves.write(save(state)); else if (state.status === 'lost' || state.status === 'won') saves.clear(); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); last = performance.now(); }); addEventListener('pagehide', keep);
+  /** From the colour pick to the first frame of a game: the first one, a carried-on one, or another after losing. */
+  async function play(saved) {
+    const pick = await ui.choose({ saved }); let next = null;
+    if (pick.load) { try { next = load(pick.load, { systems }); } catch (e) { console.warn(e.message); saves.clear(); } }
+    next ??= newGame({ seed: pick.seed ?? freshSeed(), color: pick.color, foe: pick.foe, systems });
+    document.documentElement.style.setProperty('--team', teamColor(next.sides[0].color)); title.classList.remove('gone', 'ready'); title.disabled = true;
+    hands?.detach(); pic.dispose(); state = next; pic = await makePicture(state, pic.renderer); fit(); ui.takeOrders(); ui.rate = 1; clock.reset();
+    const own = state.castles.find((c) => c.id === state.sides[0].castleId); // a carried-on game opens on your castle, a new one high over the map
+    pic.view.goTo(own?.x ?? 0, own?.z ?? 0, { dist: own ? VIEW.dist.start : VIEW.dist.site });
+    hands = attachGestures(canvas, pic.view, { onTap(px, py) { const p = pic.pick(px, py); if (p) ui.tap({ x: p.x, z: p.z, clientX: px, clientY: py }); } });
+    title.classList.add('gone'); last = performance.now(); sinceSave = 0; running = true; requestAnimationFrame(loop);
+  }
 
-  window.castle_wars = { get state() { return state; }, pic, ui, clock }; // for the play-through script
-  const loop = (now) => {
-    const dt = Math.min(0.25, (now - last) / 1000); last = now;
-    const a = clock.advance(dt, ui.rate ?? 1, () => { step(state, STEP, ui.takeOrders()); pic.stepped(state); for (const e of state.events) if (e.type === 'founded' && e.castle === state.sides[0].castleId) pic.view.goTo(e.x, e.z, { dist: VIEW.dist.start }); });
-    pic.draw(state, a, dt); ui.update(state, dt);
+  function turn() {
+    step(state, STEP, ui.takeOrders()); pic.stepped(state); ui.stepped(state);
+    for (const e of state.events) if (e.type === 'founded' && e.castle === state.sides[0].castleId) pic.view.goTo(e.x, e.z, { dist: VIEW.dist.start });
+    if (state.status === 'lost' || state.status === 'won') saves.clear();
+  }
+  function loop(now) {
+    if (!running) return; const dt = Math.min(0.25, Math.max(0, now - last) / 1000); last = now;
+    const a = clock.advance(dt, ui.rate, turn); pic.draw(state, a, dt); ui.update(state, dt);
     if ((sinceSave += dt) > SAVES.everyS) { sinceSave = 0; keep(); }
     requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-}
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); if (running) ui.pause(); } last = performance.now(); }); addEventListener('pagehide', keep);
+  window.castle_wars = { get state() { return state; }, get pic() { return pic; }, get running() { return running; }, ui, turn }; // for the play-through script
 
-start().catch((e) => { console.error(e); title.classList.remove('gone'); say('The game could not start. Reload to try again.'); });
+  const json = saves.read(), what = json && describeSave(json);
+  await play(what ? { json, what } : null);
+}
+const failed = (e) => { console.error(e); title.classList.remove('gone', 'ready'); title.disabled = true; say('Something went wrong. Reload to try again.'); };
+
+start().catch(failed);
