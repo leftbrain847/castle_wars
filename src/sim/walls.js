@@ -1,5 +1,5 @@
 // Castle rings, buildings and the heart: who may cross where, how to get round, and what breaks.
-import { WALL, WALL_SEGS, WALL_HP, KIND_BY_ID } from '../config/battle.js';
+import { WALL, BLOWS, WALL_SEGS, WALL_HP, KIND_BY_ID } from '../config/battle.js';
 import { damageRing, segAt, emit } from './state.js';
 import { emitCapped, isEnemy } from './ctx.js';
 
@@ -103,6 +103,8 @@ export function walledOff(state, ax, az, bx, bz) {
 
 /** The way through, for someone at angle `from`: a friend's gate or a breach, else the nearest gate to break. */
 function opening(state, castle, ring, side, from) {
+  // already in front of a hole: straight through, or big bodies shove each other off the middle of it for ever
+  if (ring.segs[segAt(ring, from)] <= 0 && isEnemy(state, side, castle.side)) return from;
   let best = null;
   let bestD = Infinity;
   for (let s = 0; s < ring.segs.length; s++) {
@@ -206,7 +208,7 @@ export function atWall(castle, ringIndex, seg, x, z, reach) {
   return Math.abs(turn(angleOf(castle, x, z), segMid(ring, seg))) <= (TAU / ring.segs.length);
 }
 
-export function hitWall(state, castle, ringIndex, seg, dmg) {
+export function hitWall(state, castle, ringIndex, seg, dmg, by) {
   const ring = castle.rings[ringIndex];
   if (ring.segs[seg] <= 0) return;
   const mid = segMid(ring, seg);
@@ -214,7 +216,7 @@ export function hitWall(state, castle, ringIndex, seg, dmg) {
   ring.hitAt[seg] = state.t;
   emitCapped(state, 'wall_hit', castle.x + Math.sin(mid) * ring.r, castle.z + Math.cos(mid) * ring.r,
     { castle: castle.id, ring: ringIndex, seg });
-  damageRing(state, castle, ringIndex, mid, dmg * (WALL.melee[ring.wall] ?? 1));
+  damageRing(state, castle, ringIndex, mid, dmg * ((BLOWS[by] ?? BLOWS.foot)[ring.wall] ?? 1));
 }
 
 function lower(state, castle, building, dmg) {

@@ -1,5 +1,5 @@
 // Nerve: losses, odds and elephants wear it down; quiet and home restore it.
-import { MORALE, KINDS } from '../config/battle.js';
+import { MORALE, BEAST, KINDS, KIND_BY_ID } from '../config/battle.js';
 import { emit, freeUnit, isAlive } from './state.js';
 import { ctx, isEnemy } from './ctx.js';
 import { inside } from './move.js';
@@ -43,6 +43,7 @@ function headFor(state, squad, info) {
 
 function breakSquad(state, squad, info) {
   squad.broken = true;
+  squad.siegeSince = null;
   squad.order = 'fall_back';
   squad.flag = null;
   squad.goal = null;
@@ -74,9 +75,12 @@ function leave(state, k, squad) {
     if (ctx.squadOf[i] !== k || !isAlive(u, i)) continue;
     const x = u.x[i] + Math.sign(u.x[i]) * MORALE.edge;
     const z = u.z[i] + Math.sign(u.z[i]) * MORALE.edge;
-    if (late || !inside(map, x, z)) freeUnit(state, i);
+    if (late || ctx.info[k].gap > MORALE.leaveGap || !inside(map, x, z)) freeUnit(state, i);
   }
 }
+
+/** Odds are weighed by what the men cost, so one elephant is not one man. */
+const worth = (squad, n) => (n * KIND_BY_ID[squad.kind].cost) / KIND_BY_ID[squad.kind].squad;
 
 /** How fast being outnumbered or near elephants wears a squad down, per second. */
 function dread(state, k) {
@@ -91,15 +95,15 @@ function dread(state, k) {
     if (!them.n || other.broken) continue;
     const gap = Math.hypot(them.cx - me.cx, them.cz - me.cz) - me.rad - them.rad;
     if (!isEnemy(state, squad.side, other.side)) {
-      if (gap <= MORALE.near) friends += them.n;
+      if (gap <= MORALE.near) friends += worth(other, them.n);
       continue;
     }
-    if (gap <= MORALE.near) foes += them.n;
+    if (gap <= MORALE.near) foes += worth(other, them.n);
     if (other.kind === KINDS.elephant.id && gap <= MORALE.elephantNear) elephant = true;
   }
   const over = friends ? foes / friends - MORALE.outnumber : 0;
   let drain = Math.min(MORALE.outnumberMax, Math.max(0, over) * MORALE.outnumberPerS);
-  if (elephant && squad.kind !== KINDS.elephant.id) drain += MORALE.elephantPerS;
+  if (elephant) drain += MORALE.elephantPerS * (BEAST.fear[KIND_BY_ID[squad.kind].name] ?? 0);
   return drain;
 }
 

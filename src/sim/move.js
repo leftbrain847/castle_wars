@@ -24,7 +24,7 @@ export function inside(map, x, z) {
 }
 
 /** Moves unit i by (dx,dz) if the ground and walls allow; true if it moved. */
-function tryStep(state, i, dx, dz) {
+export function tryStep(state, i, dx, dz) {
   const u = state.units;
   const { map } = state;
   const x = u.x[i];
@@ -102,7 +102,9 @@ function overlap(u, i, j) {
   let d = Math.sqrt(d2);
   if (d < 1e-4) { dx = Math.sin(i + j); dz = Math.cos(i + j); d = 1; }
   const by = (ri + rj - Math.min(d, ri + rj)) * MOVE.push;
-  const share = rj / (ri + rj); // the smaller gives way more
+  // the smaller gives way more; its own men get right out of the way of anything big
+  let share = rj / (ri + rj);
+  if (u.side[i] === u.side[j] && Math.max(ri, rj) >= MOVE.big) share = ri > rj ? 0 : ri < rj ? 1 : 0.5;
   ctx.pushX[i] -= (dx / d) * by * share;
   ctx.pushZ[i] -= (dz / d) * by * share;
   ctx.pushX[j] += (dx / d) * by * (1 - share);
