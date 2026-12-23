@@ -18,7 +18,7 @@ state = {
 ## Calls
 | File | Lane | Exports |
 |---|---|---|
-| `src/sim/index.js` | SI | `newGame({ seed, color })`, `step(state, dt, orders)`, `save(state)`, `load(json)` |
+| `src/sim/index.js` | SI | `newGame({ seed, color, foe, systems? })`, `step(state, dt, orders)`, `save(state)`, `load(json)`; helpers in `state.js` |
 | `src/sim/battle.js` | SI | squads, targeting, damage, morale |
 | `src/map/index.js` | MG | `makeMap(seed) -> { size, cell, h: Float32Array, water, forest, kinds, sites, height(x,z), slope(x,z), isWater(x,z) }`, `siteReport(map, x, z)`, `findPath(map, a, b, blocks)` |
 | `src/town/index.js` | EC | `buildOptions(state)`, `townStep(state, dt)`, `crowding(castle)`, `expand`, `move`, problems |
@@ -35,6 +35,19 @@ state = {
 - Prices and squad sizes are read from `src/config/battle.js`: `KINDS[kind] = { cost, squad, ... }`. The director never adds units itself and never lowers a price.
 
 Until another lane's piece lands, write a tiny stub in your own tests. Changing this file: small PR, tell the guide.
+
+## The battle sim (lane SI): what others read
+- **Wiring:** `src/sim/systems.js` has one line per lane (`makeMap`, `townOrder`, `townStep`, `directorInit`, `directorStep`, `findPath`). SI connects your module when it is on main. Until then the game runs on a stand-in map. Tests can pass their own: `newGame({ systems: { ... } })`.
+- **Step order:** player orders, battle, `townStep`, `directorStep` and its orders, the fallen, win or lose. `state.events` holds only this step's events.
+- **A refused order never throws.** It becomes the event `{ type: 'refused', order, why }`. Every `why` from the town passes through unchanged.
+- **Units** never change index while alive, so drawing can blend by index. `kind` 0 is an empty slot; `n` is the high-water mark. Kinds: `KINDS`, `KIND_BY_ID` in `src/config/battle.js`. A fallen unit has `hp` 0 and `act` fall for `CORPSE_S`, then its slot is freed.
+- **Draw a unit from `act` and `actT`** (seconds since the act began). `ACT` in `src/sim/state.js`: idle, walk, run, attack, shoot, hit, fall, climb, cheer, work, load.
+- **Shots:** `kind` 0 empty, 1 arrow, 2 stone, 3 bolt, with position and velocity.
+- **Squads:** also `x, z, h` (where the squad is), `kind` (number), `n` (alive), `morale` 0..1. `order: 'hold'` with a flag means it has arrived.
+- **Rings** gain `segs`, hit points of 24 equal parts (part 0 starts at +z and they run toward +x). A part at 0 is a hole. `ring.hp` stays their sum.
+- **Making things:** `addSquad(state, { side, kind, x, z, h, count })`, `addUnit`, `emit(state, type, x, z, extra)`. Chance: `state.rng()`, `.range(a, b)`, `.int(n)`.
+- **Recruiting:** the town answers `{ ok, kind, count, x, z }` and the sim makes the squad. A side with no castle gives `x, z` and pays `KINDS[kind].cost` if the kind is in its `unlocked`.
+- **Only JSON-safe fields** in your own keys (no Sets, Maps or typed arrays): they are saved as they are.
 
 ## The HUD (lane UI) and what it reads
 `src/ui/index.js` exports `createUI({ root, view })`. It is plain DOM over the canvas; RN owns the canvas, the camera and the frame loop. It never changes the state: it only returns orders.
