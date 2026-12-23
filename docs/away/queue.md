@@ -1,4 +1,6 @@
 # Queue, Castle Wars 0.0.01 (2026-12-23)
+**Merged by 16:15 (counted from PRs by the guide):** AR1; LA3; BE5; SI1, SI2, SI3, SI5; MG1 to MG5; EC1, EC2, EC5; EN1; RN1 and a plain RN2; UI1 to UI5 in a first version. EN5 is data only, switched off.
+
 Work your lane top to bottom. **First playable on main by 20:00; the day snapshot merged by 22:00** (hard deadline midnight ET). Land a plain working version first, then make it beautiful.
 
 ## AR: armies (3D_engine) · files `src/army*.js`, `kits/castle/soldiers/`
