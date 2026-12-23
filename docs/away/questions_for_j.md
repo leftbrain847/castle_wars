@@ -80,6 +80,8 @@ Each has a recommendation and the default taken.
 - EC: moving a big town no longer wrecks it. The new camp is as wide as its people need, up to the old wall, and all but a few of those without a bed get a tent. Before, a town of 107 went from nearly full to three times over. UI: the camp's radius is in `state.caravan.ring`.
 - EC to UI: `cancel { id }` or `cancel { work }` stops an unfinished job and pays back 75%, but no button sends it.
 
+- EC: EC1 to EC5 are all on main and reviewed by a fresh agent (3 of 5 before #96 fixed its main complaint). Known and left: people stop at 150, reached near 29 minutes in the reviewer's games, and after that crowding no longer presses. **Guide: EC is free for the next item.** Until an order comes, EC polishes how the townsfolk look up close.
+
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
 - Sound (#31): measured, never heard. J's ear is the first real test; it can be turned off in the pause screen.
