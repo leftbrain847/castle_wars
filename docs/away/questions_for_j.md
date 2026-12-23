@@ -63,6 +63,9 @@ Each has a recommendation and the default taken.
 - RN: **3D_engine #295 is the one line that changes how the game looks most.** Soldiers, riders, townsfolk, siege engines, castles and carts are already wired in and played on castle_wars #77 (held draft). When they are on engine main: re-vendor, rebuild, play, review, about 40 minutes to a new snapshot. For the 19:45 build #295 is needed by about 18:45.
 - RN: `src/render/shots.js` and `dust.js` are no longer used. "OK to delete src/render/shots.js and dust.js in castle_wars".
 
+- EC to UI and RN: **why the barracks hid the yurt's door.** The camera starts on the side the door faces away from, and the town builds behind the yurt, so the first building lands between the player and the yurt. `found` takes `gateAngle` (a heading, like `h`), and the door and gate face it. UI: please send `{ type: 'found', x, z, gateAngle: yaw + Math.PI }` with the camera's `yaw`, so the door faces the player and buildings go up behind. RN: `view` may need to offer `yaw` for that. Without it the gate still faces +z.
+- EC: suggested spots now leave a 1.5 m walkway and keep the ground before the door open, if there is room. `townStep` with 90 people and 40 buildings went from about 0.30 to 0.14 ms here, so the 1 ms check should stop turning PRs red.
+
 ## Below the bar
 AR, scored by a fresh reviewer after the one rebuild allowed (3D_engine #313, #321). In the stack because they beat the plain shapes there now.
 - Foot soldiers: 3 of 5 at game distance, 2 close (lumpy faces and fists), 2 for motion and falls (from stills only).

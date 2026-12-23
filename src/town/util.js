@@ -100,16 +100,51 @@ export function solid(castle, b) {
   return true;
 }
 
+// What people walk round, and the people themselves, copied into plain number arrays: every walker looks at
+// all of them every step. Worked out once a step by `lookRound`, and again for any call from outside a step.
+const around_ = { castle: null, n: 0, x: new Float64Array(256), z: new Float64Array(256), r: new Float64Array(256), id: new Float64Array(256) };
+const folk_ = { n: 0, x: new Float64Array(256), z: new Float64Array(256) };
+const grown = (a, n) => (a.length >= n ? a : new Float64Array(n * 2));
+
+function footprints(castle) {
+  const s = around_;
+  if (s.castle === castle) return s;
+  const { buildings } = castle;
+  for (const k of ['x', 'z', 'r', 'id']) s[k] = grown(s[k], buildings.length);
+  s.n = 0;
+  for (const b of buildings) {
+    if (!solid(castle, b)) continue;
+    s.x[s.n] = b.x;
+    s.z[s.n] = b.z;
+    s.r[s.n] = BUILDINGS[b.kind].r + TOWN.folk.r;
+    s.id[s.n++] = b.id;
+  }
+  return s;
+}
+
+export function lookRound(castle) {
+  around_.castle = null;
+  footprints(castle);
+  around_.castle = castle;
+  const { people } = castle.town;
+  for (const k of ['x', 'z']) folk_[k] = grown(folk_[k], people.length);
+  folk_.n = people.length;
+  for (let i = 0; i < people.length; i++) { folk_.x[i] = people[i].x; folk_.z[i] = people[i].z; }
+}
+export function doneLooking() { around_.castle = null; folk_.n = 0; }
+
 // The nearest point to (x, z) that a person can stand on.
 export function freeSpot(castle, x, z) {
-  for (const b of castle.buildings) {
-    const R = BUILDINGS[b.kind].r + TOWN.folk.r;
-    const dx = x - b.x;
-    const dz = z - b.z;
-    if (dx * dx + dz * dz >= R * R || !solid(castle, b)) continue; // nearly always: far away
-    const d = dist(x, z, b.x, b.z);
-    x = b.x + (d ? (x - b.x) / d : 1) * R;
-    z = b.z + (d ? (z - b.z) / d : 0) * R;
+  const s = footprints(castle);
+  for (let i = 0; i < s.n; i++) {
+    const R = s.r[i];
+    const dx = x - s.x[i];
+    const dz = z - s.z[i];
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= R * R) continue; // nearly always: far away
+    const d = Math.sqrt(d2);
+    x = s.x[i] + (d ? dx / d : 1) * R;
+    z = s.z[i] + (d ? dz / d : 0) * R;
   }
   return { x, z };
 }
@@ -157,11 +192,12 @@ function steerRound(castle, p, want, tx, tz) {
     hit = { id, a, half, R, x, z };
     gap = d - R;
   };
-  for (const b of castle.buildings) {
-    const R = BUILDINGS[b.kind].r + TOWN.folk.r;
-    const dx = p.x - b.x;
-    const dz = p.z - b.z;
-    if (dx * dx + dz * dz < (gap + R) * (gap + R) && solid(castle, b)) test(b.x, b.z, R, b.id); // the far ones drop out first
+  const s = footprints(castle);
+  for (let i = 0; i < s.n; i++) {
+    const R = s.r[i];
+    const dx = p.x - s.x[i];
+    const dz = p.z - s.z[i];
+    if (dx * dx + dz * dz < (gap + R) * (gap + R)) test(s.x[i], s.z[i], R, s.id[i]); // the far ones drop out first
   }
   // A wall is one more round thing when both ends of the walk lie outside it.
   const out = Math.min(dist(p.x, p.z, castle.x, castle.z), dist(tx, tz, castle.x, castle.z));
@@ -188,11 +224,14 @@ function pickSide(castle, hit, want) {
 }
 
 // A small sidestep so walkers pass each other instead of through.
-function sidestep(people, p, want) {
-  for (const o of people) {
-    const dx = o.x - p.x;
-    const dz = o.z - p.z;
-    if (o === p || dx * dx + dz * dz > 0.8) continue;
+// Others are where they stood when the step began; within a hair of (0, 0) it is the walker's own place.
+function sidestep(p, want) {
+  const { n, x, z } = folk_;
+  for (let i = 0; i < n; i++) {
+    const dx = x[i] - p.x;
+    const dz = z[i] - p.z;
+    const d2 = dx * dx + dz * dz;
+    if (d2 > 0.8 || d2 < 1e-12) continue;
     const d = angleDiff(Math.atan2(dx, dz), want);
     if (Math.abs(d) < 1) return want + (d > 0 ? -0.4 : 0.4);
   }
@@ -252,7 +291,7 @@ export function walkTo(castle, p, gx, gz, speed, dt, map) {
   const tx = step ? step.x : gx;
   const tz = step ? step.z : gz;
   let want = steerRound(castle, p, headingTo(p.x, p.z, tx, tz), tx, tz);
-  if (left > 1.5 && !p.round) want = sidestep(castle.town.people, p, want);
+  if (left > 1.5 && !p.round) want = sidestep(p, want);
   if (dry) want = alongShore(dry, p, want);
   const err = turnToward(p, want, dt);
   const top = Math.min(speed * p.pace, left * 2.5 + 0.3) * Math.max(0, Math.cos(err));
