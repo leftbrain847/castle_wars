@@ -100,3 +100,10 @@ Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 - `wallsOf(castle, gatesOpen)`: the `blocks` for a castle's rings. Its own side passes the gates; send `false` for everyone else, who then get in only where a `segs` part is at 0.
 - `forgetMap(map)`: call after changing heights or `walk` (a dug moat).
 - The first call on a map builds its grid, so make one while loading.
+
+## The enemy (lane EN): what others read
+Numbers in `src/config/enemy.js`. One enemy side owns the attacks and every enemy castle.
+- **`state.director`:** `nextAt` and `size` (`'small' | 'large'`) of the next attack; `attack` (`'none' | 'small' | 'large'`) while one is on; `wave`, attacks so far; `ruins`, the last fallen castles as `{ x, z, stage, r, t }`, to draw rubble.
+- **Events:** `attack_coming { x, z, size, wave, inSeconds }`, `attack_started`, `attack_over`, `enemy_castle { x, z, castle }` when one goes up, `castle_fallen { x, z, castle, side, jackpot }`. The jackpot is already paid.
+- **Enemy castles** are ordinary entries in `state.castles` with `side` 1: they build with the town's own rules and prices, and never pass the player's stage. A fallen one is removed from the list in the same step as its event.
+- `playGame` in `src/enemy/bots.js` plays whole games with no screen; `node scripts/bot_report.mjs` compares starts.
