@@ -15,3 +15,7 @@ One line per merge: time (ET) | lane | repo and PR | what.
 15:33 | SI | castle_wars #19 | src/sim/game.js: the real game with town and enemies connected
 15:38 | SI | castle_wars #22 | SI2 and SI3: squads, fighting, arrows, walls, morale
 15:52 | RN | castle_wars #30 | the real map's woods and water; better view for choosing ground
+15:35 | BE | 3D_engine #301 | the rig for beasts and machines: one material, a draw per kind
+15:42 | BE | 3D_engine #306 | BE5 battle effects: dust, smoke, chips, splashes, arrows, stones
+15:43 | BE | 3D_engine #307, #314 | wood grain; timber in the castle's browns
+held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, waiting only for #295
