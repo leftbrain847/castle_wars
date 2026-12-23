@@ -53,7 +53,7 @@ export function createWater(map, look = LAND_LOOK) {
   fillWater();
 
   return {
-    group: water, fill: fillWater,
+    group: water, material: waterMaterial, fill: fillWater,
     update(seconds) { ripple.offset.set((seconds * W.drift[0]) % 1, (seconds * W.drift[1]) % 1); },
     dispose() { water.geometry.dispose(); waterMaterial.dispose(); ripple.dispose(); water.removeFromParent(); },
   };

@@ -81,3 +81,6 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:02 | EN | castle_wars #110 | guards at home no longer use up an attack's places; an onlooker bot
 18:02 | EN | castle_wars (no free rides) | guards at home no longer use up an attack's places; an onlooker bot
 18:08 | MG | castle_wars #111 | the map is made once; its slow work happens behind the title
+18:12 | AR | 3D_engine #313 | spearmen, swordsmen, archers
+18:18 | AR | 3D_engine #321 | cavalry
+18:25 | AR | 3D_engine #324 | townsfolk, captain, banner carrier
