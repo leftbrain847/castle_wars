@@ -41,6 +41,11 @@ function groundOf(map) {
       }
     }
   }
+  // ways[k]: bit d is set when the ground lets you leave node k in direction d
+  g.ways = new Uint8Array(count);
+  for (let k = 0; k < count; k++) {
+    for (let d = 0; d < 8; d++) if (g.cost[k * 8 + d] !== Infinity) g.ways[k] |= 1 << d;
+  }
   grounds.set(map, g);
   return g;
 }
@@ -173,35 +178,44 @@ function layer(g, blocks) {
       }
     }
   }
+  // What is left to walk on: the ground's own ways, less those a wall shuts.
+  const ways = new Uint8Array(count), open = new Uint8Array(count); // open: all eight ways
+  for (let k = 0; k < count; k++) {
+    ways[k] = g.ways[k] & ~shut[k];
+    open[k] = ways[k] === 255 ? 1 : 0;
+  }
   // Label the connected areas, so "can a reach b" costs nothing later. 0 = nowhere to go from here.
+  // A node with ways out is always standable; one with none still counts if a person fits there.
   const area = new Int32Array(count);
   const stack = g.heap.items; // scratch space, idle between searches
-  const open = new Uint8Array(count); // 1 = all eight ways are open
+  const o0 = offset[0], o1 = offset[1], o2 = offset[2], o3 = offset[3];
   let areas = 0;
   for (let start = 0; start < count; start++) {
-    if (area[start] || !isStandable(g, blocks, start)) continue;
+    if (area[start] || !g.map.walk[nodePoint(g, start)] || !isStandable(g, blocks, start)) continue;
     area[start] = ++areas;
+    if (!ways[start]) continue;
     let top = 0;
     stack[top++] = start;
     while (top) {
-      const k = stack[--top];
-      for (let d = 0; d < 8; d++) {
-        if (cost[k * 8 + d] === Infinity || shut[k] & (1 << d)) continue;
-        const next = k + offset[d];
-        if (!area[next]) { area[next] = areas; stack[top++] = next; }
-      }
+      const k = stack[--top], w8 = ways[k];
+      let q;
+      if (w8 & 1 && !area[q = k + o0]) { area[q] = areas; stack[top++] = q; }
+      if (w8 & 2 && !area[q = k + o1]) { area[q] = areas; stack[top++] = q; }
+      if (w8 & 4 && !area[q = k + o2]) { area[q] = areas; stack[top++] = q; }
+      if (w8 & 8 && !area[q = k + o3]) { area[q] = areas; stack[top++] = q; }
+      if (w8 & 16 && !area[q = k - o0]) { area[q] = areas; stack[top++] = q; }
+      if (w8 & 32 && !area[q = k - o1]) { area[q] = areas; stack[top++] = q; }
+      if (w8 & 64 && !area[q = k - o2]) { area[q] = areas; stack[top++] = q; }
+      if (w8 & 128 && !area[q = k - o3]) { area[q] = areas; stack[top++] = q; }
     }
-  }
-  for (let k = 0; k < count; k++) {
-    let all = !shut[k];
-    for (let d = 0; all && d < 8; d++) all = cost[k * 8 + d] !== Infinity;
-    open[k] = all ? 1 : 0;
   }
   w = { blocks: blocks.map((b) => ({ ...b, gates: b.gates && [...b.gates], segs: b.segs && [...b.segs] })), shut, area, open };
   if (g.walls.size >= PATHS.keepWalls) g.walls.delete(g.walls.keys().next().value);
   g.walls.set(key, w);
   return w;
 }
+
+const nodePoint = (g, k) => Math.floor(k / g.m) * g.stride * g.map.n + (k % g.m) * g.stride;
 
 function isStandable(g, blocks, k) {
   const i = k % g.m, j = (k - i) / g.m;
