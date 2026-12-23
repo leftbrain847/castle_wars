@@ -89,7 +89,9 @@ function newGates(map, castle, r) {
 const clearsMoat = (castle) => outerRing(castle).r + TOWN.moatWidth + EXPAND.minStep;
 
 function defaultRadius(castle) {
-  let r = outerRing(castle).r + EXPAND.suggestStep;
+  const from = outerRing(castle).r;
+  const step = Math.min(EXPAND.maxStep, Math.max(EXPAND.suggestStep, Math.round(from * EXPAND.suggestShare)));
+  let r = from + step;
   if (castle.moat >= 1) r = Math.max(r, clearsMoat(castle));
   return Math.min(r, EXPAND.maxRing);
 }
