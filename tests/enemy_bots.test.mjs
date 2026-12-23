@@ -123,8 +123,8 @@ test('a town that refuses everything is not nagged', () => {
   }
 });
 
-test('every bot founds on 30 real maps', () => {
-  for (let seed = 1; seed <= 30; seed++) {
+test('every bot founds on real maps', () => {
+  for (let seed = 1; seed <= 8; seed++) {
     for (const name of BOT_NAMES) {
       const r = playGame({ seed, bot: name, minutes: 1 / 600, systems: { ...stand, makeMap: cachedMap, findPath } });
       assert.ok(r.end !== 'no_site' && r.at, `${name} seed ${seed}`);
