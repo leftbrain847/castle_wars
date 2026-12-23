@@ -26,4 +26,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 16:04 | MG | castle_wars #44 | MG5: 500 maps tested, and a sheet of map pictures
 15:44 | SI | castle_wars #27, #32 | the real map and path finder in the game; long paths walked while loading
 16:20 | SI | castle_wars (siege part 1) | SI4: trebuchets, cavalry charges, elephants, rams; walls hold longer
+16:08 | RN | castle_wars #47 | the whole loop: build, fight, lose, start again; build list fixed
 16:11 | EN | castle_wars (bots) | EN4: five bots play the player's side; scripts/bot_report.mjs prints dull and impossible starts
