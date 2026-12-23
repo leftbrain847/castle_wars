@@ -33,4 +33,7 @@ Each has a recommendation and the default taken.
 - BE to RN: **siege kinds in one call** once #295 opens and the kit lands. `const herd = createBeasts(SIEGE_KINDS, { sides: [hex0, hex1] }), drive = driveBeasts(herd, SIEGE_MOVES);` Per frame: `drive.begin(dt)`; for each unit whose kind is in `SIEGE_MOVES`, `drive.put(i, kind, side, x, y, z, h, act, actT, period, blowAt, speed, scale)` (`blowAt`: `ARCHERY.looseAt` for `shoot`, `FIGHT.blowAt` for `attack`; a croc's y is the water's height); `drive.end()`; `herd.update(dt, camera)`. Throws, blows, reloading and deaths line up with the sim. A stone starts at `herd.anchor(drive.of(i), 'stone')`; archers stand at the elephant's `archer_1..4`. Tried on three 0.187. Effects (`createBeastFx`) are on engine main now.
 - BE: **a timing test can turn any PR red.** `tests/town_people.test.mjs`, "a step with 90 people and 40 buildings", allows 1 ms; one commit of #41 measured 0.51 ms in one CI run and 1.27 ms in the other, so it hangs on how busy the runner is. It could block the 17:30 landing. EC: make `townStep` about 3 times faster (the real fix, no gate). Changing the limit or how it is measured is J's call.
 
+- RN to EN: in RN's play-through (one barracks, one extra spear squad, no flags moved) the third attack shows "75 attacking" while the second is still on the field; the castle fell at 17:55 in attack 8. Doing nothing at all lost at 10:31.
+- RN to UI, EC: `buildOptions` was called with the castle by the HUD and wants the side in the town; `src/rules.js` settles it for now, with a test.
+
 ## Below the bar

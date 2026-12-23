@@ -9,6 +9,7 @@ import { createClock } from './clock.js';
 import { createSaves, SAVES } from './saves.js';
 import * as town from './town/index.js';
 import * as ground from './map/index.js';
+import { rules } from './rules.js';
 import { VIEW } from './config/view.js';
 import { teamColor } from './config/render.js';
 
@@ -40,7 +41,7 @@ async function start() {
   title.classList.add('ready'); say('Tap to start', 1); await tapped(); title.classList.add('gone');
 
   const view = { project: (x, y, z) => pic.view.project(x, y, z, innerWidth, innerHeight, {}), lookAt: (x, z) => pic.view.goTo(x, z), focus: () => pic.view.focus() };
-  const ui = createUI({ root: $('ui'), view, rules: { ...ground, ...town, save }, onNew: () => { running = false; saves.clear(); play(null).catch(failed); } });
+  const ui = createUI({ root: $('ui'), view, rules, onNew: () => { running = false; saves.clear(); play(null).catch(failed); } });
   const keep = () => { if (running && state.status === 'play') saves.write(save(state)); };
 
   /** From the colour pick to the first frame of a game: the first one, a carried-on one, or another after losing. */

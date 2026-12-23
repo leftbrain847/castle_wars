@@ -19,3 +19,5 @@ One line per merge: time (ET) | lane | repo and PR | what.
 15:42 | BE | 3D_engine #306 | BE5 battle effects: dust, smoke, chips, splashes, arrows, stones
 15:43 | BE | 3D_engine #307, #314 | wood grain; timber in the castle's browns
 held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, waiting only for #295
+15:52 | RN | castle_wars #36 | townsfolk and caravan carts on screen
+15:56 | RN | castle_wars #40 | one-file build with three 0.187.0 and esbuild 0.28.2
