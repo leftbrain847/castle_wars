@@ -3,6 +3,7 @@ import { ENEMY } from '../config/enemy.js';
 import { KINDS } from '../config/battle.js';
 import { copyUnlocks, earn } from './purse.js';
 import { command, enlist, muster, sizeOf, warn } from './waves.js';
+import { build, join, raid, settle } from './castles.js';
 
 // One array, emptied and refilled every step: use the orders before calling directorStep again.
 const orders = [];
@@ -55,10 +56,15 @@ export function directorStep(state, dt) {
   }
   earn(state, dt);
   const side = state.sides.find((s) => s.id === d.side);
+  settle(state, side, castle, orders, dt);
   enlist(state, side, castle, orders);
   command(state, side, castle, orders);
   warn(state, side, castle, KINDS);
+  raid(state, castle);
+  const fielded = d.waves.length;
   muster(state, side, castle, KINDS, orders);
+  if (d.waves.length > fielded) join(state, side, castle, orders);
+  build(state, side, castle, orders);
   d.attack = d.waves.some((w) => w.size === 'large') ? 'large' : d.waves.length ? 'small' : 'none';
   return orders;
 }
