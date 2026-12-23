@@ -58,7 +58,7 @@ export function battleStep(state, dt) {
   for (let i = 0; i < u.n; i++) if (isAlive(u, i)) u.actT[i] += dt;
   for (let k = 0; k < state.squads.length; k++) {
     const squad = state.squads[k];
-    const marching = squad.order === 'march' && squad.flag !== null;
+    const marching = squad.order !== 'hold' && squad.flag !== null;
     if (marching) moveAnchor(squad, dt);
     let arrived = true;
     for (let i = 0; i < u.n; i++) {

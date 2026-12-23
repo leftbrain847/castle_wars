@@ -33,7 +33,7 @@ test('the fallen keep their slot for the corpse time, then it is reused', () => 
   step(s, STEP);
   assert.equal(u.act[2], ACT.fall);
   assert.equal(isAlive(u, 2), false);
-  assert.equal(squad.n, 15);
+  assert.equal(squad.n, KINDS.spear.squad - 1);
   assert.equal(addUnit(s, { kind: 'spear', side: 0, x: 0, z: 0 }), u.n - 1, 'a corpse slot is not free yet');
   run(s, Math.round(CORPSE_S / STEP) - 2);
   assert.equal(u.kind[2], KINDS.spear.id);

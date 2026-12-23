@@ -75,17 +75,15 @@ test('founding is refused on water and steep ground, and only founding works bef
 
   const steep = newGame({ systems: { makeMap: (seed) => ({ ...makeMap(seed), slope: () => FOUND_MAX_SLOPE + 0.01 }) } });
   step(steep, STEP, [FOUND]);
-  assert.deepEqual([steep.status, steep.events[0].why], ['site', 'slope']);
+  assert.deepEqual([steep.status, steep.events[0].why], ['site', 'steep']);
 });
 
-test('founding makes a camp with its squads and tells the town', () => {
-  let told = null;
-  const s = newGame({ seed: 1, color: 'red', systems: { found: (_, castle) => { told = castle; } } });
+test('founding makes a camp with its squads', () => {
+  const s = newGame({ seed: 1, color: 'red' });
   step(s, STEP, [FOUND]);
   assert.equal(s.status, 'play');
   assert.notEqual(s.sides[1].color, 'red');
   assert.equal(s.sides[0].castleId, s.castles[0].id);
-  assert.equal(told, s.castles[0]);
   assert.equal(s.castles[0].rings[0].wall, 'none');
   assert.ok(s.squads.length > 0);
   assert.equal(s.units.n, s.squads.reduce((sum, q) => sum + q.n, 0));
@@ -127,11 +125,67 @@ test('bad orders are refused, not thrown; town orders reach the town', () => {
     { type: 'flag', squad: s.squads[0].id, x: NaN, z: 1 }, { type: 'build', kind: 'house' }, FOUND];
   step(s, STEP, bad);
   assert.equal(s.events.filter((e) => e.type === 'refused').length, bad.length);
+});
+
+// A town that says yes to everything and remembers what it was asked.
+function yesTown(got) {
+  return (state, o, sideId) => {
+    got.push([o.type, sideId, o.xp]);
+    if (o.type === 'found') state.castles.push({ id: 0, side: sideId, x: o.x, z: o.z, rings: [], keepHp: 9, buildings: [], town: {} });
+    return o.type === 'recruit' ? { ok: true, kind: o.kind, count: 3, x: 5, z: 5 } : { ok: true };
+  };
+}
+
+test('the town answers its orders; a recruit it accepts becomes a squad', () => {
   const got = [];
-  const t = newGame({ systems: { townOrder: (_, o) => got.push(o.type) } });
+  const t = newGame({ systems: { townOrder: yesTown(got) } });
+  assert.equal(t.sides[0].xp, 0);
   step(t, STEP, [FOUND]);
-  step(t, STEP, ['build', 'recruit', 'expand', 'move', 'solve'].map((type) => ({ type })));
-  assert.deepEqual(got, ['build', 'recruit', 'expand', 'move', 'solve']);
+  const squads = t.squads.length;
+  const types = ['build', 'cancel', 'recruit', 'expand', 'move', 'solve'];
+  step(t, STEP, types.map((type) => ({ type, kind: 'spear' })));
+  assert.deepEqual(got.map((g) => g[0]), ['found', ...types]);
+  assert.equal(t.squads.length, squads + 1);
+  assert.equal(t.squads.at(-1).n, 3);
+  const no = newGame({ systems: { townOrder: () => ({ ok: false, reason: 'xp' }) } });
+  step(no, STEP, [FOUND]);
+  assert.deepEqual([no.status, no.events[0].why], ['site', 'xp']);
+});
+
+test('enemy orders go through the same checks and prices as the player', () => {
+  let next = [];
+  const got = [];
+  const s = newGame({ systems: { townOrder: yesTown(got), directorStep: () => next } });
+  step(s, STEP, [FOUND]);
+  const foe = s.sides[1];
+  const hire = { type: 'recruit', side: 1, kind: 'spear', x: 50, z: 50 };
+  const send = (...orders) => { next = orders; step(s, STEP); next = []; return s.events.filter((e) => e.type === 'refused').map((e) => e.why); };
+  foe.xp = KINDS.spear.cost + 1;
+  assert.deepEqual(send(hire), ['locked']);
+  foe.unlocked.add('spear');
+  assert.deepEqual(send(hire, hire), ['xp']);
+  assert.equal(foe.xp, 1);
+  const squad = s.squads.at(-1);
+  assert.deepEqual([squad.side, squad.n], [1, KINDS.spear.squad]);
+  assert.deepEqual(send({ type: 'flag', side: 1, squad: squad.id, x: 0, z: 0, order: 'attack' }), []);
+  assert.equal(squad.order, 'attack');
+  assert.deepEqual(send({ type: 'flag', side: 1, squad: s.squads[0].id, x: 0, z: 0 }), ['not_your_squad']);
+  send({ type: 'found', side: 1, x: 60, z: 0, xp: 5000 });
+  assert.deepEqual(got.at(-1), ['found', 1, 0]); // no free XP
+});
+
+test('the page cannot give orders for the enemy, or hire past the unit cap', () => {
+  const s = play(newGame({ seed: 5 }), 0, 1);
+  s.sides[1].unlocked.add('spear');
+  s.sides[1].xp = 999;
+  step(s, STEP, [{ type: 'recruit', side: 1, kind: 'spear', x: 50, z: 50 }]);
+  assert.equal(s.events.at(-1).why, 'not_available'); // treated as the player's, who has no town here
+  const u = s.units;
+  u.n = u.kind.length;
+  u.kind.fill(KINDS.spear.id);
+  u.hp.fill(5);
+  step(s, STEP, [{ type: 'recruit', kind: 'spear' }]);
+  assert.ok(s.events.some((e) => e.why === 'field_full'));
 });
 
 test('the game is lost when the keep falls, and then stands still', () => {

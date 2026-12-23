@@ -34,8 +34,8 @@ function makeSlots(fields, cap) {
 export const makeUnits = (cap = UNIT_CAP) => makeSlots(UNIT_FIELDS, cap);
 export const makeShots = (cap = SHOT_CAP) => makeSlots(SHOT_FIELDS, cap);
 
-export function createState({ seed, color = SIDE_COLORS[0], map }) {
-  const enemyColor = SIDE_COLORS.find((c) => c !== color);
+export function createState({ seed, color = SIDE_COLORS[0], foe, map }) {
+  const enemyColor = foe ?? SIDE_COLORS.find((c) => c !== color);
   const side = (id, sideColor, isPlayer) => ({
     id, color: sideColor, xp: isPlayer ? START_XP : 0, isPlayer, unlocked: new Set(START_UNLOCKED), castleId: null,
   });
@@ -128,7 +128,7 @@ export function addSquad(state, { side, kind, x, z, h = 0, count }) {
   const id = kindId(kind);
   if (!id) return null;
   const stats = KIND_BY_ID[id];
-  const size = count ?? stats.squadSize;
+  const size = count ?? stats.squad;
   const squad = {
     id: state.nextId, side, kind: id, flag: null, order: 'hold', broken: false,
     x, z, h, morale: 1, n: 0, size, path: null, goal: null,
