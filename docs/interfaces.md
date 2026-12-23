@@ -18,7 +18,7 @@ state = {
 ## Calls
 | File | Lane | Exports |
 |---|---|---|
-| `src/sim/index.js` | SI | `newGame({ seed, color, foe, systems? })`, `step(state, dt, orders)`, `save(state)`, `load(json)`; helpers in `state.js` |
+| `src/sim/game.js` | SI | `newGame({ seed, color, foe, systems? })`, `step(state, dt, orders)`, `save(state)`, `load(json)`; helpers in `state.js` |
 | `src/sim/battle.js` | SI | squads, targeting, damage, morale |
 | `src/map/index.js` | MG | `makeMap(seed) -> { size, cell, h: Float32Array, water, forest, kinds, sites, height(x,z), slope(x,z), isWater(x,z) }`, `siteReport(map, x, z)`, `findPath(map, a, b, blocks)` |
 | `src/town/index.js` | EC | `buildOptions(state)`, `townStep(state, dt)`, `crowding(castle)`, `expand`, `move`, problems |
@@ -47,7 +47,7 @@ state = {
 Until another lane's piece lands, write a tiny stub in your own tests. Changing this file: small PR, tell the guide.
 
 ## The battle sim (lane SI): what others read
-- **Wiring:** `src/sim/systems.js` has one line per lane (`makeMap`, `townOrder`, `townStep`, `directorInit`, `directorStep`, `findPath`). SI connects your module when it is on main. Until then the game runs on a stand-in map. Tests can pass their own: `newGame({ systems: { ... } })`.
+- **The page imports `newGame`, `load`, `step` and `save` from `src/sim/game.js`**: the real game with every lane connected. `src/sim/index.js` alone is the bare sim on a stand-in map with no town, for small tests; pass a piece with `newGame({ systems: { ... } })`. To connect a lane, change its line in `game.js`, not in `systems.js`.
 - **Step order:** player orders, battle, `townStep`, `directorStep` and its orders, the fallen, win or lose. `state.events` holds only this step's events.
 - **A refused order never throws.** It becomes the event `{ type: 'refused', order, why }`. Every `why` from the town passes through unchanged.
 - **Units** never change index while alive, so drawing can blend by index. `kind` 0 is an empty slot; `n` is the high-water mark. Kinds: `KINDS`, `KIND_BY_ID` in `src/config/battle.js`. A fallen unit has `hp` 0 and `act` fall for `CORPSE_S`, then its slot is freed.
@@ -55,17 +55,21 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 - **Shots:** `kind` 0 empty, 1 arrow, 2 stone, 3 bolt, with position and velocity.
 - **Squads:** also `x, z, h` (where the squad is), `kind` (number), `n` (alive), `morale` 0..1. `order: 'hold'` with a flag means it has arrived.
 - **Rings** gain `segs`, hit points of 24 equal parts (part 0 starts at +z and they run toward +x). A part at 0 is a hole. `ring.hp` stays their sum.
+- **Battle events:** `clash`, `arrow_loose`, `arrow_hit`, `arrow_miss`, `wall_hit`, `breach`, `keep_hit`, `building_hit`, `building_down`, `death { kind, side, by }`, `xp`, `broken`, `rallied`. The noisy ones are limited per step.
+- **Damage:** `damageHeart(state, castle, dmg)` and `damageBuilding(state, castle, building, dmg)` in `src/sim/walls.js`. A ring made without `segs` gets them on the next step; raising `ring.hp` mends the worst parts first.
 - **Making things:** `addSquad(state, { side, kind, x, z, h, count })`, `addUnit`, `emit(state, type, x, z, extra)`. Chance: `state.rng()`, `.range(a, b)`, `.int(n)`.
 - **Recruiting:** the town answers `{ ok, kind, count, x, z }` and the sim makes the squad. A side with no castle gives `x, z` and pays `KINDS[kind].cost` if the kind is in its `unlocked`.
 - **Only JSON-safe fields** in your own keys (no Sets, Maps or typed arrays): they are saved as they are.
 
 ## The HUD (lane UI) and what it reads
-`src/ui/index.js` exports `createUI({ root, view, rules })`. It is plain DOM over the canvas; RN owns the canvas, the camera and the frame loop. It never changes the state: it only returns orders.
+`src/ui/index.js` exports `createUI({ root, view, rules, onNew })`. `onNew()` is called when the player starts over (from pause, or after losing): clear the save, then `ui.choose()` again. It is plain DOM over the canvas; RN owns the canvas, the camera and the frame loop. It never changes the state: it only returns orders.
 
 | RN calls | When |
 |---|---|
 | `ui.choose({ saved }) -> Promise<{ color, foe, seed } \| { load: json }>` | after "Tap to start": the colour pick, or carry on |
 | `ui.update(state, dt)` | every drawn frame, real seconds |
+| `ui.stepped(state)` | after every sim step, so no event is missed |
+| `ui.pause()` | the page was hidden: opens the pause screen |
 | `ui.takeOrders() -> orders[]` | before each sim step; empties the list |
 | `ui.rate` | 0 paused, 1, 2: sim steps to run per step due |
 | `ui.tap({ x, z, clientX, clientY })` | a tap on the ground (not a drag, pinch or turn) |
@@ -77,13 +81,15 @@ Until another lane's piece lands, write a tiny stub in your own tests. Changing 
 
 Colours are ids from `UI.colors` in `src/config/ui.js` (`colorById(id).hex` in `src/ui/palette.js`). `newGame({ seed, color, foe })` should give side 1 the `foe` colour: each pair is tested to stay apart for colour-blind players.
 
+For a saved game, call `ui.choose({ saved: what && { json, what } })` with `what = describeSave(json)`, also exported here; it is null for a save not worth carrying on.
+
 Try the HUD alone: serve the repo root and open `tests/ui_demo/index.html`.
 
 `ui.marks = { selected: squadId | -1, all: bool (every squad is selected), site: { x, z, ok } | null, ghost: { kind, x, z, ok } | null, ring: { x, z, r, ok } | null }`. The HUD draws its own simple pins for all of these, so RN can add the 3D versions later.
 
 **Fields the HUD shows.** Extra fields are welcome; a missing one is simply not shown.
 - `siteReport(map, x, z) -> { ok, why, score: 0..1, height, water, room, forest: 0..1, ways }`: `height` metres above the land around it, `water` metres to the nearest water, `room` square metres of flat ground, `ways` how many ways in, `why` a few plain words when `ok` is false.
-- `buildOptions(state) -> [{ kind, name, what, cost, group: 'town' | 'walls' | 'army', ok, why }]`. `group: 'army'` rows send `recruit { kind }`; the rest send `build` at a tapped spot, or at once with `placed: false`.
+- `buildOptions(state) -> [{ kind, name, what, cost, group: 'town' | 'walls' | 'army', ok, why }]`. EC's `buildOptions(state, castle)` and `recruitOptions(state, castle)` rows both work: the HUD needs `kind`, `name`, `cost`, `ok`, `reason` and `spot` (`src/ui/build_logic.js` reads them). A row with a `spot` is placed by tapping, checked with `canPlace(state, castle, kind, x, z) -> { ok, reason }`, starting from `suggestSpot(state, castle, kind) -> { x, z }`.
 - `crowding(castle) -> { people, homes, level }`: `level` 1 is full.
 - `expandReport(state, castleId, r)` and `moveReport(state, castleId, x, z) -> { ok, why, cost, back }`: `back` is XP returned for stone left behind.
 - `state.problems[] = { id, kind, name, what, cost, x, z, endsAt }`, `state.director = { nextAt, size: 'small' | 'medium' | 'large' }` in sim seconds, `state.caravan = { castle, x, z, toX, toZ }`.

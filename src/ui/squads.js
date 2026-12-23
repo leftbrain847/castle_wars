@@ -7,7 +7,7 @@ import { DOING, doing, fightingSquads, kindName, pickPin, spreadFlags, squadName
 
 const C = UI.squads, ATTACKS = new Set([ACT.attack, ACT.shoot]);
 
-export function squadLayer({ root, view, marks, order }) {
+export function squadLayer({ root, view, marks, order, onPick = () => {} }) {
   let state = null, slow = 0;
   const cards = new Map(), pins = new Map(), flags = new Map(), fighting = new Set();
   const field = h('div', { class: 'cw-field' }), strip = h('div', { class: 'cw-strip' });
@@ -24,8 +24,8 @@ export function squadLayer({ root, view, marks, order }) {
   const mine = () => state.squads.filter((q) => q.side === 0 && q.n > 0);
   const chosen = () => (marks.all ? mine() : mine().filter((q) => q.id === marks.selected));
   function clear() { marks.selected = -1; marks.all = false; slow = 0; }
-  function pick(id) { marks.selected = id; marks.all = false; slow = 0; }
-  function pickAll() { marks.selected = -1; marks.all = true; slow = 0; }
+  function pick(id) { onPick(); marks.selected = id; marks.all = false; slow = 0; }
+  function pickAll() { onPick(); marks.selected = -1; marks.all = true; slow = 0; }
 
   function send(x, z, how) {
     for (const f of spreadFlags(chosen(), x, z)) order({ type: 'flag', squad: f.squad, x: f.x, z: f.z, order: how });
@@ -50,8 +50,8 @@ export function squadLayer({ root, view, marks, order }) {
   }
   function flagPin() {
     const f = h('div', { class: 'cw-pin cw-flag' }, s('svg', { viewBox: '0 0 40 56' },
-      s('ellipse', { cx: 8, cy: 52, rx: 8, ry: 3, fill: 'rgba(0,0,0,.35)' }), s('rect', { x: 6, y: 2, width: 4, height: 50, rx: 2, fill: '#fff' }),
-      s('path', { d: 'M10 4C18 0 25 9 37 5V24C25 28 18 19 10 23Z', fill: 'var(--team)', stroke: '#fff', 'stroke-width': 2 })));
+      s('ellipse', { cx: 8, cy: 52, rx: 8, ry: 3, fill: 'rgba(0,0,0,.35)' }), s('rect', { x: 6, y: 2, width: 4, height: 50, rx: 2, fill: '#fff', stroke: 'rgba(12,16,20,.45)', 'stroke-width': 1 }),
+      s('path', { d: 'M10 4C18 0 25 9 37 5V24C25 28 18 19 10 23Z', fill: 'var(--team)', stroke: 'var(--on-team)', 'stroke-width': 1.6 })));
     field.append(f);
     return f;
   }

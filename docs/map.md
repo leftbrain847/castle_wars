@@ -36,7 +36,7 @@ The three calls allocate nothing.
 | `features.hills` | `[{x, z, r, height}]`, height added to the meadow |
 | `features.dunes` | `[{x, z, r, rx, rz, angle}]`, half-lengths and turn (radians) |
 | `features.lakes` | same array as `water.lakes` |
-| `sites` | `[]` until enemy castle sites are built |
+| `sites` | always `[]`; ask `castleSites(map)` instead (below) |
 
 ## Always playable
 Checked in `src/map/check.js` before a map is returned (`MAP.play`):
@@ -45,6 +45,11 @@ Checked in `src/map/check.js` before a map is returned (`MAP.play`):
 - some plateau or hill has a flat, joined disc of radius 25 m (height range 1.5 m) whose centre is within 60 m of water.
 
 A failed layout is retried with a derived seed. After `MAP.tries` the gentle fallback is used (the same ground for every seed, its own forest). If that fails too, `makeMap` throws.
+
+## Castle sites (`src/map/castle_sites.js`, numbers in `SITES`)
+`castleSites(map)` lists 6 to 10 places where a castle can stand, best first. The first call on a map takes 11 to 33 ms here, later ones nothing, so make one while loading. Each is `{x, z, r, height, kind}`: `x, z` the centre (a grid point), `r` the radius of flat room round it (22 to 60 m), `height` the ground there, `kind` `plateau`, `hill` or `meadow`. Everything within `r` is dry, buildable (`TOWN.maxSlope`), within `SITES.rise` of the centre's height and part of the main walkable area, so one can walk from any site to any other. Centres keep `SITES.edge` from the map's edge and `SITES.spacing` from each other (the later, smaller steps are used only if fewer than 6 fit). The roomiest spots are taken first, turn about from high and low ground.
+
+`enemySites(map, home, taken = [])` gives them in the order an enemy should use them. `home` is the player's castle and `taken` the others standing: `{x, z}`, plus `rings` or `r` so that a grown castle gets more room. Sites are at least 170 m from all of them, ranked by a fair distance from the player and strong ground. If fewer than 2 are that far off, the distance eases to 140 then 110 m and those sites carry `close: true`. The list can be empty when every site is crowded. The player may found anywhere, not only on a site.
 
 ## siteReport
 `siteReport(map, x, z)` (`src/map/site.js`, numbers in `SITE` in `src/config/map.js`) judges a spot for a castle. It reads the ground itself, not `map.features`. Call `forgetSites(map)` after heights, water, walking or forest change.

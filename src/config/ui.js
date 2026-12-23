@@ -27,6 +27,54 @@ export const UI = {
     },
   },
 
+  status: { soonS: 25, toastS: 3.2, sizes: { small: 'small', medium: 'medium', large: 'large' } },
+
+  build: {
+    tabs: [['town', 'Town'], ['walls', 'Walls'], ['army', 'Army']],
+    walls: ['stakes', 'palisade', 'stone', 'moat', 'crocs', 'great_castle', 'watchtower', 'tower', 'gatehouse', 'keep'],
+    placed: { inside: true, ring: true, gate: true }, // a `spot` in this table means you choose where it goes
+    // One short line each: what it does for you.
+    what: {
+      yurt: 'The heart of the camp. Lose it and the game ends.', tent: 'Quick homes that pack up when you move.', house: 'Homes for more people.',
+      well: 'Ends thirst, helps with fires.', granary: 'Newcomers arrive sooner.', market: 'Earns a little XP all the time.',
+      barracks: 'Trains spearmen, then swordsmen.', range: 'Trains archers.', stables: 'Trains cavalry.', workshop: 'Builds trebuchets.', elephant_yard: 'Trains war elephants.',
+      watchtower: 'Archers on it see and shoot further.', tower: 'A strong corner for the wall.', gatehouse: 'A gate that takes a beating.', keep: 'A far stronger heart than the yurt.',
+      stakes: 'Slows attackers down.', palisade: 'A real wall of timber.', stone: 'Holds off everything but siege.', moat: 'Attackers must come by the gate.', crocs: 'Guards for the moat.', great_castle: 'The finest castle there is.',
+      spear: 'Hold a line. Good against horses.', sword: 'Quick killers up close.', archer: 'Shoot from behind the line, better from high up.', cavalry: 'Fast. Hits archers and the flanks.', trebuchet: 'Throws stones at walls and crowds.', elephant: 'Walks through anything but spears.',
+    },
+  },
+
+  grow: {
+    ringPoints: 72, // corners of the circle drawn for a new wall
+    step: 1,        // metres the slider moves at a time
+    // By crowding(castle).mood.
+    moods: {
+      roomy: ['Room to spare', 'There is space for more people inside the walls.'],
+      busy: ['Filling up', 'Work is a little slower. Think about where the town goes next.'],
+      crowded: ['Crowded', 'Building is slow and trouble comes more often. Push the wall out, or move.'],
+      full: ['Full', 'No room for recruits, and nobody else will come. Push the wall out, or move.'],
+    },
+    nudgeAt: ['crowded', 'full'], // say so once, each time the town gets this bad
+    nudge: { crowded: 'The town is getting crowded. Tap the people count to expand or move.', full: 'The town is full. Tap the people count to expand or move.' },
+    caravan: { pack: 'Loading the carts', walk: 'On the road', unpack: 'Setting up camp' },
+  },
+
+  // What each town problem means, and what fixing it is called.
+  problems: {
+    fire: ['Something is burning down.', 'Put it out'], thirst: ['People are leaving to find water.', 'Fetch water'],
+    sickness: ['The sick can’t work, and it spreads.', 'Send a healer'], theft: ['Someone is after your stores.', 'Set a guard'],
+    feud: ['Two families have stopped working.', 'Settle it'], festival: ['They want to celebrate. Newcomers would hear of it.', 'Pay for it'],
+  },
+
+  minimap: {
+    px: 104, base: 108, // size on screen; pixels in the painted ground
+    // by map.kinds number: grass, high, sand, rock, shore, bed, wood
+    kinds: ['#8b9670', '#a8a284', '#cbb98c', '#8a857c', '#c0b38f', '#3f8299', '#6d7a5a'], water: '#3f8299',
+    light: 0.09, // how strongly slopes are shaded
+  },
+
+  speeds: [1, 2],
+
   site: {
     // The best spots are found by asking siteReport on a grid, a few each frame so the map never stutters.
     grid: 15, perFrame: 6, edge: 0.1, keep: 5, apart: 0.12, // edge and apart are shares of the map's size
