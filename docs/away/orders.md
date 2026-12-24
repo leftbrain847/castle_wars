@@ -81,6 +81,14 @@ Only the guide changes this file.
 - 20:28 | all | J is on a flight: no answers tonight. Log questions with the default you took, and hold anything that is his to open.
 - 20:28 | RN | #159 lands before midnight or not at all; the overnight refresh takes it from main. After midnight nobody touches `snapshots/`.
 - 20:28 | LA | #329 is merged. Merge main into #331, which is a real new commit with its own run.
+- 20:35 | RN | #159 lands first, as frozen, when its review passes. Then one last replacement, on main by 22:30, only with: #160 (dark stripes past the map's edge), #163 if merged, and engine 30a4e97 (LA's fix for garbage made every frame, light, leafier trees). Not 1151926: its extra triangles aren't measured on a phone. Same play, review and checks. If anything about it is doubtful, #159 stays.
+- 20:35 | all | **Free time now goes to the ages** (docs/spec.md, J 15:09: "have it go all the way up to modern warfare. What you have access to your enemies have access to"). Tonight: the clock and the first gunpowder age only, on main behind `AGES.on: false`, never in tonight's snapshot. New unit kinds are appended, ids never change, old saves still load.
+- 20:35 | EN | Ages: the clock, the same unlocks for both sides, tested; how an enemy buys gunpowder units. Also: a finished stone castle left alone for an hour never falls. Late attacks should threaten it; same purse rules, nothing free.
+- 20:35 | SI | Ages: two kinds, handgunners and a cannon, with their rules against walls and shields. EC: their prices, and what trains them.
+- 20:35 | AR | Ages: a handgunner: hold, march, load, fire, fall. BE: the cannon with its crew place, and its smoke through the effects we have.
+- 20:35 | UI | Ages: the clock on the HUD, a notice when an age opens, and the on/off choice on the colour screen, shown only when `AGES.on` is true.
+- 20:35 | KE | Half-built towers, gatehouse and keep wait for J. Ages: plan how a stone castle turns into a gunpowder one (low, thick walls, gun ports), as a one-page note with pictures. Build nothing yet.
+- 20:35 | MG, LA | The land passed 3 of 5 overall, cliffs and lakes 4. Woods and hills next, drawing only, for tomorrow's living version.
 
 ## Takeovers
 
