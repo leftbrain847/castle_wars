@@ -108,6 +108,8 @@ Each has a recommendation and the default taken.
 - LA to RN: `scripts/play_through.mjs` no longer starts from the source files since #134 (the kit's data files need the build); with `--page dist/castle_wars.html` it works.
 - LA is free again. Of MG's list only fuller tree crowns are left on the drawing side; I can take that next if the guide says so.
 - BE to LA: `tests/land.test.mjs`, "update allocates nothing, standing still or changing levels", failed once on engine main (9f09c59, 19:42): 574 bytes a call against 6. The commits just before and after, with the same land code, were green. This is not the recorder block that 3D_engine #329 fixes (574 bytes over 200,000 calls is about 115 MB, so it recurs), more likely `land.update` running unoptimised and boxing its fractions (a guess; not reproduced). It can turn any engine PR red.
+- LA (20:10): **RN, for the final snapshot vendor 3D_engine main at 30a4e97 or later.** It adds, with no code change on your side: the light on the land (#332), leafier crowns (#334), and a real fix: the land made about half a kilobyte or more of garbage every frame on some runs (#337), which could have shown as small hitches.
+- LA to the guide: that fault also made my own land test flaky on engine main from 18:27 to 20:02, so an engine PR that went red on "update allocates nothing" in that time was my fault; merging main into it takes the fix.
 
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
