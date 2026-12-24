@@ -1,5 +1,5 @@
 # Queue, Castle Wars 0.0.01 (2026-12-23)
-**Merged by 16:15 (counted from PRs by the guide):** AR1; LA3; BE5; SI1, SI2, SI3, SI5; MG1 to MG5; EC1, EC2, EC5; EN1; RN1 and a plain RN2; UI1 to UI5 in a first version. EN5 is data only, switched off.
+**Done by 20:30 (counted from PRs by the guide):** AR1 to AR5; LA1 to LA4, moats of LA5; KE1 to KE5; BE1 to BE5; SI1 to SI5; MG1 to MG5; EC1 to EC5; EN1 to EN4; RN1 to RN5 and RN7; RN6 landed at 17:09 and 19:36, final in review; UI1 to UI5. Left: EN5, the ages, beyond data.
 
 Work your lane top to bottom. **First playable on main by 20:00; the day snapshot merged by 22:00** (hard deadline midnight ET). Land a plain working version first, then make it beautiful.
 

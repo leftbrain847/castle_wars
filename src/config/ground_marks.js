@@ -13,6 +13,8 @@ export const MARKS = {
     tuck: 0.12,               // the first ring sits this far under the map's own ground
     roll: 15, rollSpan: 130,  // hills out there: how high, how wide
     from: 20, full: 260,      // no hills nearer the edge than this, full height by here
+    settle: 150,              // the edge's own ups and downs die away over this much
+    cell: 8,                  // spacing of the shading out there
     least: 0.6,               // never lower than this above the water, or the ground turns to sand
   },
 };
