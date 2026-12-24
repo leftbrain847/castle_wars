@@ -13,7 +13,7 @@ export const ENEMY = {
   difficultyPurse: { easy: 0.7, normal: 1, hard: 1.4 },  // multiplies the enemy's XP, nothing else
 
   purse: {
-    start: 30,          // XP in hand on the first day
+    start: 54,          // XP in hand on the first day
     perMinute: 34,      // XP earned each minute once the player has a castle
     risePerMinute: 6,   // the income itself grows by this much every minute
     maxPerMinute: 260,  // and stops growing here
@@ -63,6 +63,8 @@ export const ENEMY = {
 
   march: {
     standOff: 60,        // the enemy gathers this far outside the outer wall
+    climb: 3.5,          // a castle this many metres above them is climbed to in marching order first
+    belowHigh: 20,       // they gather this much further out below high ground, away from the archers
     rearBehind: 12,      // archers and siege gather this much further back
     spacing: 14,         // room between squads standing side by side
     arrive: 20,          // a squad this close to its spot has arrived
@@ -92,6 +94,7 @@ export const CASTLES = {
     apart: 100,            // room between two enemy castles
     clear: 24,             // the ground must be dry and gentle out to this radius
     maxSlope: 0.2,         // rise over run; steeper is not built on
+    fromSquads: 70,        // and this far from any of the player's squads
     choice: 3,             // picked from this many of the map's best sites
     samples: 24,           // spots compared each time
     highPull: 0.5,         // how much each metre of height favours a spot
@@ -137,7 +140,7 @@ export const CASTLES = {
   },
 
   garrison: {
-    squads: 2,                          // squads kept beside each castle
+    squads: 1,                          // squads kept beside each castle; they count toward the side's limit
     kinds: ['spear', 'archer', 'sword'], // taken in turn, skipping the locked ones
     every: 30,                          // wait between two recruits at one castle
     out: 8,                             // they stand this far outside the outer ring

@@ -393,6 +393,7 @@ function note(rec, state, rules) {
   readEvents(rec, state, castle);
   countLosses(rec, state);
   const share = keepShare(castle);
+  if (state.t < GAME.settleS) return; // the yurt is still going up: that is no damage
   rec.lowestKeep = Math.min(rec.lowestKeep, share);
   for (const w of rec.open) w.lowestKeep = Math.min(w.lowestKeep, round(share, 100));
 }

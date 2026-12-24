@@ -4,7 +4,8 @@ import { KINDS } from '../config/battle.js';
 import { ENEMY } from '../config/enemy.js';
 import { between, pick, random } from './rng.js';
 import { cheapestCost, shop } from './purse.js';
-import { freeSpot, nearest, rallySpot, reach } from './ground.js';
+import { armyLimit, squadsOf } from '../sim/army.js';
+import { freeSpot, nearest, rallySpot, rampTop, reach, uneven } from './ground.js';
 
 const W = ENEMY.waves;
 export const sizeOf = (wave) => (wave % W.largeEvery === 0 ? 'large' : 'small');
@@ -24,10 +25,14 @@ function headCount(u, id) {
   return count;
 }
 
+// The sim holds every side to the same number of squads, guards at home included.
+// (That is the sim's rule, so a state with no sim behind it, as in some tests, has none.)
+export const placesLeft = (state, side) => (state.systems ? armyLimit(state, side.id) - squadsOf(state, side.id) : Infinity);
+
 function canRaise(state, side, kinds) {
   if (side.xp < cheapestCost(kinds, side.unlocked)) return false;
   const living = alive(state);
-  return living.squads < W.squadsAlive && living.soldiers < W.soldiersAlive;
+  return living.squads < W.squadsAlive && living.soldiers < W.soldiersAlive && placesLeft(state, side) > 0;
 }
 
 // Warns ahead of the next attack, but only once it is able to pay for one.
@@ -91,7 +96,7 @@ function buyWave(state, side, castle, kinds, { wave, size }) {
   const limit = {
     // Always enough for at least the cheapest squad.
     budget: Math.min(side.xp, Math.max(free * W.spend[size], cheapestCost(kinds, side.unlocked))),
-    squads: Math.min(W.squadsMax, growth, W.squadsAlive - living.squads),
+    squads: Math.min(W.squadsMax, growth, W.squadsAlive - living.squads, placesLeft(state, side)),
     soldiers: W.soldiersAlive - living.soldiers,
   };
   const walled = (castle.rings ?? []).some((ring) => ENEMY.siegeWalls.includes(ring.wall));
@@ -151,6 +156,7 @@ export function command(state, side, castle, orders) {
       continue;
     }
     retreatBroken(state, side, wave, orders);
+    climbed(state, side, castle, wave, orders);
     charge(state, side, castle, wave, orders);
   }
   if (state.t >= (d.pushAt ?? 0)) push(state, side, castle, orders);
@@ -167,7 +173,7 @@ function push(state, side, castle, orders) {
   for (const squad of state.squads) {
     if (squad.side !== side.id || squad.order !== 'hold' || squad.broken || busy.has(squad.id)) continue;
     if (Math.hypot(squad.x - castle.x, squad.z - castle.z) < ENEMY.march.atWalls || !headCount(state.units, squad.id)) continue;
-    orders.push({ type: 'flag', side: side.id, squad: squad.id, x: castle.x, z: castle.z, order: 'attack' });
+    sendIn(state, side, castle, { id: squad.id, px: squad.x, pz: squad.z }, orders);
   }
 }
 
@@ -209,7 +215,19 @@ function charge(state, side, castle, wave, orders) {
   wave.stage = 'attack';
   wave.tx = castle.x;
   wave.tz = castle.z;
-  for (const s of wave.squads) {
-    if (!s.fell) orders.push({ type: 'flag', side: side.id, squad: s.id, x: castle.x, z: castle.z, order: 'attack' });
-  }
+  for (const s of wave.squads) if (!s.fell) sendIn(state, side, castle, s, orders);
+}
+
+// To a castle on high ground they climb first, in good order. Told to attack from below, they would stop
+// under the cliff, facing men they can see and not reach, while the archers up there shoot.
+function sendIn(state, side, castle, s, orders) {
+  const top = rampTop(state.map, castle, s.px, s.pz);
+  s.climbing = !!top;
+  const { x, z } = top ?? castle;
+  orders.push({ type: 'flag', side: side.id, squad: s.id, x, z, order: top ? 'march' : 'attack' });
+}
+
+// Whoever has reached the top goes in.
+function climbed(state, side, castle, wave, orders) {
+  for (const s of wave.squads) if (s.climbing && !s.fell && !uneven(state.map, castle, s.px, s.pz)) sendIn(state, side, castle, s, orders);
 }

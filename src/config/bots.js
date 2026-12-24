@@ -74,6 +74,7 @@ export const SITE = {
 
 export const GAME = {
   minutes: 30,
+  settleS: 60,           // the keep's lowest point is counted from here on
   sampleS: 60,           // how often XP is written down
   nearM: 80,             // no enemy this close (and nothing to buy) counts as quiet
   contactM: 40,          // a wave has arrived when one of its squads is fighting or this close to the keep
