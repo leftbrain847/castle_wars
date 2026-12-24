@@ -18,7 +18,6 @@ One line per merge: time (ET) | lane | repo and PR | what.
 15:35 | BE | 3D_engine #301 | the rig for beasts and machines: one material, a draw per kind
 15:42 | BE | 3D_engine #306 | BE5 battle effects: dust, smoke, chips, splashes, arrows, stones
 15:43 | BE | 3D_engine #307, #314 | wood grain; timber in the castle's browns
-held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, waiting only for #295
 15:52 | RN | castle_wars #36 | townsfolk and caravan carts on screen
 15:56 | RN | castle_wars #40 | one-file build with three 0.187.0 and esbuild 0.28.2
 15:54 | MG | castle_wars #37 | MG4: where enemy castles can stand
@@ -107,3 +106,4 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 19:28 | UI | castle_wars #138 | a long row of squads no longer widens the HUD
 19:36 | RN | castle_wars #136 | **Day landed: yes.** Full-build snapshot, public, reviewed (pass with nits), `check_day.py` OK. Siege kit not in it
 19:38 | RN | castle_wars #140 | lakes with soft shores and foam (in main, not in the snapshot)
+19:43 | BE | 3D_engine #296, #308, #310, #315, #320 | BE1 to BE4: trebuchet, elephant, croc, ram, ladder, ballista, with their second round
