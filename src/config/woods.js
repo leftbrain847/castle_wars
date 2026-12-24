@@ -6,4 +6,7 @@ export const WOODS = {
   most: 1900,        // most trees drawn to fill one map
   scale: 0.86,       // fillers are a little smaller, so the map's own trees stand out
   edge: 0.5,         // below this density a filler is a bush: the wood gets a skirt
+  // Round soldiers and where the player looks these vanish, where the map's own trees only turn see-through.
+  trees: { minKeep: 0, rim: 0, patch: { fade: 1 }, triBudget: 70000 },
+  squad: 9, focus: 9, // metres cleared round each squad and round the look point
 };

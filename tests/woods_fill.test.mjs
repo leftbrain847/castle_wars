@@ -26,3 +26,17 @@ test('the same map is filled the same way', () => {
   const a = makeMap(5), b = makeMap(5);
   assert.deepEqual(fillWoods(a, ownOf(a)), fillWoods(b, ownOf(b)));
 });
+
+test('extra trees are set to vanish round soldiers, and castles fell them until they move away', async () => {
+  const { createFill } = await import('../src/render/woods_fill.js');
+  assert.equal(WOODS.trees.minKeep, 0, 'nothing may be left of a crown over a soldier');
+  assert.ok(WOODS.squad >= 6);
+  const map = makeMap(11), fill = createFill(map, ownOf(map)), trees = () => fill.stats.trees, all = trees();
+  assert.equal(all, fill.count);
+  const spot = fillWoods(map, ownOf(map))[0], inside = (t) => Math.hypot(t.x - spot.x, t.z - spot.z) < 30;
+  fill.clear(inside);
+  assert.ok(trees() < all);
+  fill.clear(() => false);
+  assert.equal(trees(), all);
+  fill.dispose();
+});
