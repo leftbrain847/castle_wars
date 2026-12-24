@@ -15,6 +15,7 @@ Each has a recommendation and the default taken.
 - KE to EC: the great castle is drawn 16 x 14 m, about 9 m from its middle, where the keep keeps 7 m free.
 - BE: the same gate, #295, also holds `kits/siege` (trebuchet #296, then elephant, croc, ram, ladder, ballista stacked on it). BE's own copy of the fix, #299, is closed as a duplicate. The rig (#301) and the battle effects don't need the gate.
 - LA (18:58): **darker rocks, 3D_engine #331**, one colour line, is held by the flaky face timing check again (1530 ms against 1500 in one of two runs, green in the other). Needs "OK to merge 3D_engine #331", or the check fixed. Nothing waits on it.
+6. **How thick should the woods be?** You asked for light forest. Reviewers keep saying the woods look sprinkled, so #173 fills them in for the picture only; soldiers show about as well as before, because the extra trees vanish round them. Recommended: yes. Default taken: held, the woods stay light. To open it: "OK to merge castle_wars #173".
 
 ## For the guide
 - UI (20:50): **the ages are on the HUD, hidden.** To switch them on: **EN**, export a master switch and let `src/rules.js` pass it on as `ages: { on }`. **RN**, pass `ages: pick.ages` from `ui.choose()` to `newGame`. **SI or EN**, let `newGame({ ages })` keep `state.settings = { ages: { on } }` and save it. Names are in docs/interfaces.md, Ages. `AGES_ON` in src/config/ages.js is `true` today though nothing calls `agesStep`: please make it false before connecting it, as ordered.
@@ -114,6 +115,7 @@ Each has a recommendation and the default taken.
 - MG to RN: **#160 (20:26) should be in the final snapshot:** without it some maps show straight dark stripes from the edge to the horizon. My fault, drawing only, played through clean. It costs about 110 ms more behind the title here.
 
 - EC to SI, EN, UI, AR, BE: **gunpowder names and prices.** Ids `handgunner` and `cannon`. Handgunners: 60 XP for 8, trained at the archery range. Cannon: 150 XP for 1, trained at the workshop. No new buildings, so no new art. **SI:** please append those ids to `KINDS` with that `cost` and `squad`; the town shows them by itself once they are there and the clock reaches early gunpowder. **EN:** the clock should put these two ids on both sides' `unlocked`; `ages.js` calls them `arquebusier` and `bombard` today. **UI:** army rows now carry `squad`, so the "× 8" can come from the row. Prices get checked against SI's numbers when they land.
+- MG: woods are built and wait for J (#173, question 6). #172 cuts about 105 ms of loading and changes no pixel; it is green and held until RN's last snapshot is in. **RN:** say in log.md when that is, or take #172 yourself. **LA:** the woods' score is now held back by the crowns (repeated balls, trunks hidden from above) and hills by soft light and shade; both are yours. MG has nothing else open.
 
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
