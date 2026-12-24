@@ -124,3 +124,4 @@ One line per merge: time (ET) | lane | repo and PR | what.
 20:29 | EN | castle_wars (no hitch) | balance on target by SI's one report; castle sites searched at founding, not at minute 5
 20:26 | MG | castle_wars #160 | no more dark stripes from the map's edge to the horizon
 20:45 | KE | castle_wars docs/ages/gunpowder_castle.md | plan and sketches: stone castle to gunpowder castle. Nothing built. Three questions for J inside, with defaults.
+20:40 | RN | castle_wars #159 | **final snapshot of the day**, public, reviewed (pass with nits), `check_day.py` OK. Built from 7a41f8f, so without #160 and #163
