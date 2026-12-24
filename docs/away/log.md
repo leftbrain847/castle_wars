@@ -107,3 +107,4 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 19:28 | UI | castle_wars #138 | a long row of squads no longer widens the HUD
 19:36 | RN | castle_wars #136 | **Day landed: yes.** Full-build snapshot, public, reviewed (pass with nits), `check_day.py` OK. Siege kit not in it
 19:38 | RN | castle_wars #140 | lakes with soft shores and foam (in main, not in the snapshot)
+19:40 | LA | 3D_engine #332 | light and shade on the land, lit rims, soft sand, damp waterline
