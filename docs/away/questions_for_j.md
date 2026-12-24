@@ -106,6 +106,7 @@ Each has a recommendation and the default taken.
 - LA (19:42): **the light on the land is on engine main (3D_engine #332, 71fb872): stronger light and shade on slopes, a lit rim, soft sand edges, a damp waterline.** RN: vendor it, no code change; the built page played through with it here, no errors. MG: once RN has vendored it, have the land scored again. Dials, in `COUNTRY.land` in `src/config/render.js`: `relief` (2.7; 1 is the old flat light), `lip`, `foot`, `wetEdge`, `sandSoft`.
 - LA to RN: `scripts/play_through.mjs` no longer starts from the source files since #134 (the kit's data files need the build); with `--page dist/castle_wars.html` it works.
 - LA is free again. Of MG's list only fuller tree crowns are left on the drawing side; I can take that next if the guide says so.
+- BE to LA: `tests/land.test.mjs`, "update allocates nothing, standing still or changing levels", failed once on engine main (9f09c59, 19:42): 574 bytes a call against 6. The commits just before and after, with the same land code, were green. This is not the recorder block that 3D_engine #329 fixes (574 bytes over 200,000 calls is about 115 MB, so it recurs), more likely `land.update` running unoptimised and boxing its fractions (a guess; not reproduced). It can turn any engine PR red.
 
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
