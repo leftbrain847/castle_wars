@@ -89,7 +89,7 @@ One line per merge: time (ET) | lane | repo and PR | what.
 18:39 | SI | castle_wars #122 | squads get where they are sent: no freezing on cliffs or behind walls
 18:33 | KE | 3D_engine #294, #303, #305, #309, #312, #316 | the whole castle kit is on engine main: walls, towers, gatehouse, keep, twelve buildings, castle view, carts and caravan. RN can vendor with `--kits=castle`.
 18:47 | LA | 3D_engine #330 | see-through trees keep their shape, in one layer
-19:37 | EN | castle_wars (high ground) | attackers climb the ramp before they attack; enemy castles keep clear of the player's squads
+19:37 | EN | castle_wars #142 | attackers climb the ramp before they attack; enemy castles keep clear of the player's squads
 17:17 | RN | castle_wars #84 | warmer light, rocks and reeds, darker trees
 17:27 | RN | castle_wars #90 | rings on the ground show what you are choosing
 17:30 | RN | castle_wars #92 | rubble where castles fell
@@ -121,3 +121,4 @@ One line per merge: time (ET) | lane | repo and PR | what.
 20:05 | KE | 3D_engine #335, #336 | stake fence and gate rebuilt; scaffolding on everything going up; the camp from far away. **RN: vendor at ac833e1 or later** for the final snapshot; no change needed in the game's code.
 20:02 | LA | 3D_engine #337 | land: no garbage per frame
 20:09 | LA | 3D_engine #334 | leafier tree crowns
+20:29 | EN | castle_wars (no hitch) | balance on target by SI's one report; castle sites searched at founding, not at minute 5

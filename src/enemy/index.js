@@ -1,6 +1,7 @@
 // The wave director: decides when the enemy attacks and with what, as the same orders a player gives.
 import { ENEMY } from '../config/enemy.js';
 import { KINDS } from '../config/battle.js';
+import { castleSites } from '../map/index.js';
 import { reach } from './ground.js';
 import { copyUnlocks, earn } from './purse.js';
 import { attackers, command, enlist, muster, sizeOf, warn } from './waves.js';
@@ -45,6 +46,15 @@ function raiderSide(state) {
   return side;
 }
 
+// The slow looks at the ground (tens of ms) are done once, in the step a castle is founded or a save is
+// opened, and not in the middle of play. Both answers are remembered per map by the code that gives them.
+const seen = new WeakSet();
+function lookOver(map, castle) {
+  seen.add(map);
+  reach(map, castle);
+  if (map.features) castleSites(map); // a bare test map has no sites
+}
+
 export function directorStep(state, dt) {
   orders.length = 0;
   const d = state.director;
@@ -55,8 +65,8 @@ export function directorStep(state, dt) {
   if (d.founded === null) {
     d.founded = state.t;
     d.nextAt = state.t + ENEMY.waves.first;
-    reach(state.map, castle); // look over the ground now, not in the middle of play
   }
+  if (!seen.has(state.map)) lookOver(state.map, castle);
   earn(state, dt);
   const side = state.sides.find((s) => s.id === d.side);
   settle(state, side, castle, orders, dt);
