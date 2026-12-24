@@ -33,10 +33,15 @@ function rippleMap(size = 256) {
   return t;
 }
 
+/** Rippled see-through water, coloured by its vertices: the plain lakes' and the moats'. */
+export function createRipples(look = LAND_LOOK) {
+  const ripple = rippleMap(), W = look.water3, material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: W.roughness, metalness: 0.05, normalMap: ripple, normalScale: new THREE.Vector2(W.normal, W.normal), transparent: true, depthWrite: false });
+  return { material, update(seconds) { ripple.offset.set((seconds * W.drift[0]) % 1, (seconds * W.drift[1]) % 1); }, dispose() { material.dispose(); ripple.dispose(); } };
+}
+
 /** The lakes: one see-through sheet over the wet cells, with a ripple that drifts. */
 export function createWater(map, look = LAND_LOOK) {
-  const ripple = rippleMap(), W = look.water3;
-  const waterMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: W.roughness, metalness: 0.05, normalMap: ripple, normalScale: new THREE.Vector2(W.normal, W.normal), transparent: true, depthWrite: false });
+  const ripples = createRipples(look), waterMaterial = ripples.material;
   const water = new THREE.Mesh(new THREE.BufferGeometry(), waterMaterial);
   water.receiveShadow = true; water.renderOrder = -1; // under anything else see-through
   const fillWater = () => {
@@ -53,9 +58,9 @@ export function createWater(map, look = LAND_LOOK) {
   fillWater();
 
   return {
-    group: water, material: waterMaterial, fill: fillWater,
-    update(seconds) { ripple.offset.set((seconds * W.drift[0]) % 1, (seconds * W.drift[1]) % 1); },
-    dispose() { water.geometry.dispose(); waterMaterial.dispose(); ripple.dispose(); water.removeFromParent(); },
+    group: water, fill: fillWater,
+    update: ripples.update,
+    dispose() { water.geometry.dispose(); ripples.dispose(); water.removeFromParent(); },
   };
 }
 
