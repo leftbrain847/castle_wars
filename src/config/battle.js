@@ -66,6 +66,10 @@ export const SQUAD = Object.freeze({
   futileS: 4,    // nobody in a fight moves or strikes for this long: the enemy is out of reach (behind a wall, say)
   turnAwayS: 20, // then the squad follows its orders for this long, unless it lost a man in the last hurtS
   hurtS: 3,
+  lookS: 0.5, lookStep: 1.5, // how often, and how finely, a squad checks the ground to its enemy
+  jog: 0.75,    // share of a run at which an attack on a castle goes in
+  atWall: 5,    // this near a wall, storm it whatever the ground beyond
+  touching: 3,  // this near, no need to look
   leash: 16, // holding squads chase no further than this from their post
   chaseSlack: 6, // a fight goes on this far past the engage distance
   catchUp: 8, // a unit this far from its place runs

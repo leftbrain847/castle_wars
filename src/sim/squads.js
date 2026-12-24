@@ -1,5 +1,5 @@
 // Squads and flags: formation places, the anchor's march, and when a squad is fighting.
-import { HOME_GUARD, SQUAD, WALL, ARCHERY, SIEGE, PATHS_PER_STEP, KIND_BY_ID } from '../config/battle.js';
+import { HOME_GUARD, MOVE, SQUAD, WALL, ARCHERY, SIEGE, PATHS_PER_STEP, KIND_BY_ID } from '../config/battle.js';
 import { ACT, squadById, isAlive } from './state.js';
 import { ctx, isEnemy } from './ctx.js';
 import { enemyCastleAt } from './walls.js';
@@ -137,8 +137,14 @@ const stale = (state, squad) => !squad.goal || squad.goal.x !== squad.flag.x || 
   || squad.walls !== wallKey(state, squad.side)
   || (state.systems.findPath !== null && squad.stuck > SQUAD.stuckS); // only a path finder can do better
 
+/** Marching is a walk; an attack on a castle goes in at a jog. */
+export function paceOf(squad) {
+  const { speed, run } = KIND_BY_ID[squad.kind];
+  return squad.order === 'attack' && squad.siege !== null && squad.siege !== undefined ? Math.max(speed, run * SQUAD.jog) : speed;
+}
+
 function advance(squad, dt) {
-  let stride = KIND_BY_ID[squad.kind].speed * dt;
+  let stride = paceOf(squad) * dt;
   while (squad.path && squad.leg < squad.path.length) {
     const p = squad.path[squad.leg];
     const dx = p.x - squad.x;
@@ -201,6 +207,54 @@ function outOfReach(state, squad, k, dt) {
   }
   // someone is getting at them after all: fight
   return state.t < (squad.awayTill ?? 0) && state.t - (squad.lostAt ?? -Infinity) > SQUAD.hurtS;
+}
+
+/** Could men walk straight from here to there, without a cliff or water between? */
+function openGround(map, ax, az, bx, bz) {
+  const dist = Math.hypot(bx - ax, bz - az);
+  const steps = Math.ceil(dist / SQUAD.lookStep);
+  for (let i = 1; i < steps; i++) {
+    const x = ax + ((bx - ax) * i) / steps;
+    const z = az + ((bz - az) * i) / steps;
+    if (map.isWater(x, z) || map.slope(x, z) > MOVE.cliff) return false;
+  }
+  return true;
+}
+
+/**
+ * Those who fight hand to hand break off only for an enemy they can walk to. With a cliff between, they keep to
+ * their path and come round by the ramp; without this they stand below and are shot. Looked at twice a second.
+ */
+function canGetAt(state, squad, info) {
+  if (KIND_BY_ID[squad.kind].range || info.gap <= SQUAD.touching) return true;
+  const foe = state.squads[info.foe].id;
+  if (squad.lookFoe !== foe || !(state.t < squad.lookAt)) {
+    const { cx, cz } = ctx.info[info.foe];
+    squad.lookFoe = foe;
+    squad.lookAt = state.t + SQUAD.lookS;
+    squad.open = openGround(state.map, info.cx, info.cz, cx, cz);
+  }
+  return squad.open;
+}
+
+/**
+ * May a besieging squad leave its path and go straight for the walls, or for the keep where there are none?
+ * Yes once the ground up to them is open, or the path has brought it there.
+ */
+function mayStorm(state, squad, info) {
+  const castle = state.castles.find((c) => c.id === squad.siege);
+  if (!castle || !squad.flag || atEnd(squad)) return true;
+  let wall = 0;
+  for (const ring of castle.rings) if (ring.wall !== 'none' && ring.r > wall) wall = ring.r;
+  const dx = info.cx - castle.x;
+  const dz = info.cz - castle.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist <= wall + SQUAD.atWall) return true;
+  if (!(state.t < squad.stormAt)) {
+    squad.stormAt = state.t + SQUAD.lookS;
+    squad.clear = openGround(state.map, info.cx, info.cz, castle.x + (dx / dist) * wall, castle.z + (dz / dist) * wall);
+  }
+  return squad.clear;
 }
 
 function isEngaged(state, squad, info) {
@@ -320,11 +374,14 @@ export function updateSquads(state, dt) {
     const squad = squads[k];
     const info = ctx.info[k];
     if (!info.n) continue;
-    const engaged = !outOfReach(state, squad, k, dt) && isEngaged(state, squad, info);
+    const engaged = !outOfReach(state, squad, k, dt) && isEngaged(state, squad, info) && canGetAt(state, squad, info);
     const was = squad.engaged === true;
     squad.engaged = engaged;
     squad.siege = null;
+    squad.storm = false;
     if (squad.broken) continue;
+    const moving = squad.order !== 'hold' && squad.flag !== null;
+    if (moving) squad.siege = enemyCastleAt(state, squad.side, squad.flag.x, squad.flag.z, 1)?.id ?? null;
     if (engaged) {
       // the formation is left behind: keep the anchor with the fight (a holding squad keeps its post)
       if (squad.order !== 'hold') { squad.x = info.cx; squad.z = info.cz; }
@@ -334,7 +391,6 @@ export function updateSquads(state, dt) {
       squad.goal = null;
       squad.dealt = -1;
     }
-    const moving = squad.order !== 'hold' && squad.flag !== null;
     if (!moving || engaged) squad.askedAt = null; // no path wanted any more
     if (moving) squad.marching = true;
     else if (squad.marching) { // the order was withdrawn: stand where you are
@@ -353,15 +409,12 @@ export function updateSquads(state, dt) {
         squad.wait = 0;
       }
     }
-    if (moving) {
-      const castle = enemyCastleAt(state, squad.side, squad.flag.x, squad.flag.z, 1);
-      if (castle) squad.siege = castle.id;
-    }
     const queued = squad.askedAt !== null && squad.askedAt !== undefined;
     if (squad.order === 'attack' && !engaged && !queued && squad.siege === null
       && (!squad.flag || atEnd(squad) || overFallen(state, squad))) {
       hunt(state, squad, info);
     }
+    squad.storm = squad.siege !== null && mayStorm(state, squad, info);
     if (squad.siege !== null) {
       squad.siegeSince ??= state.t;
       if (state.t - squad.siegeSince > SIEGE.giveUpS) squad.morale = 0;

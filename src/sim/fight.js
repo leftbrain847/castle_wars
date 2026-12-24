@@ -11,7 +11,7 @@ import { tryClimb, climbing } from './climb.js';
 import { croc, crocDied } from './crocs.js';
 import { trebuchet } from './siege.js';
 import { charges, ridingThrough, gather, trample, howdah, panicking, watchHorses, setSpear } from './beasts.js';
-import { slotOffset } from './squads.js';
+import { slotOffset, paceOf } from './squads.js';
 import {
   route, onWall, atWall, hitWall, walledOff, damageHeart, damageBuilding, buildingAt,
 } from './walls.js';
@@ -227,7 +227,7 @@ function storm(state, i, castle, prevT, dt) {
 function keepPlace(state, i, squad, info, prevT, dt) {
   const u = state.units;
   const kind = KIND_BY_ID[u.kind[i]];
-  if (squad.siege !== null && squad.siege !== undefined && kind.reach > 0) {
+  if (squad.storm && kind.reach > 0) {
     const castle = castleById(state, squad.siege);
     if (castle && castle.keepHp > 0) {
       storm(state, i, castle, prevT, dt);
@@ -245,7 +245,7 @@ function keepPlace(state, i, squad, info, prevT, dt) {
   const run = far > SQUAD.catchUp;
   // standing near enough (someone may be on the very spot) counts as there
   if ((far <= SQUAD.arrive && u.speed[i] === 0)
-    || goTo(state, i, u.goalX[i], u.goalZ[i], run ? kind.run : kind.speed, run, prevT, dt, true)) {
+    || goTo(state, i, u.goalX[i], u.goalZ[i], run ? kind.run : paceOf(squad), run, prevT, dt, true)) {
     halt(u, i);
     u.h[i] = squad.h;
     return false;
@@ -267,7 +267,7 @@ function target(state, i, squad, info, stepNo) {
 function act(state, i, squad, info, stepNo, prevT, dt) {
   const u = state.units;
   const kind = KIND_BY_ID[u.kind[i]];
-  if (kind.name === 'ram' && squad.siege !== null && squad.siege !== undefined) {
+  if (kind.name === 'ram' && squad.storm) {
     u.target[i] = -1; // a ram is for doors
     return keepPlace(state, i, squad, info, prevT, dt);
   }
