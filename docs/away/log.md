@@ -128,3 +128,4 @@ One line per merge: time (ET) | lane | repo and PR | what.
 20:51 | RN | castle_wars #171 | leafier trees, and machines that keep full detail (engine bed661c, main only: not in the day's page)
 21:17 | RN | castle_wars #176 | **last snapshot of the day**, public, reviewed (pass with nits), `check_day.py` OK. From 5a0d238: #159 plus #160, #163 and engine 30a4e97
 21:55 | RN | castle_wars #180 | ready for the ages: the choice reaches the new game, a kind without a figure gets a stand-in
+22:44 | MG | castle_wars #172 | land past the edge: shading in 5 ms, was 110
