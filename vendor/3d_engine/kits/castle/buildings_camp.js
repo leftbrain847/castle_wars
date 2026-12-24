@@ -4,7 +4,25 @@ import { BUILDINGS, STEP, small, between, beam, blot, rubble, flagPole, barrel }
 const TAU = Math.PI * 2, C = BUILDINGS, FRONT = Math.PI / 2;
 const polar = (r, a, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
 
+/** The far level of a whole camp piece: the near one made small, in closed shapes only, so from 150 m nothing gapes or floats. */
+const FAR = { sides: 10, tent: 1.12 }; // round things' sides; tents are a little bigger than life this far off, still inside their circle
+/** A dark quad or triangle facing +z: corners (±w0/2, y0, z0) and (±w1/2, y1, z1). */
+const panel = (p, slot, w0, y0, z0, w1, y1, z1, k = 1) => p.sheet(slot, (u, v) => [(u - 0.5) * (w0 + (w1 - w0) * v), y0 + (y1 - y0) * v, z0 + (z1 - z0) * v], { nu: 1, nv: 1, one: true, vary: 1 - k });
+
+function farYurt(p) {
+  const R = 3.55, H = 2.2, TOP = H + 1.62, seg = FAR.sides, flat = Math.cos(Math.PI / seg);
+  p.step(STEP.base); p.drum('hide', 0, -C.deep, 0, [[R, 0], [R, C.deep + H - 0.1]], { seg, k: [0.6, 0.92] });
+  p.step(STEP.walls); p.drum('hide', 0, H - 0.17, 0, [[R - 0.06, 0], [0, 0]], { seg, k: 0.55 });
+  p.step(STEP.roof); p.drum('hide', 0, 0, 0, [[R + 0.3, H - 0.12], [R * 0.72, H + 0.96], [0.8, TOP]], { seg, k: [0.84, 1, 0.95] });
+  p.step(STEP.trim); p.drum('cloth', 0, 0, 0, [[R + 0.09, 1.5], [R + 0.09, 2.0]], { seg });
+  p.drum('wood', 0, TOP + 0.02, 0, [[0.87, 0], [0.02, 0.34]], { seg: 6, k: 0.75 }); // the crown
+  const z = (R + 0.09) * flat;
+  panel(p, 'void', 1.85, 0, z + 0.05, 1.85, 2.04, z + 0.05); panel(p, 'flag', 1.15, 0.12, z + 0.09, 1.15, 1.95, z + 0.09); // a dark door frame round the curtain
+  return { door: [0, 0, R + 0.6], smoke: [0, TOP + 0.7, 0], flag: flagPole(p, -2.6, 0, -2.75, 6.7, { size: 1.25 }) };
+}
+
 export function yurt(p, { damage }) {
+  if (p.level > 1 && !damage) return farYurt(p);
   const R = 3.55, H = 2.2, far = p.level > 1, sides = far ? 8 : p.level ? 14 : 28, door = (a) => Math.abs(a - FRONT) < 0.36;
   // the roof: a gentle dome from the eave to the crown ring
   const prof = [[R + 0.3, H - 0.12], [R * 0.93, H + 0.42], [R * 0.72, H + 0.96], [R * 0.45, H + 1.38], [0.8, H + 1.62]], EAVE = H + 1.62;
@@ -23,14 +41,14 @@ export function yurt(p, { damage }) {
     p.drum('hide', 0, 0.15, 0, far ? [[R, 0], [R, h]] : [[R, 0], [R + 0.17, h * 0.5], [R, h]], { a0, a1, seg, k: far ? [k * 0.75, k] : [k * 0.7, k, k * 0.94] });
     if (damage > 1) p.drum('hide', 0, 0.15, 0, [[R - 0.08, h], [R - 0.08, 0]], { a0, a1, seg, k: 0.4 });
   };
-  if (damage < 2) { wall(0, TAU, H - 0.3, sides, 1); p.drum('hide', 0, H - 0.17, 0, [[R - 0.06, 0], [0, 0]], { seg: sides, k: 0.6 }); } // closed until the roof is on
+  if (damage < 2) { wall(0, TAU, H - 0.3, sides, 1); if (!far) p.drum('hide', 0, 0.15, 0, [[R - 0.1, H - 0.3], [R - 0.1, 0]], { seg: sides, k: 0.6 }); } // felt has an inside: until the roof is on you look down into it
   else for (let i = 0; i < (far ? 5 : 10); i++) { const n = far ? 5 : 10, a0 = i / n * TAU; wall(a0, a0 + TAU / n, between(p, 0.4, 1.9), far ? 2 : p.level ? 2 : 3, i % 3 ? 0.85 : 0.4); }
   if (damage < 2) {
     // the ropes round the wall, criss-crossed between two girth bands
     p.step(STEP.trim);
     p.drum('cloth', 0, 0, 0, far ? [[R + 0.08, 1.45], [R + 0.08, 1.85]] : [[wallAt(1.72) + 0.05, 1.72], [wallAt(2.02) + 0.05, 2.02]], { seg: sides });
     if (!far) {
-      p.drum('wood', 0, 0, 0, [[wallAt(0.55) + 0.05, 0.55], [wallAt(0.68) + 0.05, 0.68]], { seg: sides, k: 0.8 });
+      if (p.near) p.drum('wood', 0, 0, 0, [[wallAt(0.55) + 0.05, 0.55], [wallAt(0.68) + 0.05, 0.68]], { seg: sides, k: 0.8 });
       const n = p.level ? 6 : 14;
       for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const a = (i + 0.5) / n * TAU, span = TAU / n * 0.9; if (door(a - span / 2) || door(a + span / 2) || door(a)) continue;
         p.sheet('wood', (u, v) => { const y = 0.66 + u * 1.08, q = a + s * (u - 0.5) * span; return polar(wallAt(y) + 0.06, q + (v - 0.5) * 0.028, y); }, { nu: p.level ? 2 : 4, nv: 1, w: 1.6, h: 0.1, one: true, vary: 0.2 }); }
@@ -85,7 +103,32 @@ function guy(p, from, x, z) { beam(p, 'wood', from, [x, 0.14, z], 0.022, { k: 0.
 /** The rolled hem of a canvas, along a line of points. */
 const hem = (p, pts, r = 0.055, k = 0.82) => { for (let i = 1; i < pts.length; i++) beam(p, 'hide', pts[i - 1], pts[i], r, { k }); };
 
-export function tent(p, o) { return o.seed % 2 ? bell(p, o) : ridge(p, o); }
+export function tent(p, o) { return p.level > 1 && !o.damage ? (o.seed % 2 ? farBell(p) : farRidge(p)) : o.seed % 2 ? bell(p, o) : ridge(p, o); }
+
+function farRidge(p) {
+  const W = 1.45 * FAR.tent, D = between(p, 1.45, 1.65) * FAR.tent, H = between(p, 2.75, 3), E = 0.85;
+  p.step(STEP.base); // the two side walls, then the two ends, up from the ground
+  for (const s of [-1, 1]) p.sheet('hide', (u, v) => [s * W, -C.deep + v * (C.deep + E), (0.5 - u) * s * D * 2], { nu: 1, nv: 1, vary: 0.12 });
+  p.step(STEP.walls);
+  for (const s of [-1, 1]) { p.sheet('hide', (u, v) => [(u - 0.5) * s * W * 2, -C.deep + v * (C.deep + E), s * D], { nu: 1, nv: 1, vary: 0.05 }); p.sheet('hide', (u, v) => [(u - 0.5) * s * W * 2 * (1 - v * 0.99), E + v * (H - E), s * D], { nu: 1, nv: 1, vary: 0.05 }); }
+  p.step(STEP.roof);
+  for (const s of [-1, 1]) p.sheet('hide', (u, v) => [s * (W + 0.14) * (1 - v), E - 0.06 + v * (H + 0.02 - E), (0.5 - u) * s * (D + 0.05) * 2], { nu: 1, nv: 1, vary: s > 0 ? 0.02 : 0.1 });
+  p.step(STEP.trim);
+  panel(p, 'void', 1.35, 0, D + 0.07, 0.04, H * 0.76, D + 0.07); // the doorway
+  return { door: [0, 0, D + 0.3], smoke: undefined, flag: flagPole(p, 0, H - 0.08, -D + 0.08, 1.13, { size: 0.9 }) };
+}
+
+function farBell(p) {
+  const R = between(p, 1.75, 1.9) * FAR.tent, TOP = between(p, 3.2, 3.45), E = 0.9, seg = FAR.sides, flat = Math.cos(Math.PI / seg);
+  // walls and roof go up as one: a lid for the half built tent would cost triangles this level hasn't got, and an open ring would be a shell
+  p.step(STEP.walls); p.drum('hide', 0, -C.deep, 0, [[R, 0], [R, C.deep + E]], { seg, k: [0.6, 0.95] });
+  p.drum('hide', 0, 0, 0, [[R + 0.1, E], [0.04, TOP]], { seg, k: [0.88, 1] });
+  p.step(STEP.trim); p.drum('cloth', 0, 0, 0, [[R + 0.11, E - 0.18], [R + 0.11, E + 0.03]], { seg });
+  // the doorway: up the wall and on up the slope of the roof
+  const z = R * flat + 0.04, up = E + 1.05, za = (R + 0.1) * flat * (TOP - up) / (TOP - E) + 0.07, zb = (R + 0.1) * flat + 0.07;
+  panel(p, 'void', 1.0, 0, zb, 0.9, E, zb); panel(p, 'void', 0.9, E, zb, 0.04, up, za);
+  return { door: [0, 0, z + 0.4], smoke: undefined, flag: flagPole(p, 0, TOP - 0.1, 0, 0.75, { size: 0.9 }) };
+}
 
 /** A soldier's wall tent: short canvas walls, a sagging pitched roof on two poles and a ridge, the front flaps tied back. */
 function ridge(p, { damage }) {
@@ -139,8 +182,7 @@ function bell(p, { damage }) {
     p.step(STEP.walls);
     if (far) p.drum('hide', 0, 0.05, 0, [[R, 0], [R, E]], { seg: sides, k: [0.75, 1] });
     else p.sheet('hide', (u, v) => { const a = FRONT - GAP - u * (TAU - GAP * 2); return polar(R + (eave(a) - R) * v, a, 0.02 + v * (E - 0.02 + 0.06 * pull(a))); }, { nu: sides, nv: 1, w: TAU * R, h: E, vary: 0.16 });
-    p.drum('hide', 0, E - 0.02, 0, [[R - 0.08, 0], [0, 0]], { seg: far ? sides : 10, k: 0.6 });
-    p.step(STEP.roof);
+    p.step(STEP.roof); p.drum('hide', 0, E - 0.02, 0, [[R - 0.08, 0], [0, 0]], { seg: far ? sides : 10, k: 0.6 });
     if (far && !damage) p.drum('hide', 0, 0, 0, [[R + 0.1, E], [0.04, TOP]], { seg: sides, k: [0.9, 1] });
     else if (far) p.drum('hide', 0, 0, 0, [[R + 0.1, E], [0.04, TOP]], { a0: FRONT + 3.3, a1: FRONT + 2.2 + TAU, seg: 6, k: [0.5, 0.75] });
     else {
@@ -171,13 +213,14 @@ export function pavilion(p, { damage }) {
   const R = 2.75, H = 2.6, TOP = 5.1, far = p.level > 1, n = far ? 8 : 16, seg = far ? 1 : p.level ? 1 : 2, door = Math.floor(n / 4);
   p.step(STEP.base); p.drum('dark', 0, -C.deep, 0, far ? [[R + 0.15, 0], [R + 0.15, C.deep + 0.1], [0, C.deep + 0.1]] : [[R + 0.3, 0], [R + 0.3, C.deep + 0.1], [0, C.deep + 0.1]], { seg: n });
   p.step(STEP.frame); if (!far) { beam(p, 'wood', [0, 0, 0], [0, damage > 1 ? 2.5 : TOP, 0], 0.1); for (let i = 0; i < 8; i++) beam(p, 'wood', polar(R - 0.1, i / 8 * TAU, 0), polar(R - 0.1, i / 8 * TAU, damage > 1 ? between(p, 0.8, H) : H), 0.055); }
-  if (damage < 2) { p.step(STEP.walls); p.drum('hide', 0, H + 0.05, 0, [[R - 0.08, 0], [0, 0]], { seg: n, k: 0.6 }); } // closed until the roof is on
+  if (damage < 2) { p.step(far ? STEP.walls : STEP.roof); p.drum('hide', 0, H + 0.05, 0, [[R - 0.08, 0], [0, 0]], { seg: n, k: 0.6 }); } // closed under the roof; before it, near, you see in
   const stripe = (i) => (i % 2 ? 'cloth' : 'hide'), arc = (i) => ({ a0: i / n * TAU, a1: (i + 1) / n * TAU, seg });
   for (let i = 0; i < n; i++) {
     const h = damage > 1 ? between(p, 0.35, 1.7) : H, burnt = damage && (i % 5 === 1) ? 0.45 : 1;
     p.step(STEP.walls);
     if (i !== door || damage > 1) p.drum(stripe(i), 0, 0.08, 0, [[R, 0], [R - 0.05, h]], { ...arc(i), k: [0.75 * burnt, burnt] });
-    if (damage > 1) { p.drum(stripe(i), 0, 0.08, 0, [[R - 0.13, h], [R - 0.13, 0]], { ...arc(i), k: 0.4 }); continue; }
+    if (damage > 1 || !far && i !== door) p.drum(stripe(i), 0, 0.08, 0, [[R - 0.13, h], [R - 0.13, 0]], { ...arc(i), k: damage > 1 ? 0.4 : 0.6 }); // the canvas seen from inside
+    if (damage > 1) continue;
     p.step(STEP.roof);
     const roof = [[R + 0.45, H - 0.02], [R * 0.55, 3.45], [0.06, TOP]];
     if (damage === 1 && (i === 2 || i === 7)) {

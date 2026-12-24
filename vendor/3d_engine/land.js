@@ -171,8 +171,10 @@ export function createLand(grid, { sand = null, path = null, rock = null, seed =
   }
   for (const ch of chunks) writeIndex(ch);
 
-  /** Coarsest level block k allows at distance d. */
-  function levelAt(k, d) {
+  const far1 = new Float64Array(1);   // the distance levelAt looks at: handed over here and not as an argument, which would make garbage every frame
+  /** Coarsest level block k allows at distance far1[0]. */
+  function levelAt(k) {
+    const d = far1[0];
     for (let l = levels - 1; l > 0; l--) if (d >= C.minDist[l] && err[k * levels + l] <= d * C.error) return l;
     return 0;
   }
@@ -192,9 +194,9 @@ export function createLand(grid, { sand = null, path = null, rock = null, seed =
       const dx = Math.max(x - p.x, 0, p.x - x - wide), dy = Math.max(lows[k] - p.y, 0, p.y - highs[k]), dz = Math.max(z - p.z, 0, p.z - z - wide);
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       let l = level[k];
-      if (fresh) l = levelAt(k, d);
+      if (fresh) { far1[0] = d; l = levelAt(k); }
       else {
-        const near = levelAt(k, d * (1 - C.hysteresis)), far = levelAt(k, d * (1 + C.hysteresis));
+        far1[0] = d * (1 - C.hysteresis); const near = levelAt(k); far1[0] = d * (1 + C.hysteresis); const far = levelAt(k);
         if (l < near) l = near; else if (l > far) l = far;
       }
       if (l !== level[k]) { level[k] = l; touch(row, col); }
