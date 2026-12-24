@@ -110,6 +110,10 @@ One line per merge: time (ET) | lane | repo and PR | what.
 19:09 | EC | castle_wars #133 | every gate can take a gatehouse, so the great castle is always in reach
 19:36 | RN | castle_wars #136 | **Day landed: yes.** Full-build snapshot, public, reviewed (pass with nits), `check_day.py` OK. Siege kit not in it
 19:38 | RN | castle_wars #140 | lakes with soft shores and foam (in main, not in the snapshot)
+18:53 | SI | castle_wars #128 | stone keeps stand up to swords
+19:44 | SI | castle_wars #141 | attackers come round by the ramp instead of standing under the cliff
+19:40 | LA | 3D_engine #332 | light and shade on the land, lit rims, soft sand, damp waterline
+20:06 | SI | castle_wars #153 | first soldiers on firm ground; no more fights that never end
 19:43 | BE | 3D_engine #296, #308, #310, #315, #320 | BE1 to BE4: trebuchet, elephant, croc, ram, ladder, ballista, with their second round
 19:40 | LA | 3D_engine #332 | light and shade on the land, lit rims, soft sand, damp waterline
 19:49 | AR | 3D_engine #333 | soldiers up close: real faces, hands and falls (soldiers, riders and officers baked again)
