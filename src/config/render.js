@@ -83,7 +83,7 @@ export const PICTURE = {
 // Battle effects by the sim's event: dust and smoke are amounts, chips is what flies ('stone', 'wood' or 'earth') with a
 // power, size scales the puffs, up is metres over the ground.
 export const EFFECTS = {
-  engine: { arrow: { length: 1.35, shaft: 0.036, head: [0.07, 0.2], fletch: [0.11, 0.3] } }, // a little over life size, to be seen from a phone's distance
+  engine: {}, // anything here overrides the engine's own battle effects (BEAST_FX); its arrows are already sized for a phone
   events: {
     clash: { dust: 0.35, size: 0.55 }, death: { dust: 0.8, size: 0.8 }, trample: { dust: 1, size: 1 }, charge: { dust: 1.2, size: 1.1 },
     founded: { dust: 2.5, size: 2.2 }, built: { dust: 1.6, size: 1.4 }, recruited: { dust: 0.6, size: 1 },
@@ -92,7 +92,7 @@ export const EFFECTS = {
     castle_fallen: { chips: 'stone', power: 4, dust: 4, smoke: 3.5, size: 3, up: 2.5 }, enemy_castle: { dust: 2.5, size: 2.2 },
     stone_land: { chips: 'earth', power: 2.2, dust: 2, size: 1.6 }, stone_throw: { dust: 0.8, size: 1 }, cart_lost: { chips: 'wood', power: 1.5, dust: 1, size: 1.2 }, lost: { chips: 'wood', power: 4, dust: 4, smoke: 3, size: 2.6, up: 2 },
   },
-  stone: 0.62, trail: 1.3, trailsPerS: 26, // metres; puffs behind each flying stone, per second
+  stone: 0.7, trail: 1.3, trailsPerS: 26, // metres; puffs behind each flying stone, per second
   feet: { everyS: 0.12, tries: 5, fromSpeed: 2.2, size: 0.5, amount: 0.25 }, // dust from running feet and hooves
 };
 
