@@ -7,6 +7,7 @@ import { COUNTRY, LAND_LOOK } from '../config/render.js';
 import { KIND } from '../config/map.js';
 import { beyondMaterial, createBeyond, groundMarks } from './ground_marks.js';
 import { createMoats } from './moats.js';
+import { fillWoods } from './woods_fill.js';
 import { createShoreWater } from '../../vendor/3d_engine/shore_water.js';
 import { createRipples } from './land.js';
 import { gridSize, waterLevelOf } from './land_mesh.js';
@@ -34,6 +35,7 @@ export function createWoods(map) {
     const x = T.x[i], z = T.z[i], pick = (Math.abs(Math.sin(x * 12.9898 + z * 78.233)) * 43758.5453) % 1;
     list.push({ x, y: map.height(x, z) - C.sink, z, kind: T.kind[i] === 1 ? 'pine' : pick < C.tall ? 'tall' : pick < C.tall + C.bush ? 'bush' : 'round', s: T.s[i] * C.scale, ry: pick * 97, ...groundUnder(map, x, z) });
   }
+  if (T.n) list.push(...fillWoods(map, list)); // the picture's own: the rules never see these
   const woods = createToyTrees(list, { seed: map.seed ?? 1 }), level = waterLevelOf(map, LAND_LOOK), stones = createDressing(scatterDressing(map, { waterLevel: level, seed: map.seed ?? 1, isWater: map.isWater }), { seed: map.seed ?? 1 }), ids = list.map((_, i) => i), near = new Float32Array(C.near * 3); let cleared = '';
   woods.group.add(stones.group); near.count = 0; let time = 0; const eye = { x: 0, z: 0, r: C.focus };
   return {
