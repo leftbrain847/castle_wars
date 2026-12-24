@@ -6,7 +6,7 @@ import { createArmies } from '../src/render/armies.js';
 import { MACHINES } from '../src/config/render.js';
 import { KIND_BY_ID } from '../src/config/battle.js';
 import { ACT } from '../src/sim/state.js';
-const at = '../vendor/3d_engine/kits/castle/soldiers/', load = (p) => { const u = new URL(at + p, import.meta.url), bin = readFileSync(new URL(u.href.replace('.json', '.bin'))); return [JSON.parse(readFileSync(u, 'utf8')), new Uint8Array(bin)]; };
+const at = '../vendor/3d_engine/kits/castle/soldiers/', load = (p) => { const u = new URL(at + p, import.meta.url), bin = readFileSync(new URL(u.href.replace('.json', '.bin'))); return [JSON.parse(readFileSync(u, 'utf8')), new Uint8Array(bin).buffer]; };
 
 test('every kind of unit is drawn by an army or listed as a machine, once', () => {
   const files = { foot: load('assets/army.json'), riders: load('cavalry/assets/cavalry.json'), people: load('people/assets/people.json') }, slots = KIND_BY_ID.length, F = () => new Float32Array(slots), zero = { kind: [], n: 0 };
