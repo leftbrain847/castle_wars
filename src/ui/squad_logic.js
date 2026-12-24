@@ -43,6 +43,14 @@ export function pickPin(pins, x, y, reach) {
   return best;
 }
 
+/** Orders for the whole army to march with the carts: flags just short of the new site, on the side they come from. */
+export function escortOrders(state, from, x, z, short = UI.grow.escort) {
+  const own = state.squads.filter((q) => q.side === 0 && q.n > 0), d = Math.hypot(x - from.x, z - from.z) || 1, k = Math.max(0, d - short) / d;
+  let tx = from.x + (x - from.x) * k, tz = from.z + (z - from.z) * k;
+  if (state.map.isWater(tx, tz) || state.map.slope(tx, tz) > UI.grow.escortSlope) { tx = x; tz = z; } // the site itself is always good ground
+  return spreadFlags(own, tx, tz).map((f) => ({ type: 'flag', squad: f.squad, x: f.x, z: f.z, order: 'march' }));
+}
+
 /** One flag each, side by side across the way they are going, in the order they already stand, so paths don't cross. */
 export function spreadFlags(squads, x, z, gap = C.allGap) {
   if (!squads.length) return [];

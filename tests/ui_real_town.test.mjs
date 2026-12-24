@@ -8,7 +8,7 @@ import { ICONS } from '../src/ui/icons.js';
 import { armyLine, attackLine, cancelOrder, foesOut, jobInfo, playerCastle, sheetRows } from '../src/ui/build_logic.js';
 import { castleSites, makeMap, siteReport } from '../src/map/index.js';
 import { bestOf, siteRows, siteSearch } from '../src/ui/site_words.js';
-import { cardNames } from '../src/ui/squad_logic.js';
+import { cardNames, escortOrders } from '../src/ui/squad_logic.js';
 import { rules } from '../src/rules.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { reason } from '../src/ui/words.js';
@@ -151,4 +151,16 @@ test('the Army tab shows the real town\'s ceiling, and stops where the town stop
   assert.equal(armyLine(s, rules), `${squads} of ${limit} squads. More people, more squads.`);
   while (rules.armySize(s, c).squads < rules.armySize(s, c).limit) addSquad(s, { side: 0, kind: 'spear', x: 5, z: 40 });
   assert.match(armyLine(s, rules), /No room for more\. More people/);
+});
+test('the army marches with the carts and ends up at the new camp', () => {
+  const map = makeMap(1), s = newGame({ seed: 1, systems: { makeMap: () => map } }), search = siteSearch(map, siteReport);
+  while (!search.step());
+  const [home, ...rest] = search.best;
+  step(s, 0.1, [{ type: 'found', x: home.x, z: home.z }]); s.sides[0].xp = 400; s.director.nextAt = 1e6;
+  const c = playerCastle(s), to = rest.map((b) => ({ ...b, r: town.moveReport(s, c.id, b.x, b.z) })).filter((b) => b.r.ok).sort((a, b) => a.r.seconds - b.r.seconds)[0];
+  const orders = escortOrders(s, c, to.x, to.z), own = s.squads.filter((q) => q.side === 0);
+  assert.equal(orders.length, own.length);
+  const seen = run(s, Math.ceil(to.r.seconds) + 60, [{ type: 'move', castle: c.id, x: to.x, z: to.z }, ...orders]);
+  assert.ok(!seen.some((e) => e.type === 'refused' && !e.order?.side));
+  for (const q of own) assert.ok(Math.hypot(q.x - to.x, q.z - to.z) < 70, `squad ${q.id} is ${Math.hypot(q.x - to.x, q.z - to.z).toFixed(0)} m away`);
 });
