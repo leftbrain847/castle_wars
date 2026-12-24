@@ -1,6 +1,7 @@
 // Drawing the next ring outward. The old ring stays as an inner wall.
 import { BUILDINGS, CROWD, EXPAND, TOWN } from '../config/town.js';
 import { measureGround } from './crowd.js';
+import { goodGround } from './place.js';
 import { buildable, dist, emit, makeRing, no, ok, outerRing, pay, ringLength, sideOf } from './util.js';
 
 const TAU = Math.PI * 2;
@@ -57,9 +58,13 @@ function gateGround(map, castle, r, angle) {
 // The wanted direction, or the nearest one to it with good ground.
 export function goodGate(map, castle, r, wanted) {
   const turn = (EXPAND.gateTurn * Math.PI) / 180;
-  for (let k = 0; k * turn <= Math.PI; k++) {
-    for (const angle of [wanted + k * turn, wanted - k * turn]) {
-      if (gateGround(map, castle, r, angle)) return angle;
+  const fits = (angle) => goodGround(map, castle.x + Math.sin(angle) * r, castle.z + Math.cos(angle) * r, BUILDINGS.gatehouse.r);
+  for (const roomy of [true, false]) { // a place with room for a gatehouse too, if there is one
+    for (let k = 0; k * turn <= Math.PI; k++) {
+      if (roomy && k * turn > EXPAND.gateSwing) break;
+      for (const angle of [wanted + k * turn, wanted - k * turn]) {
+        if (gateGround(map, castle, r, angle) && (!roomy || fits(angle))) return angle;
+      }
     }
   }
   return wanted;

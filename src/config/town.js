@@ -74,7 +74,7 @@ export const TOWN = {
   gap: 1.0,            // clear ground between two footprints (wider than a person)
   lane: 3,             // clear way from each gate toward the middle
   square: 5,           // lanes stop this far from the middle
-  gateApron: 4.8,      // ground kept free round each gate, for a gatehouse
+  gateApron: 5,        // ground kept free round each gate: a gatehouse (4) and the gap (1)
   towerGap: 3,         // between two towers on a wall
   towerGateClear: 4,   // a wall tower stays this far along the wall from a gate
   spotStep: 0.4,       // how finely the town looks for a free spot,
@@ -155,6 +155,7 @@ export const EXPAND = {
   minFlat: 0.35,       // share of the new ground that must be usable
   suggestStep: 10,     // the first step out; wider towns are offered wider ones, so big buildings fit between the walls
   suggestShare: 0.5,  // later steps as a share of the ring they start from
+  gateSwing: 0.7,      // radians a gate may turn from where it was wanted to find room for a gatehouse
   innerGate: 1.5,      // clear ground wanted beside a gate cut through an older wall
   secondGateAt: 30,    // a ring this wide gets a second gate
   gateTurn: 5,         // degrees a gate is nudged at a time to get off water or a cliff

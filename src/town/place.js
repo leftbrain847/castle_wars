@@ -4,7 +4,7 @@ import { TAU, angleDiff, around, buildable, dist, headingTo, no, ok, outerRing, 
 
 const onGround = (map, x, z) => map.inside?.(x, z) !== false && buildable(map, x, z);
 
-function goodGround(map, x, z, r) {
+export function goodGround(map, x, z, r) {
   if (!onGround(map, x, z)) return false;
   for (let k = 0; k < 8; k++) {
     if (!onGround(map, x + Math.sin(k * TAU / 8) * r, z + Math.cos(k * TAU / 8) * r)) return false;
@@ -102,6 +102,8 @@ function fault(state, castle, def, p) {
   if (def.spot === 'inside') why = insideFault(castle, def, p.x, p.z);
   else if (def.spot === 'ring') why = ringFault(castle, def, p.x, p.z);
   else if (overlaps(castle, def, p.x, p.z)) why = 'overlap';
+  // A gate already stands there, so its gatehouse can: a corner over rough ground must not rule out a great castle.
+  if (def.spot === 'gate') return why || (onGround(state.map, p.x, p.z) ? null : 'bad_ground');
   return why || (goodGround(state.map, p.x, p.z, def.r) ? null : 'bad_ground');
 }
 

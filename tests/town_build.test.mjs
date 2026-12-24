@@ -151,3 +151,14 @@ test('the town leaves a walkway round what it places and keeps the yurt door cle
     assert.ok(spot.z < 0 || Math.abs(spot.x) >= BUILDINGS.barracks.r + TOWN.forecourt.half - 1e-9, `in front of the door at ${spot.x}, ${spot.z}`);
   }
 });
+test('a gate on tight ground still takes a gatehouse, so a great castle is never out of reach', () => {
+  // dry only in a lane three metres wide under the gate, whichever way it is turned
+  const s = townGame({ xp: 9000, map: fakeMap({ slope: (x, z) => (Math.abs(x) > 1.5 && Math.hypot(x, z) > 13 ? 2 : 0) }) });
+  const c = s.castles[0];
+  Object.assign(c.rings[0], { wall: 'stone' });
+  const got = townOrder(s, { type: 'build', kind: 'gatehouse', placed: false });
+  assert.equal(got.ok, true, got.reason);
+});
+test('ground kept free round a gate is enough for a gatehouse', () => {
+  assert.ok(TOWN.gateApron >= BUILDINGS.gatehouse.r + TOWN.gap);
+});
