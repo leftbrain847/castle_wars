@@ -6,6 +6,7 @@ import { CASTLES as C, ENEMY } from '../config/enemy.js';
 import { between, pick, random, weighted } from './rng.js';
 import { freeSpot, rallySpot, reach } from './ground.js';
 import { enemySites } from '../map/index.js';
+import { placesLeft } from './waves.js';
 
 const TAU = Math.PI * 2;
 
@@ -118,12 +119,14 @@ function arrived(state, fort) {
 
 function chooseSite(state, player, fort) {
   const { map } = state;
+  // Never in the middle of the player's men, wherever they happen to stand.
+  const free = (s) => state.squads.every((q) => q.side !== 0 || q.n === 0 || dist(q, s) >= C.site.fromSquads);
   const standing = mine(state);
-  const fits = (s) => inBand(map, player, s) && standing.every((c) => dist(c, s) >= C.site.apart) &&
+  const fits = (s) => free(s) && inBand(map, player, s) && standing.every((c) => dist(c, s) >= C.site.apart) &&
     fort.bad.every((b) => dist(b, s) >= C.site.forgetNear);
   // The real map knows its own good ground, in order of merit; a bare test map may list spots or none.
   let found = map.features
-    ? enemySites(map, player, mine(state)).filter((s) => fort.bad.every((b) => dist(b, s) >= C.site.forgetNear)).slice(0, C.site.choice)
+    ? enemySites(map, player, mine(state)).filter((s) => free(s) && fort.bad.every((b) => dist(b, s) >= C.site.forgetNear)).slice(0, C.site.choice)
     : (map.enemySites ?? []).filter((s) => fits(s) && walkable(map, player, s));
   if (!found.length && !map.features) found = sample(map, fort, reach(map, player).cells.filter(fits));
   if (!found.length) return null;
@@ -175,7 +178,7 @@ function adopt(state, fort, side, r, orders) {
 
 function garrison(state, side, castle, r, purse, orders) {
   const G = C.garrison, W = ENEMY.waves;
-  if (r.squads.length >= G.squads || state.t < r.hireAt) return false;
+  if (r.squads.length >= G.squads || state.t < r.hireAt || placesLeft(state, side) <= orders.filter((o) => o.type === 'recruit').length) return false;
   if (state.squads.filter((s) => s.side !== 0).length >= W.squadsAlive) return false;
   const kinds = G.kinds.filter((kind) => side.unlocked.has(kind));
   const kind = kinds[r.hired % kinds.length];

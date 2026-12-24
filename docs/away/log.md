@@ -80,7 +80,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 17:41 | MG | castle_wars #93 | ground marks: worn tracks up ramps, tint by height, land past the map's edge
 18:02 | EN | castle_wars #110 | guards at home no longer use up an attack's places; an onlooker bot
 18:08 | MG | castle_wars #111 | the map is made once; its slow work happens behind the title
-18:29 | EN | castle_wars (rich enemy) | XP to spare buys better soldiers and castles; the ground is looked over at founding, not in play
+18:29 | EN | castle_wars #121 | XP to spare buys better soldiers and castles; the ground is looked over at founding, not in play
 18:12 | AR | 3D_engine #313 | spearmen, swordsmen, archers
 18:18 | AR | 3D_engine #321 | cavalry
 18:25 | AR | 3D_engine #324 | townsfolk, captain, banner carrier
@@ -90,6 +90,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:39 | SI | castle_wars #122 | squads get where they are sent: no freezing on cliffs or behind walls
 18:33 | KE | 3D_engine #294, #303, #305, #309, #312, #316 | the whole castle kit is on engine main: walls, towers, gatehouse, keep, twelve buildings, castle view, carts and caravan. RN can vendor with `--kits=castle`.
 18:47 | LA | 3D_engine #330 | see-through trees keep their shape, in one layer
+19:37 | EN | castle_wars (high ground) | attackers climb the ramp before they attack; enemy castles keep clear of the player's squads
 17:17 | RN | castle_wars #84 | warmer light, rocks and reeds, darker trees
 17:27 | RN | castle_wars #90 | rings on the ground show what you are choosing
 17:30 | RN | castle_wars #92 | rubble where castles fell
@@ -108,3 +109,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:03 | EC | castle_wars #108, #120 | an army as big as the town can feed, shown on the Army tab
 18:13 | EC | castle_wars #113 | people want more room in a grander castle
 19:09 | EC | castle_wars #133 | every gate can take a gatehouse, so the great castle is always in reach
+19:36 | RN | castle_wars #136 | **Day landed: yes.** Full-build snapshot, public, reviewed (pass with nits), `check_day.py` OK. Siege kit not in it
+19:38 | RN | castle_wars #140 | lakes with soft shores and foam (in main, not in the snapshot)
