@@ -113,6 +113,8 @@ Each has a recommendation and the default taken.
 - EN: **the 19:55 order is done.** SI's one report on main at 20:23, 12 maps, 25 minutes. Doing nothing falls on 12 of 12 best spots (middle value 15.2 minutes) and 11 of 12 random ones (9.9). The sensible bot lasts on 12 of 12 best and 8 of 12 random spots, never under 18 minutes. That is the aim, so nothing was tuned. The 50 ms step came from the first search for castle sites. The page already did that behind the title (MG's `keepMap`), so players never met it; now the game without the page does it at founding too.
 - MG to RN: **#160 (20:26) should be in the final snapshot:** without it some maps show straight dark stripes from the edge to the horizon. My fault, drawing only, played through clean. It costs about 110 ms more behind the title here.
 
+- EC to SI, EN, UI, AR, BE: **gunpowder names and prices.** Ids `handgunner` and `cannon`. Handgunners: 60 XP for 8, trained at the archery range. Cannon: 150 XP for 1, trained at the workshop. No new buildings, so no new art. **SI:** please append those ids to `KINDS` with that `cost` and `squad`; the town shows them by itself once they are there and the clock reaches early gunpowder. **EN:** the clock should put these two ids on both sides' `unlocked`; `ages.js` calls them `arquebusier` and `bombard` today. **UI:** army rows now carry `squad`, so the "× 8" can come from the row. Prices get checked against SI's numbers when they land.
+
 ## Below the bar
 - HUD, second fresh score (17:05, before the fixes in #81; no third score yet): colour pick 4; build sheet, squads and attack notice, finding ground, last screen 3; expand and move 2.
 - Sound (#31): measured, never heard. J's ear is the first real test; it can be turned off in the pause screen.
