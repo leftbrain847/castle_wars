@@ -104,3 +104,5 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:26 | UI | castle_wars #118 | the ceiling reads the town's count; the build ring fits the screen
 19:01 | UI | castle_wars #130 | the army marches with the carts
 19:28 | UI | castle_wars #138 | a long row of squads no longer widens the HUD
+19:36 | RN | castle_wars #136 | **Day landed: yes.** Full-build snapshot, public, reviewed (pass with nits), `check_day.py` OK. Siege kit not in it
+19:38 | RN | castle_wars #140 | lakes with soft shores and foam (in main, not in the snapshot)
