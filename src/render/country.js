@@ -5,7 +5,7 @@ import { createToyTrees, groundUnder } from '../../vendor/3d_engine/toy_trees.js
 import { createDressing, scatterDressing } from '../../vendor/3d_engine/land_dressing.js';
 import { COUNTRY, LAND_LOOK } from '../config/render.js';
 import { KIND } from '../config/map.js';
-import { createBeyond, groundMarks } from './ground_marks.js';
+import { beyondMaterial, createBeyond, groundMarks } from './ground_marks.js';
 import { createMoats } from './moats.js';
 import { createShoreWater } from '../../vendor/3d_engine/shore_water.js';
 import { createRipples } from './land.js';
@@ -15,7 +15,7 @@ export function createCountry(map) {
   const n = gridSize(map), sand = new Float32Array(n * n), rock = new Float32Array(n * n), of = COUNTRY.kinds;
   const paint = () => { for (let k = 0; k < n * n; k++) { const q = map.kinds[k]; sand[k] = q === KIND.sand ? of.sand : q === KIND.shore ? of.shore : q === KIND.bed ? of.bed : 0; rock[k] = q === KIND.rock ? of.rock : 0; } }; paint();
   const drawn = map.h.slice(); // what is drawn: moats are dug here, never in the map the rules use
-  const marks = groundMarks(map), land = engineLand({ n, cell: map.cell, size: map.size, h: drawn }, { sand, rock, path: marks.path, seed: map.seed ?? 1, config: { ...marks.tint, waterLevel: waterLevelOf(map, LAND_LOOK), ...COUNTRY.land, colors: { ...marks.tint?.colors, ...COUNTRY.land.colors } } }), lakes = () => (map.features?.lakes ?? []).map(({ x, z }) => ({ kind: 'lake', level: waterLevelOf(map, LAND_LOOK), x, z })), water = createShoreWater({ n, cell: map.cell, size: map.size, h: map.h }, lakes(), { seed: map.seed ?? 1 }), ripples = createRipples(), beyond = createBeyond(map, land.material);
+  const marks = groundMarks(map), land = engineLand({ n, cell: map.cell, size: map.size, h: drawn }, { sand, rock, path: marks.path, seed: map.seed ?? 1, config: { ...marks.tint, waterLevel: waterLevelOf(map, LAND_LOOK), ...COUNTRY.land, colors: { ...marks.tint?.colors, ...COUNTRY.land.colors } } }), lakes = () => (map.features?.lakes ?? []).map(({ x, z }) => ({ kind: 'lake', level: waterLevelOf(map, LAND_LOOK), x, z })), water = createShoreWater({ n, cell: map.cell, size: map.size, h: map.h }, lakes(), { seed: map.seed ?? 1 }), ripples = createRipples(), far = beyondMaterial(map, land.material), beyond = createBeyond(map, far.material);
   land.group.add(water.group, beyond.mesh);
   const span = (b) => [b.x0, b.z0, b.x1, b.z1].map((v, i) => Math.max(0, Math.min(n - 1, (i < 2 ? Math.floor : Math.ceil)((v + map.size / 2) / map.cell))));
   const moats = createMoats({ map, waterMaterial: ripples.material, ground: { h: drawn, redraw: (box) => land.setHeights(box), reset(box) { const [i0, j0, i1, j1] = span(box); for (let j = j0; j <= j1; j++) drawn.set(map.h.subarray(j * n + i0, j * n + i1 + 1), j * n + i0); } } });
@@ -24,7 +24,7 @@ export function createCountry(map) {
     moats, group: land.group,
     update(camera, seconds) { land.update(camera); water.update(seconds); ripples.update(seconds); },
     rebuild(x0, z0, x1, z1) { paint(); const r = { x0, z0, x1, z1 }; const [i0, j0, i1, j1] = span(r); for (let j = j0; j <= j1; j++) drawn.set(map.h.subarray(j * n + i0, j * n + i1 + 1), j * n + i0); land.setHeights(r); land.setKinds(r); water.setHeights(); water.setBodies(lakes()); moats.again(); },
-    dispose() { moats.dispose(); beyond.dispose(); water.dispose(); ripples.dispose(); land.dispose(); },
+    dispose() { moats.dispose(); beyond.dispose(); far.dispose(); water.dispose(); ripples.dispose(); land.dispose(); },
   };
 }
 
