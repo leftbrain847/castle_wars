@@ -74,11 +74,17 @@ function found(state, side, order) {
   const made = state.systems.townOrder ? askTown(state, side, order) : campHere(state, side, order);
   if (!made.ok) return refuse(state, order, made.reason);
   if (!side.isPlayer) return;
+  const castle = state.castles.find((c) => c.id === side.castleId);
   for (const { kind, count, angle } of START_SQUADS) {
-    let sx = x + Math.sin(angle) * (CAMP_RADIUS + START_DIST);
-    let sz = z + Math.cos(angle) * (CAMP_RADIUS + START_DIST);
-    if (!onMap(map, sx, sz) || map.isWater(sx, sz)) [sx, sz] = [x, z];
-    addSquad(state, { side: side.id, kind, count, x: sx, z: sz, h: angle });
+    const at = {
+      x: x + Math.sin(angle) * (CAMP_RADIUS + START_DIST),
+      z: z + Math.cos(angle) * (CAMP_RADIUS + START_DIST),
+      h: angle,
+    };
+    // the nearest ground to that where they can stand; beside the yurt if there is none
+    const place = musterPlace(state, castle, KINDS[kind].id, count, at);
+    const dry = onMap(map, place.x, place.z) && !map.isWater(place.x, place.z);
+    addSquad(state, { side: side.id, kind, count, x: dry ? place.x : x, z: dry ? place.z : z, h: place.h });
   }
   state.status = 'play';
 }

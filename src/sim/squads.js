@@ -183,26 +183,46 @@ function guards(state, squad, foe, slack) {
 
 const busy = [];
 const near = [];
+const blows = [];
 
 /** Which squads have someone moving, striking or being struck, and how many are near their marker? */
 function lookOver(state) {
   const u = state.units;
-  for (let k = 0; k < state.squads.length; k++) { busy[k] = false; near[k] = 0; }
+  for (let k = 0; k < state.squads.length; k++) { busy[k] = false; near[k] = 0; blows[k] = false; }
   for (let i = 0; i < u.n; i++) {
     const k = ctx.squadOf[i];
     if (k < 0 || u.hp[i] <= 0) continue;
     if (u.speed[i] > 0 || u.act[i] !== ACT.idle) busy[k] = true;
+    const act = u.act[i];
+    if (act !== ACT.idle && act !== ACT.walk && act !== ACT.run) blows[k] = true;
     const squad = state.squads[k];
     if (Math.hypot(u.x[i] - squad.x, u.z[i] - squad.z) <= SQUAD.lead) near[k]++;
   }
 }
 
+/** Running on the spot: for `stallS` seconds nobody has struck, shot or been hit, nor come nearer to the enemy. */
+function noNearer(state, squad, info, k, dt) {
+  const foe = info.foe < 0 ? null : state.squads[info.foe].id;
+  const { cx, cz } = info.foe < 0 ? info : ctx.info[info.foe];
+  const away = Math.hypot(cx - info.cx, cz - info.cz);
+  if (blows[k] || squad.stallFoe !== foe || away < squad.stallAt - SQUAD.progress) {
+    squad.stallFoe = foe;
+    squad.stallAt = away;
+    squad.stallS = 0;
+    return false;
+  }
+  squad.stallS = (squad.stallS ?? 0) + dt;
+  return squad.stallS >= SQUAD.stallS;
+}
+
 /** A fight nobody can get at is no fight: after a few idle seconds the squad goes on with its orders for a while. */
-function outOfReach(state, squad, k, dt) {
+function outOfReach(state, squad, info, k, dt) {
   if (squad.order === 'hold') return false; // it stands where it should already
   squad.idleS = squad.engaged && !busy[k] ? (squad.idleS ?? 0) + dt : 0;
-  if (squad.idleS >= SQUAD.futileS) {
+  const stalled = squad.engaged && noNearer(state, squad, info, k, dt);
+  if (squad.idleS >= SQUAD.futileS || stalled) {
     squad.idleS = 0;
+    squad.stallS = 0;
     squad.awayTill = state.t + SQUAD.turnAwayS;
   }
   // someone is getting at them after all: fight
@@ -374,7 +394,7 @@ export function updateSquads(state, dt) {
     const squad = squads[k];
     const info = ctx.info[k];
     if (!info.n) continue;
-    const engaged = !outOfReach(state, squad, k, dt) && isEngaged(state, squad, info) && canGetAt(state, squad, info);
+    const engaged = !outOfReach(state, squad, info, k, dt) && isEngaged(state, squad, info) && canGetAt(state, squad, info);
     const was = squad.engaged === true;
     squad.engaged = engaged;
     squad.siege = null;

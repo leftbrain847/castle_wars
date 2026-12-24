@@ -11,7 +11,7 @@
 // The fade: each tree eases its own amount on the CPU (a per-instance attribute); the crown and the wood inside it turn
 // see-through (keeping a darker rim), a tree close to the camera nearly vanishes down to its trunk, and the shadow stays
 // whole. It is real blending with depth written, drawn after the ground and the units and from far to
-// near, so there is no dither pattern. As a crown fades it also smooths to a plain egg or cone, so only one layer of it
+// near, so there is no dither pattern. A crown is drawn from the top band down, so only one layer of it
 // shows. The soft contact patch under a tree is part of the same draw, laid on the ground's slope.
 import * as THREE from 'three';
 
@@ -38,6 +38,8 @@ export const TOY_TREES = {
   maxNear: 24, minKeep: 0.4, // at least this share of a faded crown stays
   // a tree this close to the camera fades almost wholly: fully within `from` m (to the middle of its crown), not at all past `to`
   eye: { from: 14, to: 15.5, fade: 0.94 },
+  ghostCalm: 0, // how far its shape goes to a plain egg or cone
+  ghostFlat: 0.2, // how far a faded crown's shading flattens (0: all its lumps, 1: a plain egg)
   rim: 0.45, // how much of its outline a crown faded for a unit keeps (seen edge on)
   soft: 2.5, lean: 9, // fade edge width (m); how far in front of a unit (toward the camera) trees also fade
   fadeRate: 5, // per second
@@ -119,11 +121,12 @@ function topology(L) {
     const { seg, band } = L, top = v('crown', 0, 0, 0), rings = [];
     for (let b = 1; b < band; b++) rings.push(Array.from({ length: seg }, (_, s) => v('crown', 0, s / seg, b / band)));
     const bottom = v('crown', 0, 0, 1), last = rings[rings.length - 1];
-    for (let s = 0; s < seg; s++) {
-      const n = (s + 1) % seg;
-      index.push(top, rings[0][n], rings[0][s], bottom, last[s], last[n]);
-      for (let b = 0; b + 1 < rings.length; b++) index.push(rings[b][s], rings[b][n], rings[b + 1][n], rings[b][s], rings[b + 1][n], rings[b + 1][s]);
-    }
+    // from the top band down: seen from above, each tier hides what lies behind it before that is drawn, so one layer of a
+    // see-through crown shows with no extra pass
+    const next = (s) => (s + 1) % seg;
+    for (let s = 0; s < seg; s++) index.push(top, rings[0][next(s)], rings[0][s]);
+    for (let b = 0; b + 1 < rings.length; b++) for (let s = 0; s < seg; s++) index.push(rings[b][s], rings[b][next(s)], rings[b + 1][next(s)], rings[b][s], rings[b + 1][next(s)], rings[b + 1][s]);
+    for (let s = 0; s < seg; s++) index.push(bottom, last[s], last[next(s)]);
   }
   const tube = (part, i, sides, pieces) => {
     const rings = Array.from({ length: pieces + 1 }, (_, b) => Array.from({ length: sides }, (_, s) => v(part, i, s / sides, b / pieces)));
@@ -249,7 +252,7 @@ function leafTexture(px, seed) {
 }
 const VERT_HEAD = /* glsl */`
 uniform highp sampler2D uShape; uniform float uTime; uniform vec2 uSway;
-attribute vec4 aTree; // row (+ how far the ground bulges, as the fraction), faded share, ground slope x, z
+uniform float uGhostCalm; attribute vec4 aTree; // row (+ how far the ground bulges, as the fraction), faded share, ground slope x, z
 varying vec4 vTree; varying float vFade; varying vec2 vPatch; varying vec3 vGhost; // view-space normal
 `;
 
@@ -258,7 +261,7 @@ const VERT_MOVE = /* glsl */`
 int ttRow = int( aTree.x );
 vec4 ttP = texelFetch( uShape, ivec2( gl_VertexID, ttRow ), 0 );
 vec4 ttC = texelFetch( uShape, ivec2( gl_VertexID, ttRow + 2 ), 0 );
-float ttCalm = min( 1.0, aTree.y * 3.0 ); // a fading crown smooths out, so one layer of it shows
+float ttCalm = min( 1.0, aTree.y * 3.0 ) * uGhostCalm; // a fading crown smooths out part of the way, so few layers of it overlap
 vec3 transformed = mix( ttP.xyz, texelFetch( uShape, ivec2( gl_VertexID, ttRow + 3 ), 0 ).xyz, ttCalm );
 vec3 ttAt = instanceMatrix[ 3 ].xyz;
 if ( ttC.w > -0.5 ) { // bushes and root flares lean with the slope they stand on
@@ -283,9 +286,9 @@ export function patchToyTreeShader(shader, uniforms, depth = false) {
   }
   shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${VERT_HEAD}`)
     .replace('#include <beginnormal_vertex>', `vec3 objectNormal = texelFetch( uShape, ivec2( gl_VertexID, int( aTree.x ) + 1 ), 0 ).xyz;
-if ( aTree.y > 0.0 && texelFetch( uShape, ivec2( gl_VertexID, int( aTree.x ) + 2 ), 0 ).w > 0.5 ) { // and its shading flattens
+if ( aTree.y > 0.0 && texelFetch( uShape, ivec2( gl_VertexID, int( aTree.x ) + 2 ), 0 ).w > 0.5 ) { // and its shading flattens a little: the lumps still read on the smooth shape
   vec3 ttQ = texelFetch( uShape, ivec2( gl_VertexID, int( aTree.x ) + 3 ), 0 ).xyz;
-  objectNormal = normalize( mix( objectNormal, normalize( vec3( ttQ.x * 0.4, 1.0, ttQ.z * 0.4 ) ), min( 1.0, aTree.y * 3.0 ) * 0.7 ) );
+  objectNormal = normalize( mix( objectNormal, normalize( vec3( ttQ.x * 0.4, 1.0, ttQ.z * 0.4 ) ), min( 1.0, aTree.y * 3.0 ) * uGhostFlat ) );
 }`)
     .replace('#include <begin_vertex>', `${VERT_MOVE}
 vPatch = vec2( 0.0 );
@@ -311,7 +314,7 @@ if ( ttC.w < -0.5 ) { // the contact patch lies along the ground
 if ( ttC.w < -0.5 ) { // nearer in depth only, so small rises in the ground don't cut the patch
   mvPosition.xyz *= 1.0 - uBias / length( mvPosition.xyz );
   gl_Position = projectionMatrix * mvPosition;
-}`).replace('#include <common>', '#include <common>\nuniform float uBias; uniform vec4 uPatchEnd; uniform float uPatchFade; uniform float uDrift; uniform float uClump; uniform float uLeafScale; varying vec3 vLeaf; varying vec3 vLeafN;');
+}`).replace('#include <common>', '#include <common>\nuniform float uGhostFlat; uniform float uBias; uniform vec4 uPatchEnd; uniform float uPatchFade; uniform float uDrift; uniform float uClump; uniform float uLeafScale; varying vec3 vLeaf; varying vec3 vLeafN;');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\nuniform vec4 uPatch; uniform sampler2D uLeaf; uniform float uLeafDepth; varying vec3 vLeaf; varying vec3 vLeafN;\nuniform float uRim; varying vec4 vTree; varying float vFade; varying vec2 vPatch; varying vec3 vGhost;`)
     .replace('#include <color_fragment>', `#include <color_fragment>
@@ -394,12 +397,12 @@ export function createToyTrees(list = [], { seed = 1, config, cap = Math.max(204
   C.levels.forEach((L, l) => plans.forEach((p, i) => shapeInto(p, L, tops[l], data, width, (l * shapes + i) * 4, C, C.squat.share[l])));
   const texture = new THREE.DataTexture(data, width, rows, THREE.RGBAFormat, THREE.FloatType); texture.needsUpdate = true;
 
-  const uniforms = { uShape: { value: texture }, uTime: { value: 0 }, uSway: { value: new THREE.Vector2(C.sway, C.swaySpeed) }, uDrift: { value: C.drift }, uClump: { value: C.clumpDrift }, uRim: { value: C.rim }, uPatch: { value: new THREE.Vector4() }, uBias: { value: C.patch.bias }, uPatchEnd: { value: new THREE.Vector4(...C.patch.rough, ...C.patch.steep) }, uPatchFade: { value: C.patch.fade }, uLeaf: { value: leafTexture(C.leaf.px, seed) }, uLeafScale: { value: 1 / C.leaf.metres }, uLeafDepth: { value: C.leaf.depth } };
+  const uniforms = { uShape: { value: texture }, uTime: { value: 0 }, uSway: { value: new THREE.Vector2(C.sway, C.swaySpeed) }, uDrift: { value: C.drift }, uClump: { value: C.clumpDrift }, uRim: { value: C.rim }, uGhostFlat: { value: C.ghostFlat }, uGhostCalm: { value: C.ghostCalm }, uPatch: { value: new THREE.Vector4() }, uBias: { value: C.patch.bias }, uPatchEnd: { value: new THREE.Vector4(...C.patch.rough, ...C.patch.steep) }, uPatchFade: { value: C.patch.fade }, uLeaf: { value: leafTexture(C.leaf.px, seed) }, uLeafScale: { value: 1 / C.leaf.metres }, uLeafDepth: { value: C.leaf.depth } };
   const pc = new THREE.Color(C.patch.color); uniforms.uPatch.value.set(pc.r, pc.g, pc.b, C.patch.alpha);
   // Blended but kept in the opaque pass, after the ground and the units (renderOrder): see-through crowns and the soft
   // contact patch mix into what is already there.
   const material = new THREE.MeshStandardMaterial({ roughness: 0.94, metalness: 0, envMapIntensity: 0.55, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
-  material.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms); material.customProgramCacheKey = () => 'toy_trees_3';
+  material.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms); material.customProgramCacheKey = () => 'toy_trees_4';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = (s) => patchToyTreeShader(s, uniforms, true); depth.customProgramCacheKey = () => 'toy_trees_depth_2';
 

@@ -64,6 +64,7 @@ export const SQUAD = Object.freeze({
   engage: 14,
   engageByKind: Object.freeze({ archer: 50, cavalry: 22, worker: 0 }),
   futileS: 4,    // nobody in a fight moves or strikes for this long: the enemy is out of reach (behind a wall, say)
+  stallS: 8,    // or they run, but strike nobody and come no nearer for this long
   turnAwayS: 20, // then the squad follows its orders for this long, unless it lost a man in the last hurtS
   hurtS: 3,
   lookS: 0.5, lookStep: 1.5, // how often, and how finely, a squad checks the ground to its enemy

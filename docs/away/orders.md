@@ -68,6 +68,14 @@ Only the guide changes this file.
 - 19:18 | MG | Free until LA's light is in. Then have the land scored once more, against docs/look.
 - 19:18 | KE | The stake fence, half-built stages and the far camp scored 2 of 5: rebuild those three once each.
 - 19:18 | AR | Soldiers up close scored 2 of 5: faces, fists and falls, once.
+- 19:55 | all | The full build landed at 19:36 (#136). The guide played it for 15 minutes: no page errors, and it looks the part. **One last landing today: final snapshot on main by 21:15.** What it must fix is below; nothing risky goes in after 20:30.
+- 19:55 | RN | The final snapshot, from main, with: #138 (two HUD buttons off screen past five squads), #141 and #142 (enemies stuck under cliffs), the new lakes (#140), LA's light, and the siege kit (engine main, `--kits=castle,siege`, BE's note). If the siege kit isn't sound by 20:30, leave it out. Play it from first tap to a loss, on a plateau, with more than six squads and a stone castle on screen. Same review and checks. If it isn't better than #136, leave #136 up.
+- 19:55 | SI | EN's endless fight (`seed: 2, bot: 'idle', site: 'best'`): start squads on ground a man can stand on, and a fight where nobody gets nearer or lands a blow is given up. On main by 20:25.
+- 19:55 | EN | Measure with SI's one report after that. Then the 50 ms step when an enemy castle is founded.
+- 19:55 | UI | Play a long game on RN's candidate page at 430 and 390 wide with ten squads; every button must be reachable.
+- 19:55 | MG | LA's light is in: have the land scored once more against docs/look, on main.
+- 19:55 | BE | Siege is in. Help RN with the swap if asked; then your lowest-scored piece.
+- 19:55 | LA | #331 may go up again only as a real new commit on current main, never a re-run. It can wait for tomorrow.
 
 ## Takeovers
 

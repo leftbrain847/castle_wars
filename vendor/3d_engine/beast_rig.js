@@ -13,6 +13,7 @@
 // A kind is data plus two functions (kits hold them; nothing here knows what they are):
 //   { name, radius, joints: [{ name, parent, at: [x, y, z] }], acts: { idle: { seconds, loop, fade } }, anchors: { stone: { joint, at } },
 //     draw(pen, level),          // src/shape_pen.js; slot names are 'joint:tone'. And or instead, shapes: [near, middle, far] (src/beast_pack.js)
+//     shade: [near, middle]      // optional: baked soft shade for draw()'s corners, { n, data }
 //     prepare(),                 // optional: slow sums to do while loading
 //     pose(J, c) }               // c: { act, t (s), k (0..1 through it), speed, dist (m travelled), age (s), seed, vary }
 // Metres, y up, front at +z. All joints rest unturned; `at` is where a joint sits in the resting model.
@@ -57,7 +58,10 @@ export function beastShape(kind, level = 0) {
     const c = G.p.length / 3; for (let i = 0; i < c; i++) { o.bone[(v + i) * 4] = j; o.weight[(v + i) * 4] = 255; o.tone[v + i] = t; o.shade[v + i] = Math.round(255 * Math.min(1, G.c[i * 3])); }
     for (let i = 0; i < G.i.length; i++) o.index[e++] = G.i[i] + v; v += c;
   }
-  const baked = kind.shade?.[level]; if (baked) { if (baked.length !== n) throw new Error(`${kind.name}: baked shade is for another shape (level ${level})`); for (let i = 0; i < n; i++) o.shade[i] = o.shade[i] * baked[i] / 255; }
+  const baked = kind.shade?.[level]; if (baked) { // { n, data }: 4 bits a corner, made for exactly this shape
+    if (baked.n !== n) throw new Error(`${kind.name}: baked shade is for another shape (level ${level}); run its baker again`);
+    const q = atob(baked.data); for (let i = 0; i < n; i++) o.shade[i] = o.shade[i] * ((q.charCodeAt(i >> 1) >> (i % 2 ? 4 : 0)) & 15) / 15;
+  }
   return own ? joinShapes(own, o) : o;
 }
 /** Two shapes as one. */

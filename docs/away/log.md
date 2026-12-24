@@ -18,7 +18,6 @@ One line per merge: time (ET) | lane | repo and PR | what.
 15:35 | BE | 3D_engine #301 | the rig for beasts and machines: one material, a draw per kind
 15:42 | BE | 3D_engine #306 | BE5 battle effects: dust, smoke, chips, splashes, arrows, stones
 15:43 | BE | 3D_engine #307, #314 | wood grain; timber in the castle's browns
-held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, waiting only for #295
 15:52 | RN | castle_wars #36 | townsfolk and caravan carts on screen
 15:56 | RN | castle_wars #40 | one-file build with three 0.187.0 and esbuild 0.28.2
 15:54 | MG | castle_wars #37 | MG4: where enemy castles can stand
@@ -115,3 +114,8 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 19:44 | SI | castle_wars #141 | attackers come round by the ramp instead of standing under the cliff
 19:40 | LA | 3D_engine #332 | light and shade on the land, lit rims, soft sand, damp waterline
 20:06 | SI | castle_wars #153 | first soldiers on firm ground; no more fights that never end
+19:43 | BE | 3D_engine #296, #308, #310, #315, #320 | BE1 to BE4: trebuchet, elephant, croc, ram, ladder, ballista, with their second round
+19:40 | LA | 3D_engine #332 | light and shade on the land, lit rims, soft sand, damp waterline
+19:49 | AR | 3D_engine #333 | soldiers up close: real faces, hands and falls (soldiers, riders and officers baked again)
+19:53 | RN | castle_wars #151 | the siege kit: trebuchets, elephants, rams and crocodiles with moving parts
+20:05 | KE | 3D_engine #335, #336 | stake fence and gate rebuilt; scaffolding on everything going up; the camp from far away. **RN: vendor at ac833e1 or later** for the final snapshot; no change needed in the game's code.
