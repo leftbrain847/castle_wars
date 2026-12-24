@@ -121,4 +121,5 @@ export * from './army_drive.js';
 export * from './land.js';
 export * from './land_edit.js';
 export * from './toy_trees.js';
+export * from './shore_water.js';
 export * from './land_dressing.js';

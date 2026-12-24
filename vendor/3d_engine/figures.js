@@ -465,6 +465,8 @@ export const KIT_THREE = {
   Object3D: THREE.Object3D, BoxGeometry: THREE.BoxGeometry, TorusGeometry: THREE.TorusGeometry, CircleGeometry: THREE.CircleGeometry,
   LatheGeometry: THREE.LatheGeometry, ExtrudeGeometry: THREE.ExtrudeGeometry, Shape: THREE.Shape, Path: THREE.Path,
   AnimationClip: THREE.AnimationClip, AnimationMixer: THREE.AnimationMixer,
+  // the castle kit: one texture array, packed meshes, carts drawn many at once
+  DataArrayTexture: THREE.DataArrayTexture, LinearFilter: THREE.LinearFilter, LinearMipmapLinearFilter: THREE.LinearMipmapLinearFilter, Sphere: THREE.Sphere, InstancedMesh: THREE.InstancedMesh,
 };
 
 /** The toolkit an outfit's hooks get: three's classes (KIT_THREE), the atlas drawing helpers and the shell paint. */

@@ -2,22 +2,27 @@
 //   const pic = createPicture({ canvas, state, names }); pic.stepped(state)      after every sim step
 //   pic.draw(state, alpha, dt)      every frame, alpha 0..1 between the last two steps      pic.pick(px, py) -> { x, y, z } | null
 import * as THREE from 'three';
-import { LAND_LOOK, PLASTIC, SHADOW, UNITS_LOOK, FOLK, PICTURE } from '../config/render.js';
+import { LAND_LOOK, FOLK, PICTURE, UNITS_LOOK, PLASTIC, SHADOW, MACHINES } from '../config/render.js';
 import { VIEW } from '../config/view.js';
 import { createView, rayGround } from './view_math.js';
 import { createBlend } from './blend.js';
+import { createArmies } from './armies.js';
 import { createUnits } from './units.js';
-import { createFolk, FOLK_KINDS, FOLK_ACTS } from './folk.js';
+import { SOLDIER_DATA } from './soldier_files.js';
+import { createFolk } from './folk.js';
 import { createEffects } from './effects.js';
 import { createCountry, createWoods } from './country.js';
 import { waterLevelOf } from './land_mesh.js';
-import { createCastles } from './castles.js';
+import { createCastles } from './kit_castles.js';
 import { createRubble } from './rubble.js';
 import { createGroundRings } from './ground_rings.js';
 import { BUILDINGS } from '../config/town.js';
 import { createLight } from './light.js';
 
 const isPhone = () => { try { return matchMedia('(max-width: 940px)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent); } catch { return false; } };
+
+// drawn once behind the title and taken away, so the first castle finds its shaders ready
+const TENT = { castles: [{ id: -1, side: 0, x: 0, z: 0, rings: [], buildings: [{ id: 1, kind: 'tent', x: 0, z: 0, ry: 0, done: 1, hp: 60 }], town: { work: [] } }], units: { n: 0 } };
 
 /** Each piece is made by one entry, in order, so a loading screen can show progress and leave a frame between them. */
 export function pictureSteps({ canvas, state, names, from = null, phone = isPhone() }) {
@@ -34,13 +39,13 @@ export function pictureSteps({ canvas, state, names, from = null, phone = isPhon
     }],
     ['Raising the hills', () => { if (!same) add('land', createCountry(state.map)); }],
     ['Planting the forest', () => { if (!same) add('trees', createWoods(state.map)); P.trees.clear(state.castles); }],
-    ['Building walls', () => { add('castles', createCastles({ map: state.map, sides: state.sides })); P.castles.update(state); }],
+    ['Building walls', () => { add('castles', createCastles({ map: state.map, sides: state.sides })); P.castles.update(state.castles.length ? state : TENT); }],
     ['Painting soldiers', () => {
       P.blend = createBlend(state.units.x.length);
-      add('units', createUnits({ kindNames: names.kinds, actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK), moatWater: P.land.moats.waterAt }));
+      add('units', createArmies({ files: SOLDIER_DATA, kinds: names.kindList, acts: names.acts, blows: names.blows, sides: state.sides, slots: state.units.x.length, folkSlots: FOLK.cap }));
+      add('machines', createUnits({ kindNames: names.kindList.map((k) => (MACHINES.includes(k.name) ? k.name : 'none')), actNames: names.acts, sides: state.sides, C: UNITS_LOOK, plastic: PLASTIC, shadow: SHADOW, waterLevel: waterLevelOf(state.map, LAND_LOOK), moatWater: P.land.moats.waterAt }));
       add('rubble', createRubble({ map: state.map })); P.rubble.update(state.director?.ruins); add('rings', createGroundRings({ map: state.map, sides: state.sides })); add('effects', createEffects({ map: state.map, sides: state.sides })); P.blend.take(state.units);
       P.folk = createFolk(FOLK.cap); P.folkBlend = createBlend(FOLK.cap); P.folkBlend.take(P.folk.take(state));
-      add('folkUnits', createUnits({ kindNames: FOLK_KINDS, actNames: FOLK_ACTS, sides: state.sides, C: { ...UNITS_LOOK, cap: FOLK.cap }, plastic: PLASTIC, shadow: SHADOW }));
     }],
   ] };
 }
@@ -68,16 +73,18 @@ export function createPicture({ P, scene }) {
       t += dt; view.step(dt); place();
       P.blend.at(alpha, dt, out);
       P.land.update(camera, t); P.trees.update(focus, camera, dt, state.squads); P.light.update(focus, view.dist);
-      P.units.update(out, state.units.n, state.units, t, camera); P.folkBlend.at(alpha, dt, near); P.folkUnits.update(near, P.folk.slots.n, P.folk.slots, t, camera); P.effects.update(state.shots, alpha, dt, state.units);
-      if (first) { first = false; P.effects.prime(focus.x, focus.z); P.effects.update({ n: 1, kind: [1], side: [0], x: [focus.x], y: [focus.y], z: [focus.z], vx: [0], vy: [1], vz: [0] }, 0, 0.001, null); }
+      P.machines.update(out, state.units.n, state.units, t, camera); P.folkBlend.at(alpha, dt, near); P.units.draw(out, state.units.n, state.units, near, P.folk.slots, dt, camera, h * renderer.getPixelRatio());
+      P.castles.frame(camera, dt); P.effects.update(state.shots, alpha, dt, state.units);
+      if (first) { P.effects.prime(focus.x, focus.z); P.effects.update({ n: 1, kind: [1], side: [0], x: [focus.x], y: [focus.y], z: [focus.z], vx: [0], vy: [1], vz: [0] }, 0, 0.001, null); }
       P.rings.update(marks, state.squads, BUILDINGS, t);
       renderer.render(scene, camera);
+      if (first) { first = false; P.castles.update(state); } // the tent behind the title has done its work
     },
     pick: (px, py) => rayGround(px, py, w, h, P.map, {}, view),
 /** next: the state the following picture will show; the ground is kept when it is the same map. The renderer always is. */
     dispose(next) {
       const keep = next && next.map.seed === P.map.seed;
-      for (const k of ['castles', 'units', 'folkUnits', 'effects', 'rings', 'rubble', ...(keep ? [] : ['land', 'trees', 'light'])]) { P[k]?.dispose?.(); P[k]?.group?.removeFromParent(); }
+      for (const k of ['castles', 'units', 'machines', 'effects', 'rings', 'rubble', ...(keep ? [] : ['land', 'trees', 'light'])]) { P[k]?.dispose?.(); P[k]?.group?.removeFromParent(); }
     },
   };
 }

@@ -96,6 +96,7 @@ export const EFFECTS = {
   feet: { everyS: 0.12, tries: 5, fromSpeed: 2.2, size: 0.5, amount: 0.25 }, // dust from running feet and hooves
 };
 
+export const ARMIES = { scale: 1.25, tris: { foot: 130000, riders: 50000, people: 50000 } }; // the triangles each may use before the farthest get simpler
 // Rings on the ground. Metres; inner: how solid the soft inside is; beat: how fast a ring that waits for an answer pulses.
 export const RINGS = { points: 72, most: 24, width: 0.35, widthShare: 0.02, inner: 0.05, over: 0.12, siteR: 15, squadR: 1.6, perMan: 1.05, flagR: 1.8, lift: 0.55, beat: 4, bad: '#ff6a4d' };
 
@@ -104,3 +105,6 @@ export const RUBBLE = { ruins: 6, pieces: 120, size: [0.4, 1.6], stone: '#8d897e
 // Moats. around: points round the ring; calm: how far round (share) the water is evened out; under: metres from bank to
 // water; depth, lip: metres of ditch under and over the water line; across: [place from -1 to 1, how solid the water is].
 export const MOATS = { around: 120, calm: 0.05, under: 0.5, depth: 1.5, lip: 0.35, across: [[-1.02, 0], [-0.8, 0.72], [0, 0.92], [0.8, 0.72], [1.02, 0]], water: '#2c6f82', tile: 7, wood: '#8a6a48', bridge: 4, overlap: 1.1, up: 1.25 };
+
+// Drawn by units.js in their plain shapes until the engine's siege kit is in; everybody else is an engine army.
+export const MACHINES = ['trebuchet', 'elephant', 'ram', 'croc'];
