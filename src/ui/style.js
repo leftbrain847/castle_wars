@@ -143,6 +143,7 @@ export const CSS = `
  .cw-choose .cw-stage{grid-column:1;grid-row:1/5;height:100%;order:0}.cw-choose h1{align-self:end;margin-bottom:12px}
  .cw-choose>:not(.cw-stage){grid-column:2}
  .cw-site{left:auto;margin:0;width:330px;gap:9px;padding:12px 14px}
+ .cw-moving .cw-site{gap:5px;padding:9px 14px 10px}.cw-moving .cw-site p{line-height:1.25;font-size:14px}.cw-moving .cw-facts{gap:3px}.cw-ui.cw-moving .cw-top{right:calc(var(--r) + 342px)}
  .cw-fact{grid-template-columns:62px 1fr auto 40px;font-size:14px}.cw-ui .cw-row .cw-go,.cw-ui .cw-row .cw-soft{padding:0 12px;font-size:16px}
  .cw-top{right:calc(var(--r) + 340px)}
  .cw-grow{left:auto;margin:0;width:360px}
