@@ -1,4 +1,6 @@
 // Everything a player can see or feel in the HUD. Metres and seconds, CSS pixels for screen sizes.
+import { AGE_MINUTES } from './ages.js';
+
 export const UI = {
   // The plastics you can pick. `foe` is the army you face: chosen to stay apart for colour-blind players too (tested).
   colors: [
@@ -76,6 +78,8 @@ export const UI = {
     kinds: ['#8b9670', '#a8a284', '#cbb98c', '#8a857c', '#c0b38f', '#3f8299', '#6d7a5a'], water: '#3f8299',
     light: 0.09, // how strongly slopes are shaded
   },
+
+  ages: { on: `A new age every ${AGE_MINUTES} minutes: on`, off: 'New ages: off' }, // the switch on the colour screen
 
   speeds: [1, 2],
 
