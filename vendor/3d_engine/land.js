@@ -31,6 +31,10 @@ export const LAND = {
   anisotropy: 4,
   colors: { low: '#77806a', grass: '#8b9174', high: '#9a9a80', sand: '#c2b490', path: '#a99b80', rock: '#8f8a80' },
   highFrom: 7, highTo: 15,          // grass turns to the high tone between these heights (m)
+  relief: 2.7,                      // open ground is lit as if this much steeper, so gentle slopes read (1: as built)
+  lip: 0.32, foot: 0.26,            // how much lighter a slope's top edge is, and how much darker its foot
+  wetEdge: 0.34,                    // how dark the damp strip at the waterline is
+  sandSoft: 3,                      // painted sand fades out over this many cells
   envMap: 0.45, roughness: 0.95,
 };
 
@@ -52,7 +56,7 @@ export function createLand(grid, { sand = null, path = null, rock = null, seed =
   const kinds = { sand, path, rock };
 
   const tex = groundTextures(n, seed, C);
-  bakeGround(tex, grid, C, 0, 0, n - 1, n - 1); bakeKinds(tex, grid, kinds, 0, 0, n - 1, n - 1);
+  bakeGround(tex, grid, C, 0, 0, n - 1, n - 1); bakeKinds(tex, grid, kinds, 0, 0, n - 1, n - 1, C.sandSoft);
   const material = groundMaterial(tex, grid, C);
 
   const group = new THREE.Group(); group.name = 'land';
@@ -232,7 +236,7 @@ export function createLand(grid, { sand = null, path = null, rock = null, seed =
     bakeGround(tex, grid, C, e, f, g, k);
   }
   /** Call after changing sand, path or rock inside rect. (Painting sand under a cliff also needs setHeights.) */
-  function setKinds(rect) { const [a, b, c, d] = toCells(rect, 1); bakeKinds(tex, grid, kinds, a, b, c, d); }
+  function setKinds(rect) { const [a, b, c, d] = toCells(rect, 1 + C.sandSoft); bakeKinds(tex, grid, kinds, a, b, c, d, C.sandSoft); }
 
   function dispose() {
     group.removeFromParent();
