@@ -1,13 +1,25 @@
 // Turning XP into a squad, and keeping each side's unlock list true to its buildings.
-import { BUILDINGS, MUSTER, RECRUITS, TOWN, WALLS } from '../config/town.js';
+import { AGES } from '../config/ages.js';
+import { KINDS } from '../config/battle.js';
+import { BUILDINGS, LATER_RECRUITS, MUSTER, RECRUITS, TOWN, WALLS } from '../config/town.js';
 import { castleOf, finished, missing, no, ok, outerRing, pay, sideOf } from './util.js';
 import { crowding } from './crowd.js';
 
 const KINDS_HERE = Object.keys(RECRUITS);
+const opensAt = (spec) => AGES.findIndex((a) => a.id === spec.age);
+
+/** What the table says about a kind: { name, what, from, needs, cost, squad }, or null while it can't be had by anyone. */
+export function recruitSpec(state, kind) {
+  if (typeof kind !== 'string') return null;
+  if (Object.hasOwn(RECRUITS, kind)) return RECRUITS[kind];
+  if (!Object.hasOwn(LATER_RECRUITS, kind) || !Object.hasOwn(KINDS, kind)) return null;
+  const spec = LATER_RECRUITS[kind];
+  return (state.clock?.age ?? 0) >= opensAt(spec) ? spec : null;
+}
+const kindsNow = (state) => [...KINDS_HERE, ...Object.keys(LATER_RECRUITS).filter((k) => recruitSpec(state, k))];
 
 // The finished building that trains `kind` in this castle, or null if it or a need is lacking.
-function trainer(castle, kind) {
-  const { from, needs } = RECRUITS[kind];
+function trainer(castle, { from, needs }) {
   if (missing(castle, needs)) return null;
   return castle.buildings.find((b) => b.kind === from && b.done >= 1 && b.hp > 0) || null;
 }
@@ -37,7 +49,7 @@ export function armyLimit(state, sideId = 0) {
 
 // Why this kind can't be had right now: { reason, why }, or null when it can.
 function blocker(state, side, castle, kind) {
-  const { from, needs = [], cost } = RECRUITS[kind];
+  const { from, needs = [], cost } = recruitSpec(state, kind);
   const block = (reason, why = MUSTER.why[reason]) => ({ reason, why });
   if (castle.town.away) return block('moving');
   const need = missing(castle, [from, ...needs]);
@@ -58,24 +70,25 @@ function blocker(state, side, castle, kind) {
 export function recruitOptions(state, castle) {
   const side = sideOf(state, castle);
   if (!side) return [];
-  return KINDS_HERE.map((kind) => {
-    const { name, what, cost } = RECRUITS[kind];
+  return kindsNow(state).map((kind) => {
+    const { name, what, cost, squad } = recruitSpec(state, kind);
     const stop = blocker(state, side, castle, kind);
-    return { kind, name, what, cost, group: 'army', ok: !stop, why: stop?.why ?? '' };
+    return { kind, name, what, cost, squad, group: 'army', ok: !stop, why: stop?.why ?? '' };
   });
 }
 
 // Charges and answers where the squad forms up; the sim makes the squad itself.
 export function recruit(state, castle, kind) {
-  if (typeof kind !== 'string' || !Object.hasOwn(RECRUITS, kind)) return no('unknown_kind');
+  const spec = recruitSpec(state, kind);
+  if (!spec) return no('unknown_kind');
   const side = sideOf(state, castle);
   if (!side) return no('no_side');
   const stop = blocker(state, side, castle, kind);
   if (stop) return no(stop.reason);
-  const spot = musterSpot(state, castle, trainer(castle, kind));
+  const spot = musterSpot(state, castle, trainer(castle, spec));
   if (!spot) return no('no_ground');
-  if (!pay(state, castle, RECRUITS[kind].cost)) return no('xp');
-  return ok({ kind, count: RECRUITS[kind].squad, ...spot });
+  if (!pay(state, castle, spec.cost)) return no('xp');
+  return ok({ kind, count: spec.squad, ...spot });
 }
 
 // Outside the gate nearest the training building; other gates, then angles beside them, if it is wet.
@@ -97,7 +110,7 @@ function musterSpot(state, castle, building) {
 }
 
 // The player's list is what any of their castles can train. Enemy lists are copied from it elsewhere,
-// so they are left alone, as are names this table does not own.
+// so they are left alone, as are names RECRUITS does not own: a later age puts its units on every side's list itself.
 export function refreshUnlocks(state, castle) {
   const side = sideOf(state, castle);
   if (!side?.isPlayer || castle.town.away) return;
@@ -111,6 +124,6 @@ export function refreshUnlocks(state, castle) {
 }
 
 function anyTrains(state, side, kind) {
-  for (const c of state.castles) if (c.side === side.id && c.town?.people && trainer(c, kind)) return true;
+  for (const c of state.castles) if (c.side === side.id && c.town?.people && trainer(c, RECRUITS[kind])) return true;
   return false;
 }
