@@ -91,3 +91,17 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:33 | KE | 3D_engine #294, #303, #305, #309, #312, #316 | the whole castle kit is on engine main: walls, towers, gatehouse, keep, twelve buildings, castle view, carts and caravan. RN can vendor with `--kits=castle`.
 18:47 | LA | 3D_engine #330 | see-through trees keep their shape, in one layer
 19:37 | EN | castle_wars (high ground) | attackers climb the ramp before they attack; enemy castles keep clear of the player's squads
+17:17 | RN | castle_wars #84 | warmer light, rocks and reeds, darker trees
+17:27 | RN | castle_wars #90 | rings on the ground show what you are choosing
+17:30 | RN | castle_wars #92 | rubble where castles fell
+17:39 | RN | castle_wars #97 | no stutter at the first dust puff
+17:48 | RN | castle_wars #100 | tracks up the ramps, land past the map's edge, a door that faces you
+18:18 | RN | castle_wars #117 | the start shows the whole wall ring, trees out of the way
+18:39 | RN | castle_wars #125 | finished moats are drawn: a dug ditch, water, a bridge that lifts
+19:16 | RN | castle_wars #134 | real soldiers, lancers, townsfolk and castles from the engine (replaces #77, closed). Machines, elephants and crocodiles stay plain until the siege kit is on engine main
+17:25 | UI | castle_wars #88 | open on strong ground; words for every refusal
+17:57 | UI | castle_wars #106 | stop an unfinished job and get XP back
+18:00 | UI | castle_wars #107 | army ceiling line on the Army tab
+18:26 | UI | castle_wars #118 | the ceiling reads the town's count; the build ring fits the screen
+19:01 | UI | castle_wars #130 | the army marches with the carts
+19:28 | UI | castle_wars #138 | a long row of squads no longer widens the HUD
