@@ -1,4 +1,4 @@
 // Stub: kit 'soccer' was left out when vendoring. Every export is here so imports link, and loading it throws.
-throw new Error("3d_engine: kit 'soccer' was not vendored into this game (vendored kits: castle). Add it to \"3d_engine\".kits in the game's package.json (or pass --kits=castle,soccer) and re-run node scripts/vendor.mjs from the engine.");
+throw new Error("3d_engine: kit 'soccer' was not vendored into this game (vendored kits: castle, siege). Add it to \"3d_engine\".kits in the game's package.json (or pass --kits=castle,siege,soccer) and re-run node scripts/vendor.mjs from the engine.");
 export let soccerKit;
 export default undefined;

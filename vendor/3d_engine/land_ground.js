@@ -82,11 +82,19 @@ export function bakeGround(tex, grid, C, i0, j0, i1, j1) {
   tex.shape.needsUpdate = true; tex.kind.needsUpdate = true; tex.shore.needsUpdate = true;
 }
 
-export function bakeKinds(tex, grid, { sand, path, rock }, i0, j0, i1, j1) {
+export function bakeKinds(tex, grid, { sand, path, rock }, i0, j0, i1, j1, soft = 0) {
   const { n } = grid, out = tex.kind.image.data;
+  // painted sand is spread over `soft` cells (nearer ones count more), so a map painted cell by cell has no steps at its edge
+  const da = [], db = [], dk = [], dw = []; let all = 0;
+  for (let b = -soft; b <= soft; b++) for (let a = -soft; a <= soft; a++) { const w = soft + 1 - Math.hypot(a, b); if (w > 0) { da.push(a); db.push(b); dk.push(b * n + a); dw.push(w); all += w; } }
+  const spread = (i, j) => {
+    const k = j * n + i, inside = i >= soft && j >= soft && i < n - soft && j < n - soft; let sum = 0;
+    for (let q = 0; q < dk.length; q++) sum += dw[q] * sand[inside ? k + dk[q] : clamp(j + db[q], 0, n - 1) * n + clamp(i + da[q], 0, n - 1)];
+    return sum / all;
+  };
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
     const k = j * n + i;
-    out[k * 4] = sand ? clamp(sand[k], 0, 1) * 255 : 0; out[k * 4 + 1] = path ? clamp(path[k], 0, 1) * 255 : 0; out[k * 4 + 2] = rock ? clamp(rock[k], 0, 1) * 255 : 0;
+    out[k * 4] = sand ? clamp(soft ? spread(i, j) : sand[k], 0, 1) * 255 : 0; out[k * 4 + 1] = path ? clamp(path[k], 0, 1) * 255 : 0; out[k * 4 + 2] = rock ? clamp(rock[k], 0, 1) * 255 : 0;
   }
   tex.kind.needsUpdate = true;
 }
@@ -95,6 +103,7 @@ const HEAD = /* glsl */`
 uniform sampler2D uShape, uKind, uShore, uDetail;
 uniform vec3 uGrid;            // half size, cell, points per side
 uniform vec3 uLevels;          // water level, high-grass from, high-grass to
+uniform vec4 uLight;           // relief, lit lip, shaded foot, wet edge
 uniform vec3 uLow, uGrass, uHigh, uSand, uPath, uRock;
 varying vec3 vLand;
 vec3 landNormal;
@@ -141,6 +150,8 @@ const COLOUR = /* glsl */`
   float sandW = max(shore, dune);
   vec3 sandCol = uSand * vec3(0.95, 0.9, 0.82) * (1.0 + (mid.r - 0.5) * 0.08 + grain * 0.05 + max(rim, 0.0) * 0.04);
   col = mix(col, sandCol, sandW);
+  // the damp strip where the water laps
+  col *= 1.0 - uLight.w * (1.0 - smoothstep(0.02, 0.4, above + (fine.g - 0.5) * 0.25)) * smoothstep(-0.5, -0.1, above);
   // worn earth: a soft edge with tufts of grass creeping in, a darker rim and patchy earth inside
   float worn = smoothstep(0.2, 0.62, kind.g + ((fine.g - 0.5) * 0.34 + (tiny.g - 0.5) * 0.14) * smoothstep(0.0, 0.2, kind.g));
   float tuft = smoothstep(0.56, 0.74, fine.r * 0.6 + tiny.g * 0.4) * (1.0 - smoothstep(0.45, 0.85, kind.g));
@@ -206,7 +217,11 @@ const COLOUR = /* glsl */`
   col *= 1.0 - 0.12 * tall * smoothstep(0.03, 0.3, footing) * smoothstep(0.0, 0.45, rockW) * (1.0 - smoothstep(0.55, 1.0, rockW));
   // wet and dim under the water
   col *= mix(1.0, 0.72, 1.0 - smoothstep(uLevels.x - 1.6, uLevels.x + 0.15, vLand.y));
+  // the top edge of a slope catches the light, its foot lies in shade
+  col *= 1.0 + uLight.y * smoothstep(0.06, 0.5, rim) * (1.0 - sandW * 0.6) - uLight.z * smoothstep(0.06, 0.5, -rim) * (1.0 - sandW * 0.5);
   diffuseColor.rgb = col * ao;
+  // for the light alone, open ground leans further than it is built, so gentle slopes still show; rock faces are steep enough
+  N = normalize(vec3(N.x * mix(uLight.x, 1.0, rockW), N.y, N.z * mix(uLight.x, 1.0, rockW)));
   landNormal = normalize(N - (bend - N * dot(bend, N)));
 }
 `;
@@ -222,7 +237,7 @@ export function groundMaterial(tex, grid, C) {
   const uniforms = {
     uShape: { value: tex.shape }, uShore: { value: tex.shore }, uKind: { value: tex.kind }, uDetail: { value: tex.detail },
     uGrid: { value: new THREE.Vector3(grid.size / 2, grid.cell, grid.n) }, uLevels: { value: new THREE.Vector3(C.waterLevel, C.highFrom, C.highTo) },
-    uLow: col(C.colors.low), uGrass: col(C.colors.grass), uHigh: col(C.colors.high), uSand: col(C.colors.sand), uPath: col(C.colors.path), uRock: col(C.colors.rock),
+    uLight: { value: new THREE.Vector4(C.relief, C.lip, C.foot, C.wetEdge) }, uLow: col(C.colors.low), uGrass: col(C.colors.grass), uHigh: col(C.colors.high), uSand: col(C.colors.sand), uPath: col(C.colors.path), uRock: col(C.colors.rock),
   };
   m.userData.uniforms = uniforms;
   m.onBeforeCompile = (s) => {
