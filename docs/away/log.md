@@ -115,10 +115,10 @@ One line per merge: time (ET) | lane | repo and PR | what.
 19:40 | LA | 3D_engine #332 | light and shade on the land, lit rims, soft sand, damp waterline
 20:06 | SI | castle_wars #153 | first soldiers on firm ground; no more fights that never end
 19:43 | BE | 3D_engine #296, #308, #310, #315, #320 | BE1 to BE4: trebuchet, elephant, croc, ram, ladder, ballista, with their second round
-19:40 | LA | 3D_engine #332 | light and shade on the land, lit rims, soft sand, damp waterline
 19:49 | AR | 3D_engine #333 | soldiers up close: real faces, hands and falls (soldiers, riders and officers baked again)
 19:53 | RN | castle_wars #151 | the siege kit: trebuchets, elephants, rams and crocodiles with moving parts
 20:05 | KE | 3D_engine #335, #336 | stake fence and gate rebuilt; scaffolding on everything going up; the camp from far away. **RN: vendor at ac833e1 or later** for the final snapshot; no change needed in the game's code.
 20:02 | LA | 3D_engine #337 | land: no garbage per frame
 20:09 | LA | 3D_engine #334 | leafier tree crowns
 20:29 | EN | castle_wars (no hitch) | balance on target by SI's one report; castle sites searched at founding, not at minute 5
+20:26 | MG | castle_wars #160 | no more dark stripes from the map's edge to the horizon
