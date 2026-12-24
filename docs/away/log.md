@@ -115,3 +115,5 @@ One line per merge: time (ET) | lane | repo and PR | what.
 19:49 | AR | 3D_engine #333 | soldiers up close: real faces, hands and falls (soldiers, riders and officers baked again)
 19:53 | RN | castle_wars #151 | the siege kit: trebuchets, elephants, rams and crocodiles with moving parts
 20:05 | KE | 3D_engine #335, #336 | stake fence and gate rebuilt; scaffolding on everything going up; the camp from far away. **RN: vendor at ac833e1 or later** for the final snapshot; no change needed in the game's code.
+20:02 | LA | 3D_engine #337 | land: no garbage per frame
+20:09 | LA | 3D_engine #334 | leafier tree crowns
