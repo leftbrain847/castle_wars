@@ -6,7 +6,6 @@
 // The land beyond uses the ground's own shader, so it matches at the seam and compiles nothing new.
 import * as THREE from 'three';
 import { MARKS } from '../config/ground_marks.js';
-import { bakeGround } from '../../vendor/3d_engine/land_ground.js';
 import { findPath } from '../map/path.js';
 import { fbm, smooth } from '../map/noise.js';
 
@@ -110,9 +109,16 @@ export function beyondMaterial(map, ground, C = MARKS.beyond) {
     kind: texture(new Uint8Array(n * n * 4), THREE.UnsignedByteType, THREE.RGBAFormat),
     shore: texture(new Uint8Array(n * n), THREE.UnsignedByteType, THREE.RedFormat),
   };
-  bakeGround(tex, { n, cell: C.cell, h }, { aoStrength: 0, aoReach: 12 }, 0, 0, n - 1, n - 1);
-  for (let k = 0; k < n * n; k++) tex.shape.image.data[k * 4 + 3] = 0; // no lit rims: they are made for the map's finer grid
-  tex.shore.image.data.fill(0);
+  // only the lean of the ground: out there no cliff needs shade, a lit rim or rock, so the engine's fuller bake is not needed
+  const out = tex.shape.image.data, half = THREE.DataUtils.toHalfFloat, one = half(1), last = n - 1;
+  for (let j = 0, k = 0; j < n; j++) {
+    const up = (j > 0 ? j - 1 : 0) * n, down = (j < last ? j + 1 : last) * n;
+    for (let i = 0; i < n; i++, k++) {
+      const nx = h[j * n + (i > 0 ? i - 1 : 0)] - h[j * n + (i < last ? i + 1 : last)], nz = h[up + i] - h[down + i], l = Math.sqrt(nx * nx + nz * nz + 4 * C.cell * C.cell);
+      out[k * 4] = half(nx / l); out[k * 4 + 1] = half(nz / l); out[k * 4 + 2] = one;
+    }
+  }
+  for (const t of Object.values(tex)) t.needsUpdate = true;
   const own = { uShape: { value: tex.shape }, uKind: { value: tex.kind }, uShore: { value: tex.shore }, uGrid: { value: new THREE.Vector3(size / 2, C.cell, n) } };
   const material = new THREE.MeshStandardMaterial({ roughness: ground.roughness, metalness: ground.metalness, envMapIntensity: ground.envMapIntensity });
   material.name = 'land_beyond';
