@@ -55,7 +55,7 @@ async function start() {
     const pick = await ui.choose({ saved }); let next = null;
     title.classList.remove('gone', 'ready'); title.disabled = true; say('Laying out the land', 0); await frame(); await frame(); // another map takes a moment: the title is up before it starts
     carrying = !!pick.load; if (pick.load) { try { next = load(pick.load, { systems: kept }); } catch (e) { console.warn(e.message); saves.clear(); } }
-    next ??= newGame({ seed: pick.seed ?? freshSeed(), color: pick.color, foe: pick.foe, systems: kept });
+    next ??= newGame({ seed: pick.seed ?? freshSeed(), color: pick.color, foe: pick.foe, ages: pick.ages, systems: kept });
     document.documentElement.style.setProperty('--team', teamColor(next.sides[0].color));
     hands?.detach(); state = next; pic = await makePicture(state, pic); fit(); ui.takeOrders(); ui.rate = 1; clock.reset();
     const own = state.castles.find((c) => c.id === state.sides[0].castleId); // a carried-on game opens on your castle, a new one high over the map

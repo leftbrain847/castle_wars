@@ -12,6 +12,9 @@ import * as THREE from 'three';
 import { ARMIES, MACHINES, teamColor } from '../config/render.js';
 import { FOLK_ACTS_DRAWN } from './folk.js';
 
+/** The number of the figure that draws this kind. A kind the engine has no figure for yet gets its stand-in and is never left out. */
+export function drawnAs(men, name) { const own = men.kind(name); return own >= 0 ? own : men.kind(ARMIES.standIn[name] ?? ARMIES.standIn.any); }
+
 const read = ([json, bin]) => readArmyData(json, bin);
 
 /** kinds: the sim's KIND_BY_ID (names and periods); acts: its act names by number; blows: { attack, shoot, engine }: when in its period a blow lands, an arrow leaves, a machine lets go (0..1). */
@@ -23,7 +26,7 @@ export function createArmies({ files, kinds, acts, blows, sides, waterLevel = -I
   const men = driveArmies([{ army: foot, data: data.foot }, { army: riders, data: data.riders }, { army: people, data: data.people }]);
   const herd = createBeasts(SIEGE_KINDS, { sides: colours }), beasts = driveBeasts(herd, SIEGE_MOVES); group.add(herd.group);
 
-  const manKind = kinds.map((k) => men.kind(k.name)), beast = kinds.map((k) => (MACHINES.includes(k.name) ? k.name : null)), manAct = acts.map((a) => men.act(a)), RUN = acts.indexOf('run'), SHOOT = acts.indexOf('shoot');
+  const manKind = kinds.map((k) => (MACHINES.includes(k.name) ? -1 : drawnAs(men, k.name))), beast = kinds.map((k) => (MACHINES.includes(k.name) ? k.name : null)), manAct = acts.map((a) => men.act(a)), RUN = acts.indexOf('run'), SHOOT = acts.indexOf('shoot');
   const worker = men.kind('worker'), woman = men.kind('woman'), folkAct = FOLK_ACTS_DRAWN.map((a) => men.act(a));
   return {
     group, foot, riders, people, herd,

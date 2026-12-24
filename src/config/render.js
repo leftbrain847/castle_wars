@@ -96,7 +96,8 @@ export const EFFECTS = {
   feet: { everyS: 0.12, tries: 5, fromSpeed: 2.2, size: 0.5, amount: 0.25 }, // dust from running feet and hooves
 };
 
-export const ARMIES = { scale: 1.25, tris: { foot: 130000, riders: 50000, people: 50000 } }; // the triangles each may use before the farthest get simpler
+export const ARMIES = { scale: 1.25, tris: { foot: 130000, riders: 50000, people: 50000 }, // the triangles each may use before the farthest get simpler
+  standIn: { handgunner: 'archer', any: 'sword' } }; // who is drawn for a kind the engine has no figure for yet
 // Rings on the ground. Metres; inner: how solid the soft inside is; beat: how fast a ring that waits for an answer pulses.
 export const RINGS = { points: 72, most: 24, width: 0.35, widthShare: 0.02, inner: 0.05, over: 0.12, siteR: 15, squadR: 1.6, perMan: 1.05, flagR: 1.8, lift: 0.55, beat: 4, bad: '#ff6a4d' };
 
