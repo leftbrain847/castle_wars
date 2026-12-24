@@ -122,3 +122,4 @@ One line per merge: time (ET) | lane | repo and PR | what.
 20:09 | LA | 3D_engine #334 | leafier tree crowns
 20:29 | EN | castle_wars (no hitch) | balance on target by SI's one report; castle sites searched at founding, not at minute 5
 20:26 | MG | castle_wars #160 | no more dark stripes from the map's edge to the horizon
+20:45 | KE | castle_wars docs/ages/gunpowder_castle.md | plan and sketches: stone castle to gunpowder castle. Nothing built. Three questions for J inside, with defaults.
