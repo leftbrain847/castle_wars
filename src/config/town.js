@@ -52,6 +52,13 @@ export const RECRUITS = {
   trebuchet: { name: 'Trebuchet',    what: 'Throws great stones at walls and men.',  from: 'workshop',      ...price('trebuchet') },
   elephant:  { name: 'War elephant', what: 'Huge, slow to tire, hard to stop.',      from: 'elephant_yard', ...price('elephant') },
 };
+// The same for units a later age brings. Hidden until the age clock (state.clock.age) reaches `age`, and until the
+// battle has the kind in KINDS. The age, not a building, puts them on side.unlocked, for both sides alike;
+// a town still needs the building. cost and squad here are the prices the battle's KINDS should carry.
+export const LATER_RECRUITS = {
+  handgunner: { name: 'Handgunners', what: 'Slow to load, and armour is no help.', from: 'range', age: 'early_gunpowder', cost: 60, squad: 8 },
+  cannon:     { name: 'Cannon', what: 'Cracks stone walls from far away.', from: 'workshop', needs: ['stage:palisade'], age: 'early_gunpowder', cost: 150, squad: 1 },
+};
 // Where a new squad forms up, and what the list says when it can't.
 export const MUSTER = {
   out: 5,           // metres beyond the outer wall (and its moat)
