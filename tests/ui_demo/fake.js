@@ -8,6 +8,7 @@ export function fakeMap() {
   return { size: 640, cell: 2, height, inside: (x, z) => Math.abs(x) <= 320 && Math.abs(z) <= 320, isWater: (x, z) => height(x, z) < -1.2, slope: (x, z) => Math.hypot(height(x + 2, z) - height(x - 2, z), height(x, z + 2) - height(x, z - 2)) / 4 };
 }
 export const fakeRules = {
+  get ages() { return { on: !!globalThis.AGES_BENCH }; }, // set it in the console to try the ages on the bench
   buildOptions: (state) => [
     { kind: 'tent', name: 'Tent', cost: 10, ok: true, spot: 'inside' }, { kind: 'house', name: 'House', cost: 25, ok: false, reason: 'Needs a stake fence first.', spot: 'inside' },
     { kind: 'well', name: 'Well', cost: 20, ok: true, spot: 'inside' }, { kind: 'granary', name: 'Granary', cost: 35, ok: true, spot: 'inside' }, { kind: 'market', name: 'Market', cost: 50, ok: false, reason: 'Needs a stake fence first.', spot: 'inside' },

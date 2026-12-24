@@ -5,7 +5,7 @@ import { colorById, foeOf } from './palette.js';
 import { toySoldier } from './figure.js';
 
 /** `saved` is null or { json, what }: `what` is one line such as "14 minutes in". */
-export function chooseScreen({ root, setTheme, saved, onPick, newSeed }) {
+export function chooseScreen({ root, setTheme, saved, onPick, newSeed, ages = false }) {
   let color = colorById(UI.startColor);
   const name = h('p', { class: 'cw-name cw-dim' });
   const picks = UI.colors.map((c) => h('button', {
@@ -18,14 +18,18 @@ export function chooseScreen({ root, setTheme, saved, onPick, newSeed }) {
       pick(UI.colors[i]); picks[i].focus();
     },
   }, h('i')));
+  let withAges = true;
+  const agesKey = h('button', { class: 'cw-soft cw-agekey', type: 'button', role: 'switch', onclick: () => { withAges = !withAges; agesWords(); } });
+  const agesWords = () => { text(agesKey, withAges ? UI.ages.on : UI.ages.off); agesKey.setAttribute('aria-checked', withAges); };
+  agesWords();
   const done = (choice) => { el.remove(); onPick(choice); };
   const el = h('section', { class: 'cw-choose', 'aria-label': 'Pick your army' },
     h('h1', {}, 'Pick your army'),
     h('div', { class: 'cw-stage' }, toySoldier(), toySoldier('foe')),
     h('div', { class: 'cw-sprue', role: 'radiogroup', 'aria-label': 'Colour' }, picks), name,
-    h('div', { class: 'cw-acts' },
+    h('div', { class: 'cw-acts' }, ages && agesKey,
       saved && h('button', { class: 'cw-soft', type: 'button', onclick: () => done({ load: saved.json }) }, `Carry on: ${saved.what}`),
-      h('button', { class: 'cw-go', type: 'button', onclick: () => done({ color: color.id, foe: foeOf(color).id, seed: newSeed() }) },
+      h('button', { class: 'cw-go', type: 'button', onclick: () => done({ color: color.id, foe: foeOf(color).id, seed: newSeed(), ...(ages && { ages: withAges }) }) },
         saved ? 'Start a new war' : 'Find some ground')));
   function pick(c) {
     color = c;
