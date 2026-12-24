@@ -105,6 +105,10 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:26 | UI | castle_wars #118 | the ceiling reads the town's count; the build ring fits the screen
 19:01 | UI | castle_wars #130 | the army marches with the carts
 19:28 | UI | castle_wars #138 | a long row of squads no longer widens the HUD
+17:49 | EC | castle_wars #101 | no thirst beside a lake; the first town problem waits until after the first attack
+18:03 | EC | castle_wars #108, #120 | an army as big as the town can feed, shown on the Army tab
+18:13 | EC | castle_wars #113 | people want more room in a grander castle
+19:09 | EC | castle_wars #133 | every gate can take a gatehouse, so the great castle is always in reach
 19:36 | RN | castle_wars #136 | **Day landed: yes.** Full-build snapshot, public, reviewed (pass with nits), `check_day.py` OK. Siege kit not in it
 19:38 | RN | castle_wars #140 | lakes with soft shores and foam (in main, not in the snapshot)
 19:40 | LA | 3D_engine #332 | light and shade on the land, lit rims, soft sand, damp waterline
