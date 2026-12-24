@@ -38,6 +38,12 @@ export function siteVerdict(rep, cfg = UI.site) {
   return 'Fair ground, nothing special.';
 }
 
+/** The next spot from `from` that is open right now, and where to carry on: a castle may have gone up on one since the search. */
+export function nextOpen(spots, from, isOpen) {
+  for (let i = 0; i < spots.length; i++) if (isOpen(spots[(from + i) % spots.length])) return [spots[(from + i) % spots.length], from + i + 1];
+  return [spots[from % spots.length], from + 1]; // none is: show one anyway, the card says why not
+}
+
 /** The strongest of the first few known sites, or null. */
 export function bestOf(map, siteReport, sites, cfg = UI.site) {
   // near the middle of the map first: from a site by the edge you look out at nothing

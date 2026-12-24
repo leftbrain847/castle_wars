@@ -1,7 +1,7 @@
 // Choose your ground: tap a spot, read what it offers, plant the yurt.
 import { UI } from '../config/ui.js';
 import { h, s, text, show, setVar } from './dom.js';
-import { bestOf, siteRows, siteVerdict, siteSearch } from './site_words.js';
+import { bestOf, nextOpen, siteRows, siteVerdict, siteSearch } from './site_words.js';
 import { moveCost } from './grow_logic.js';
 import { reason } from './words.js';
 
@@ -62,7 +62,8 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
   function nextBest() {
     const b = search?.best;
     if (!b?.length) return;
-    const at = b[bestAt++ % b.length];
+    const [at, after] = nextOpen(b, bestAt, (q) => look(map(), q.x, q.z).ok !== false);
+    bestAt = after;
     view.lookAt(at.x, at.z);
     weigh(at.x, at.z);
   }

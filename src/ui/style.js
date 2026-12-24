@@ -148,7 +148,7 @@ export const CSS = `
  .cw-grow{left:auto;margin:0;width:360px}
  .cw-squads .cw-orders{max-width:440px;padding:5px 5px 5px 14px;font-size:15px}
  .cw-sheet{left:auto;margin:0;width:400px;max-height:calc(100% - var(--t) - var(--b) - 56px)}
- .cw-ui .cw-build{bottom:calc(var(--b) + 4px)}.cw-placing{bottom:var(--b);left:auto;right:0;width:470px}.cw-strip{max-width:calc(100% - 150px)}
+ .cw-ui .cw-build{bottom:calc(var(--b) + 4px)}.cw-placing{bottom:calc(var(--b) + 104px);left:auto;right:0;width:470px}.cw-strip{max-width:calc(100% - 150px)}
 }
 @media (max-height:700px) and (orientation:portrait){.cw-ui h1{font-size:25px}.cw-ui .cw-pick{height:62px}}
 @media (prefers-reduced-motion:reduce){.cw-ui *{transition:none!important;animation:none!important}}
