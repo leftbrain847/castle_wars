@@ -1,6 +1,6 @@
 // The HUD's look: moulded plastic in your own colour over quiet daylight ground. System fonts only.
 export const CSS = `
-.cw-ui{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#f4f6f3;
+.cw-ui{position:absolute;inset:0;overflow:hidden;overflow:clip;pointer-events:none;color:#f4f6f3;
  font:500 16px/1.35 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;
  --t:max(10px,env(safe-area-inset-top));--b:max(12px,env(safe-area-inset-bottom));--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));
@@ -55,7 +55,7 @@ export const CSS = `
 .cw-i{width:24px;height:24px;display:block;flex:none}
 /* squads */
 .cw-field{position:absolute;inset:0}
-.cw-squads{position:absolute;left:0;right:0;bottom:0;padding-bottom:var(--b);display:grid;gap:8px}
+.cw-squads{position:absolute;left:0;right:0;bottom:0;padding-bottom:var(--b);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .cw-strip{display:flex;width:max-content;max-width:100%;gap:8px;overflow-x:auto;padding:8px var(--r) 12px var(--l);margin-bottom:-8px;pointer-events:auto;touch-action:pan-x;scrollbar-width:none;overscroll-behavior:contain}
 .cw-strip::-webkit-scrollbar{display:none}
 .cw-ui .cw-squad{position:relative;flex:none;width:82px;min-height:82px;padding:8px 6px 7px;border-radius:16px;display:grid;justify-items:center;gap:1px;background:var(--panel);box-shadow:var(--lift);transition:transform .14s ease-out}
