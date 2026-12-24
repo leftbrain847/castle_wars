@@ -23,7 +23,8 @@ import { unpackBeast } from './beast_pack.js';
 
 export const BEAST = {
   cap: 48, joints: 32,                       // most on the field at once; most joints in one kind
-  near: 24, middle: 62,                      // metres (times a kind's radius / 3) to the first and second change of detail
+  near: 38, middle: 80,                      // metres (times a kind's radius / 3) to the first and second change of detail
+  nearMost: 6,                               // at most this many at full detail at once; the rest take the middle level
   hysteresis: 0.08,                          // share of that distance to go back again, so nothing flickers between two
   fade: 0.25,                                // s: from one act to the next, unless the act says otherwise
   roughness: 0.42, metalness: 0.02,          // the plastic
@@ -249,7 +250,7 @@ export function createBeasts(kinds, o = {}) {
     update(dt, camera = null) {
       if (camera) { camera.updateMatrixWorld(); M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(M); }
       for (const n in K) for (let l = 0; l < 3; l++) K[n].levels[l].geometry.instanceCount = 0;
-      const e = camera ? camera.matrixWorld.elements : null, zoom = camera ? camera.projectionMatrix.elements[5] / 2.4 : 1; // 2.4: a 45 degree lens
+      const e = camera ? camera.matrixWorld.elements : null, zoom = camera ? camera.projectionMatrix.elements[5] / 2.4 : 1; let close = 0; // 2.4: a 45 degree lens
       for (let i = 0; i < live.length; i++) {
         const b = live[i], k = K[b.kind], rad = k.kind.radius * b.scale; pose(b, dt);
         if (!b.shown) continue; let l = 0;
@@ -258,6 +259,7 @@ export function createBeasts(kinds, o = {}) {
           const ex = e[12] - b.x, ey = e[13] - b.y, ez = e[14] - b.z, d = Math.sqrt(ex * ex + ey * ey + ez * ez) / zoom * 3 / rad, h = BEAST.hysteresis;
           l = d > BEAST.middle * (b.level === 2 ? 1 - h : 1) ? 2 : d > BEAST.near * (b.level >= 1 ? 1 - h : 1) ? 1 : 0;
         }
+        if (camera && l === 0 && ++close > BEAST.nearMost) l = 1;
         b.level = l; const g = k.levels[l].geometry, w = g.attributes.aWho.array, c = g.instanceCount++; w[c * 2] = b.row; w[c * 2 + 1] = b.side;
       }
       for (const n in K) for (let l = 0; l < 3; l++) { const m = K[n].levels[l]; m.visible = m.geometry.instanceCount > 0; if (m.visible) m.geometry.attributes.aWho.needsUpdate = true; }
