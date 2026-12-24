@@ -7,7 +7,7 @@ import { BUILDINGS, RECRUITS } from '../src/config/town.js';
 import { ICONS } from '../src/ui/icons.js';
 import { armyLine, attackLine, cancelOrder, foesOut, jobInfo, playerCastle, sheetRows } from '../src/ui/build_logic.js';
 import { castleSites, makeMap, siteReport } from '../src/map/index.js';
-import { bestOf, siteRows, siteSearch } from '../src/ui/site_words.js';
+import { bestOf, nextOpen, siteRows, siteSearch } from '../src/ui/site_words.js';
 import { cardNames, escortOrders } from '../src/ui/squad_logic.js';
 import { rules } from '../src/rules.js';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -163,4 +163,16 @@ test('the army marches with the carts and ends up at the new camp', () => {
   const seen = run(s, Math.ceil(to.r.seconds) + 60, [{ type: 'move', castle: c.id, x: to.x, z: to.z }, ...orders]);
   assert.ok(!seen.some((e) => e.type === 'refused' && !e.order?.side));
   for (const q of own) assert.ok(Math.hypot(q.x - to.x, q.z - to.z) < 70, `squad ${q.id} is ${Math.hypot(q.x - to.x, q.z - to.z).toFixed(0)} m away`);
+});
+test('"Best spots" skips a spot an enemy castle now stands on', () => {
+  const map = makeMap(1), s = newGame({ seed: 1, systems: { makeMap: () => map } }), search = siteSearch(map, siteReport);
+  while (!search.step());
+  const [home, ...rest] = search.best;
+  step(s, 0.1, [{ type: 'found', x: home.x, z: home.z }]); s.sides[0].xp = 400;
+  const c = playerCastle(s), ok = (q) => town.moveReport(s, c.id, q.x, q.z).ok, open = rest.filter(ok);
+  assert.ok(open.length >= 2);
+  addCastle(s, { side: 1, x: open[0].x, z: open[0].z });
+  assert.equal(ok(open[0]), false);
+  const [first, at] = nextOpen(open, 0, ok); assert.equal(first, open[1]); assert.equal(at, 2);
+  assert.equal(nextOpen(open, 1, () => false)[0], open[1], 'with none open it still shows one, and the card says why not');
 });
