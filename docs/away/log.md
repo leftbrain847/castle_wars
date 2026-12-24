@@ -80,7 +80,7 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 17:41 | MG | castle_wars #93 | ground marks: worn tracks up ramps, tint by height, land past the map's edge
 18:02 | EN | castle_wars #110 | guards at home no longer use up an attack's places; an onlooker bot
 18:08 | MG | castle_wars #111 | the map is made once; its slow work happens behind the title
-18:29 | EN | castle_wars (rich enemy) | XP to spare buys better soldiers and castles; the ground is looked over at founding, not in play
+18:29 | EN | castle_wars #121 | XP to spare buys better soldiers and castles; the ground is looked over at founding, not in play
 18:12 | AR | 3D_engine #313 | spearmen, swordsmen, archers
 18:18 | AR | 3D_engine #321 | cavalry
 18:25 | AR | 3D_engine #324 | townsfolk, captain, banner carrier
@@ -90,3 +90,4 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:39 | SI | castle_wars #122 | squads get where they are sent: no freezing on cliffs or behind walls
 18:33 | KE | 3D_engine #294, #303, #305, #309, #312, #316 | the whole castle kit is on engine main: walls, towers, gatehouse, keep, twelve buildings, castle view, carts and caravan. RN can vendor with `--kits=castle`.
 18:47 | LA | 3D_engine #330 | see-through trees keep their shape, in one layer
+19:37 | EN | castle_wars (high ground) | attackers climb the ramp before they attack; enemy castles keep clear of the player's squads

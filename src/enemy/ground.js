@@ -24,6 +24,7 @@ function flood(map, castle) {
     ? (x, z) => map.walk[Math.round((z - min) / map.cell) * map.n + Math.round((x - min) / map.cell)] === 1
     : (x, z) => !map.isWater(x, z) && map.slope(x, z) <= maxSlope;
   const seen = new Uint8Array(n * n);
+  const back = new Int32Array(n * n).fill(-1); // the square before this one, on the way home to the castle
   const queue = [index(castle.z) * n + index(castle.x)];
   seen[queue[0]] = 1;
   const cells = [], edge = [];
@@ -38,12 +39,32 @@ function flood(map, castle) {
       if (a < 0 || b < 0 || a >= n || b >= n || seen[b * n + a] || !open(at(a), at(b))) continue;
       seen[b * n + a] = 1;
       steps[b * n + a] = steps[c] + 1;
+      back[b * n + a] = c;
       queue.push(b * n + a);
     }
   }
   // Cells come out nearest first, so the last one is the farthest walk from the castle.
   const far = { ...cells[cells.length - 1], side: 'inland', walk: 0 };
-  return { cells, edge: edge.length ? edge : [far], landlocked: !edge.length };
+  /** Squares to walk through from (x, z) to the castle; empty if there is no way. */
+  const way = (x, z) => {
+    const list = [];
+    for (let c = index(z) * n + index(x); c >= 0 && seen[c]; c = back[c]) list.push({ x: at(c % n), z: at((c - (c % n)) / n) });
+    return list;
+  };
+  return { cells, way, edge: edge.length ? edge : [far], landlocked: !edge.length };
+}
+
+const above = (map, castle, x, z) => Math.abs(map.height(x, z) - map.height(castle.x, castle.z));
+
+/** True where the castle stands well above (or below) this spot. */
+export const uneven = (map, castle, x, z) => above(map, castle, x, z) > ENEMY.march.climb;
+
+// The first spot on the way in from (x, z) that is level with the castle: the top of the ramp. Null if it is level already.
+export function rampTop(map, castle, x, z) {
+  if (!uneven(map, castle, x, z)) return null;
+  const list = reach(map, castle).way(x, z);
+  for (let i = list.length - 1; i >= 0; i--) if (uneven(map, castle, list[i].x, list[i].z)) return list[i + 1] ?? null;
+  return null;
 }
 
 // The edge spots with the shortest walk in: `share` of them, so that nobody marches for minutes.
@@ -71,7 +92,8 @@ export function rallySpot(map, castle, from, { slot, count, rear }, taken) {
   const m = ENEMY.march;
   const outer = Math.max(0, ...(castle.rings ?? []).map((ring) => ring.r));
   const dx = from.x - castle.x, dz = from.z - castle.z, len = Math.hypot(dx, dz) || 1;
-  const out = outer + m.standOff + (rear ? m.rearBehind : 0);
+  const far = uneven(map, castle, castle.x + (dx / len) * (outer + m.standOff), castle.z + (dz / len) * (outer + m.standOff));
+  const out = outer + m.standOff + (rear ? m.rearBehind : 0) + (far ? m.belowHigh : 0);
   const along = (slot - (count - 1) / 2) * m.spacing;
   const ideal = {
     x: castle.x + (dx / len) * out - (dz / len) * along,
