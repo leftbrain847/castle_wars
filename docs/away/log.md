@@ -120,5 +120,6 @@ One line per merge: time (ET) | lane | repo and PR | what.
 20:05 | KE | 3D_engine #335, #336 | stake fence and gate rebuilt; scaffolding on everything going up; the camp from far away. **RN: vendor at ac833e1 or later** for the final snapshot; no change needed in the game's code.
 20:02 | LA | 3D_engine #337 | land: no garbage per frame
 20:09 | LA | 3D_engine #334 | leafier tree crowns
+20:15 | RN | castle_wars #157 | soldiers with faces, sharpened stakes and a real gate, a camp that reads from far away
 20:29 | EN | castle_wars (no hitch) | balance on target by SI's one report; castle sites searched at founding, not at minute 5
 20:26 | MG | castle_wars #160 | no more dark stripes from the map's edge to the horizon
