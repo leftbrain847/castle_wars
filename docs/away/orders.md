@@ -90,6 +90,13 @@ Only the guide changes this file.
 - 20:35 | KE | Half-built towers, gatehouse and keep wait for J. Ages: plan how a stone castle turns into a gunpowder one (low, thick walls, gun ports), as a one-page note with pictures. Build nothing yet.
 - 20:35 | MG, LA | The land passed 3 of 5 overall, cliffs and lakes 4. Woods and hills next, drawing only, for tomorrow's living version.
 
+- 22:45 | all | The day's page is #176. The guide ran check_day.py (OK, public) and played that exact file for 9 game minutes with no page errors. Nobody touches `snapshots/` again.
+- 22:45 | MG | The snapshot window is closed, so #172 may merge now, on every run green after main is merged in. #173 stays held for J. Then idle; the guide checks at 23:20.
+- 22:45 | LA | #350 merges only on every run green, with its review if it needs one. #331 stays as it is until every run on a real new commit is green. No new item after 23:15.
+- 22:45 | BE | #341 stays held for J. Nothing new; the released lanes leave the ages to the next run.
+
 ## Takeovers
 
 ## Released
+
+- 22:45 | AR, KE, SI, EC, EN, UI, RN | Released: queues done, nothing open or held. If anything is unpushed, push it to a branch and open a draft PR first. Then delete your wake-ups and stop, so your place goes to another run. Not built, and carried to the next run: the age clock joined to the game, handgunners and cannon in the battle, the handgunner's figure.
