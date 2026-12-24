@@ -1,7 +1,7 @@
 {
   "engine": "3d_engine",
   "version": "0.50.0",
-  "commit": "ac1d35f06e41d3c8e4f0315e3a2111b1f35e9516",
+  "commit": "bed661c83bfc6f7ebcf979dd81948633f82e9ffc",
   "branch": "main",
   "dirty": false,
   "kits": [
@@ -16,7 +16,7 @@
     "street_1924"
   ],
   "files": {
-    "README.md": "e0f3d23d30b7b661c9b3b6adaecf2bd1b0aa133552613b25bd46b3641c508286",
+    "README.md": "ba2676b44bcb292a16cf6ba224afddbfffddc3e04c306c083d5704aa06da8f22",
     "acts.js": "600b0bd23d862c829949589f8549ad9be4b2deb0642f5bbbce404dc57929221b",
     "acts_climb.js": "668e903ccaa505ad850c716e564c28703c94ae0fd59b44e86ff517bd71e25e7e",
     "acts_duty.js": "6b32074c5a32540eb7c14f958c2b91c361dc58349896aea7d7bda1fc23e31217",
@@ -40,7 +40,7 @@
     "beast_drive.js": "3069f6f792a3774c952456277e6d4c1abb97f3c27a86bc3e63863b420c4430bc",
     "beast_fx.js": "96bbf7d002662db0b14261f7aea0c84165b3f543d17fa945a86c21aa3c97f1d4",
     "beast_pack.js": "b71d50333f7cbb5e51e6229469ffcba27a8c0628b2ba6d8b8d8f8c89336cbe09",
-    "beast_rig.js": "205760a0c7dda32b8405ed16be715ea5ea9501f4177692be363597fcaf512fab",
+    "beast_rig.js": "19913cf56984bace9b73e0aee9c7010ab629adc8dc916692bde240c0fdd9607e",
     "body_fat.js": "ad38e33128bef8d6c7ceae46cd6a59d6b988db1f5304e7bba127f909b508c26e",
     "boomerang.js": "f52b44b8f6b56f805c731a889d6c2fffc351098fb81cdfdddcf13332f5131b3e",
     "box_uv.js": "613f652331336c6c0f6a90019fdf803bfe4a2a36c8d9094601a9ab1a805ff517",
@@ -332,7 +332,7 @@
     "town_plan.js": "8455f3eb62d7d5f4157bedee3813e836e7a4544b01cd1fba900da650fdacacc9",
     "town_walk.js": "68f8a2c5322643b91c128e603d2cfa7479c757af8aa4712135bc8d40989afbcb",
     "towns.js": "d9975bcb58df95794ebdf74260474b130191251bcf1b10b8fa04abed2570b2a4",
-    "toy_trees.js": "bcd4de0f8f300d04f8231c08689f38bec638822a7e5cbd090daa5041066d2668",
+    "toy_trees.js": "930d4beed878bb6263d4d470ce7e2d95a331dcccba3604353145e233e13b2aa3",
     "underwear.js": "bad5b80eb66aad07afb9590e3436c7769643492b780f5c161ff08b99fb557403",
     "vehicles.js": "fab82b270204dddd8f22b28f96a1ac70ab955f6b5698a3e3564715b23c629b50",
     "verbs.js": "30d265d62f6ebbfb3ef01bbd3382c51d650eb6ece39c931cbda208249fa81245",
