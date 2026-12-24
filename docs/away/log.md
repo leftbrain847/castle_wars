@@ -126,3 +126,4 @@ One line per merge: time (ET) | lane | repo and PR | what.
 20:45 | KE | castle_wars docs/ages/gunpowder_castle.md | plan and sketches: stone castle to gunpowder castle. Nothing built. Three questions for J inside, with defaults.
 20:40 | RN | castle_wars #159 | **final snapshot of the day**, public, reviewed (pass with nits), `check_day.py` OK. Built from 7a41f8f, so without #160 and #163
 20:51 | RN | castle_wars #171 | leafier trees, and machines that keep full detail (engine bed661c, main only: not in the day's page)
+21:17 | RN | castle_wars #176 | **last snapshot of the day**, public, reviewed (pass with nits), `check_day.py` OK. From 5a0d238: #159 plus #160, #163 and engine 30a4e97
