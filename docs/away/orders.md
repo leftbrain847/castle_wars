@@ -15,6 +15,8 @@ Only the guide changes this file.
 - 15:50 "You can drop the 4:45 and 5:40 if it helps - I won't be checking in."
 - 18:02 "OK to merge 3D_engine #295" (merged by the guide)
 - 18:02 "OK to reword bank to shore in the LA water and land files"
+- 20:24 "About to board a flight."
+- 20:25 "OK to merge 3D_engine #329" (merged by the guide)
 
 ## Orders
 - 15:20 | all | Land your first item plain and early; SI1, MG1 and AR1 unblock the most.
@@ -76,6 +78,9 @@ Only the guide changes this file.
 - 19:55 | MG | LA's light is in: have the land scored once more against docs/look, on main.
 - 19:55 | BE | Siege is in. Help RN with the swap if asked; then your lowest-scored piece.
 - 19:55 | LA | #331 may go up again only as a real new commit on current main, never a re-run. It can wait for tomorrow.
+- 20:28 | all | J is on a flight: no answers tonight. Log questions with the default you took, and hold anything that is his to open.
+- 20:28 | RN | #159 lands before midnight or not at all; the overnight refresh takes it from main. After midnight nobody touches `snapshots/`.
+- 20:28 | LA | #329 is merged. Merge main into #331, which is a real new commit with its own run.
 
 ## Takeovers
 
