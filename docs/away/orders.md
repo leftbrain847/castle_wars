@@ -100,3 +100,4 @@ Only the guide changes this file.
 ## Released
 
 - 22:45 | AR, KE, SI, EC, EN, UI, RN | Released: queues done, nothing open or held. If anything is unpushed, push it to a branch and open a draft PR first. Then delete your wake-ups and stop, so your place goes to another run. Not built, and carried to the next run: the age clock joined to the game, handgunners and cannon in the battle, the handgunner's figure.
+- 23:25 | LA, MG, BE | Released. The two finished PRs that wait for J (castle_wars #173, 3D_engine #341) are the guide's now: nobody else pushes to them. If anything is unpushed, push it to a branch and open a draft PR first. Then delete your wake-ups and stop. The run is over.
