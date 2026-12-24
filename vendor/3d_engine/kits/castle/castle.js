@@ -11,10 +11,16 @@ import { CASTLE } from './config.js';
 import { builtTo } from './pen.js';
 import { planCastle } from './plan.js';
 import { bakeShade } from './shade.js';
-import { buildingSite } from './site.js';
+import { buildingSite, towerSite, wallSite } from './site.js';
+import { WALLS } from './walls.js';
 import { BUILDINGS } from './buildings.js';
 import { CASTLE_MAKERS } from './makers.js';
 
+// scaffolding round what is tall: towerSite's options, and the wall a wall's scaffold stands behind (metres from its middle line)
+export const SITES = {
+  tower: { round: 3.7, h: 9 }, watchtower: { round: 2.7, h: 7 }, gatehouse: { twin: [4.75, 0.8, 3.05], h: 9 }, keep: { w: 13, d: 11.6, h: 9 }, great: { w: 16.4, d: 14, h: 9 },
+  wall: { stone: { out: 1.75 }, palisade: { out: 2.1 } },
+};
 export const VIEW = { near: 34, far: 105, slack: 6, start: 1, gateSpeed: 0.7, spare: 1.25, keep: 160 }; // metres to the castle's middle for each level; slack stops flicker; share of a gate's swing a second; room to grow; pieces kept for reuse
 
 /** Draws each different piece once and keeps it. makers: more kinds, or other drawings of the kit's (makers.js). */
@@ -25,8 +31,16 @@ export function castleLibrary(THREE, deps, makers = {}) {
     knows: (make) => { if (M[make]) return true; if (!missing.has(make)) { missing.add(make); console.warn(`castle kit: nothing draws '${make}'`); } return false; },
     peek: (p, level) => store.get(key(p, level)),
     get(p, level) { const k = key(p, level); let v = store.get(k); if (v) { store.delete(k); store.set(k, v); return v; } v = M[p.make](THREE, deps, { ...p.o, level }); bakeShade(v.geometry); store.set(k, v); if (store.size > VIEW.keep) store.delete(store.keys().next().value); return v; },
-    /** the scaffolding round a building of this kind */
-    site(kind, level) { const k = `site|${kind}|${level}`; let g = store.get(k); if (!g) { const { w, d, h } = BUILDINGS[kind]; store.set(k, g = buildingSite(THREE, deps, { w, d, h, level, seed: 1 })); } return g; },
+    /** the scaffolding round a thing of this kind, or along a wall piece (o: its options) -> a geometry, or null when there is none to show */
+    site(kind, level, o) {
+      const wall = kind === 'wall', k = `site|${kind}|${level}${wall ? `|${o.kind}|${o.length}|${o.seed % 2}` : ''}`; let g = store.get(k);
+      if (g === undefined) {
+        g = wall ? (SITES.wall[o.kind] ? wallSite(THREE, deps, { ...SITES.wall[o.kind], h: WALLS[o.kind].height, length: o.length, seed: o.seed, level }) : null)
+          : SITES[kind] ? towerSite(THREE, deps, { ...SITES[kind], level, seed: 1 }) : BUILDINGS[kind]?.w ? buildingSite(THREE, deps, { ...BUILDINGS[kind], level, seed: 1 }) : null;
+        if (g && !g.index.count) g = null; store.set(k, g);
+      }
+      return g;
+    },
     get size() { return store.size; },
   };
 }
@@ -78,11 +92,12 @@ export function castleView(THREE, lib, { material, height = () => 0, full = {}, 
     /** Draw missing pieces for about `ms` milliseconds. -> true when everything is up to date */
     work(ms = 3, now = () => performance.now()) {
       const end = now() + ms;
-      for (const e of growing.values()) if (e.level !== want && !e.over) { const v = lib.get(e.p, want); if (!e.mesh) e.mesh = spare(); else e.mesh.geometry.dispose(); e.mesh.geometry = share(v.geometry); e.level = want; if (BUILDINGS[e.p.make]?.w && want < 2) { e.site ??= spare(); e.site.geometry.dispose(); e.site.geometry = share(lib.site(e.p.make, want)); } else if (e.site) { retire(e.site); e.site = null; } /* scaffolding until it is finished */ if (now() > end) return false; }
+      for (const e of growing.values()) if (e.level !== want && !e.over) { const v = lib.get(e.p, want); if (!e.mesh) e.mesh = spare(); else e.mesh.geometry.dispose(); e.mesh.geometry = share(v.geometry); e.level = want; const g = lib.site(e.p.make, want); if (g) { e.site ??= spare(); e.site.geometry.dispose(); e.site.geometry = share(g); } else if (e.site) { retire(e.site); e.site = null; } /* scaffolding until it is finished */ if (now() > end) return false; }
       for (const e of growing.values()) if (e.mesh && !e.over) { builtTo(e.mesh.geometry, e.p.done); e.mesh.position.set(e.p.x - x0, e.p.y - y0, e.p.z - z0); e.mesh.rotation.y = e.p.ry; if (e.site) { e.site.position.copy(e.mesh.position); e.site.rotation.y = e.p.ry; } }
       if (rise.items.length) { // a wall going up is one mesh, however many pieces it has
-        const key = rise.items.map(name).join(); if (key !== rise.key || rise.level !== want) { const items = []; for (const p of rise.items) { const had = lib.peek(p, want), v = lib.get(p, want); items.push({ g: v.geometry, p, x0, y0, z0 }); if (!had && now() > end) return false; } rise.mesh ??= spare(); pack(THREE, rise.mesh, items, true); rise.key = key; rise.level = want; }
-        builtTo(rise.mesh.geometry, rise.items[0].done);
+        const key = rise.items.map(name).join(); if (key !== rise.key || rise.level !== want) { const items = []; for (const p of rise.items) { const had = lib.peek(p, want), v = lib.get(p, want); items.push({ g: v.geometry, p, x0, y0, z0 }); if (!had && now() > end) return false; } rise.mesh ??= spare(); for (const p of rise.items) if (p.make === 'wall') { const g = lib.site('wall', want, p.o); if (g) items.push({ g, p, x0, y0, z0 }); } // the ring's scaffolding rides in the same mesh
+          pack(THREE, rise.mesh, items, true); rise.key = key; rise.level = want; }
+        builtTo(rise.mesh.geometry, Math.max(1 / RISE, rise.items[0].done)); // the first course and the scaffold's foot show at once
       }
       if (packed[want] !== version) {
         const items = []; for (const p of plan) { if (p.done < 1) continue; const had = lib.peek(p, want), v = lib.get(p, want); items.push({ g: v.geometry, p, x0, y0, z0, v }); if (!had && now() > end) return false; } // carries on next time: pieces already drawn are kept

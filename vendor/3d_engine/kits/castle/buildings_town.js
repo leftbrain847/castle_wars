@@ -1,5 +1,5 @@
 // The town: two houses, the well, the market, the granary, barracks, archery range, stables and the siege workshop.
-import { BUILDINGS, STEP, small, between, beam, later, walls, gable, gableRoof, fallen, ball, blot, door, window_, scorch, rubble, flagPole, barrel } from './buildings_parts.js';
+import { BUILDINGS, STEP, small, between, beam, later, walls, panel, gable, gableRoof, fallen, ball, blot, door, window_, scorch, rubble, flagPole, barrel } from './buildings_parts.js';
 
 const TAU = Math.PI * 2, C = BUILDINGS;
 const base = (p, x, z, w, d, top = 0.3) => { p.step(STEP.base); p.block(p.level > 1 ? 'dark' : 'stone', x, -C.deep, z, w, C.deep + top, d, { b: 0.06, k: [0.6, 0.85] }); };
@@ -14,17 +14,20 @@ function frame(p, x, z, w, d, y, h, damage, braces = true) {
     const n = Math.max(1, Math.round(len / (p.level ? 3.5 : 1.9)));
     p.step(STEP.frame); post(p, len / 2, 0, 0, h, 0.26, damage); for (let i = 1; i < n; i++) post(p, -len / 2 + len * i / n, 0.01, 0, h, 0.15, damage); // the other corner is the next side's
     if (damage > 1) return;
-    p.step(STEP.walls); for (const q of [0.04, h - 0.1]) p.block('wood', 0, q - 0.02, 0.02, len, 0.17, 0.16, small({ k }));
+    p.step(STEP.walls); if (p.level) panel(p, 'wood', 0, 0.02, 0.1, len, 0.17, k); else p.block('wood', 0, 0.02, 0.02, len, 0.17, 0.16, small({ k }));
+    p.block('wood', 0, h - 0.12, 0.02, len, 0.17, 0.16, small({ k }));
     if (braces && p.near) for (const s of [-1, 1]) beam(p, 'wood', [s * (len / 2 - 0.1), 0.15, 0.06], [s * (len / 2 - len / n + 0.1), h - 0.15, 0.06], 0.065, { k });
   });
 }
 
-function chimney(p, x, z, y, top, damage) {
+/** floor: where the stack starts when it is inside open walls, so it never stands on air while the house goes up */
+function chimney(p, x, z, y, top, damage, floor) {
   if (p.level > 1) { if (damage < 2) { p.step(STEP.roof); p.block('stone', x, y, z, 0.75, top - y, 0.75); } return; }
   p.step(STEP.walls); const h = (damage > 1 ? top * 0.72 : top) - y;
+  if (floor !== undefined && damage < 2) p.block('stone', x, floor, z, 0.72, y - floor, 0.72, small({ k: [0.6, 0.85] }));
   p.block('stone', x, y, z, 0.8, h * 0.55, 0.8, { b: 0.05, k: [0.7, 0.9] }); p.step(STEP.roof); p.block('stone', x, y + h * 0.55, z, 0.7, h * 0.45, 0.7, { b: 0.05, k: [0.9, damage ? 0.5 : 1] });
   if (damage > 1 || p.level > 1) return;
-  p.step(STEP.trim); p.block('dark', x, y + h, z, 0.9, 0.18, 0.9, small()).block('void', x, y + h + 0.18, z, 0.45, 0.04, 0.45, small());
+  p.step(STEP.trim); p.block('dark', x, y + h, z, 0.9, 0.18, 0.9, small()).sheet('void', (u, v) => [x + (u - 0.5) * 0.45, y + h + 0.2, z + (0.5 - v) * 0.45], { nu: 1, nv: 1, one: true });
 }
 
 export const house = (p, o) => ((o.seed >> 1) & 1 ? houseBig : houseSmall)(p, o); // the seed picks, apart from the side the chimney takes
@@ -36,13 +39,13 @@ function houseSmall(p, { damage, seed }) {
   walls(p, { slot: 'plaster', z, w, d, y, h, damage }); frame(p, 0, z, w, d, y, h, damage);
   gableRoof(p, { slot, z, w, d, y: y + h, rise, over: 0.4, side: 0.3, damage, floor: y });
   if (damage < 2 && p.near) { p.step(STEP.rafters); for (const s of [-1, 1]) p.at(s * (w / 2 + 0.03), y + h, z, s * Math.PI / 2, () => { p.block('wood', 0, 0, 0, 0.16, rise - 0.1, 0.08, small()).block('wood', 0, rise * 0.42, 0.01, d * 0.56, 0.14, 0.08, small()); if (s === side && p.near) window_(p, 0, 0.1, 0.02, { w: 0.55, h: 0.6, shutters: false }); }); }
-  chimney(p, side * (w / 2 - 0.55), z - d / 2 + 0.7, y + h - 0.2, y + h + rise + 0.55, damage);
+  chimney(p, side * (w / 2 - 0.55), z - d / 2 + 0.7, y + h - 0.2, y + h + rise + 0.55, damage, y);
   door(p, -side * 0.9, y - 0.35, fz, { damage, h: 2.45 });
   window_(p, side * 1.15, y + 0.75, fz, { damage });
   for (const s of [-1, 1]) p.at(s * w / 2, 0, z, s * Math.PI / 2, () => window_(p, 0, y + 0.8, 0, { damage }));
   if (p.level > 1) { /* far off the dormer and lean-to are too small to see */ } else if (damage < 2 && extra < 0.34) { // a dormer
     const dp = later(p, STEP.trim);
-    p.at(side * 1.0, y + h + 0.45, fz - 0.75, Math.PI / 2, () => { walls(dp, { slot: 'plaster', w: 1.2, d: 1.1, y: 0, h: 0.85, damage }); gableRoof(dp, { slot, w: 1.2, d: 1.1, y: 0.85, rise: 0.55, over: 0.18, side: 0.15, damage: 0, rafters: false, t: 0.12 }); });
+    p.at(side * 1.0, y + h + 0.45, fz - 0.75, Math.PI / 2, () => { walls(dp, { slot: 'plaster', w: 1.2, d: 1.1, y: 0, h: 0.85, damage, even: true }); gableRoof(dp, { slot, w: 1.2, d: 1.1, y: 0.85, rise: 0.55, over: 0.18, side: 0.15, damage: 0, rafters: false, t: 0.12 }); });
     window_(p, side * 1.0, y + h + 0.55, fz - 0.15, { damage, w: 0.55, h: 0.55, shutters: false });
   } else if (extra < 0.67) { // a lean-to for wood
     const lx = side * (w / 2 + 0.45);
@@ -67,7 +70,7 @@ function houseBig(p, { damage, seed }) {
   walls(up, { slot: 'plaster', z: uz, w: w + 0.3, d: ud, y: p.level > 1 ? y + h1 : Y, h: damage > 1 ? h2 * 0.6 : h2, damage }); frame(up, 0, uz, w + 0.3, ud, Y, h2, damage);
   gableRoof(p, { slot, z: uz, w: w + 0.3, d: ud, y: Y + h2, rise, over: 0.32, side: 0.2, damage, floor: y + h1 + 0.2 });
   if (damage < 2 && p.level < 2) { p.step(STEP.rafters); if (p.near) for (const s of [-1, 1]) p.at(s * (w / 2 + 0.18), Y + h2, uz, s * Math.PI / 2, () => { p.block('wood', 0, 0, 0, 0.18, rise - 0.1, 0.08, small()).block('wood', 0, rise * 0.45, 0.01, ud * 0.52, 0.15, 0.08, small()); window_(p, -0.8, 0.18, 0.02, { w: 0.5, h: 0.6, shutters: false, damage }); window_(p, 0.8, 0.18, 0.02, { w: 0.5, h: 0.6, shutters: false, damage }); }); }
-  chimney(p, side * (w / 2 - 0.7), z - d / 2 + 0.8, y + h1, Y + h2 + rise + 0.6, damage);
+  chimney(p, side * (w / 2 - 0.7), z - d / 2 + 0.8, y + h1, Y + h2 + rise + 0.6, damage, y);
   door(p, -side * 1.0, y - 0.35, fz, { damage, h: 2.6, w: 1.4 });
   for (const x of [1.15]) window_(p, side * x, y + 0.9, fz, { damage });
   for (const x of [-1.2, 1.2]) window_(p, x, Y + 0.75, uz + ud / 2, { damage });
@@ -151,10 +154,18 @@ export function granary(p, { damage }) {
     p.step(STEP.frame); p.drum('wood', 0, Y - 0.25, 0, [[0, 0], [R + 0.12, 0], [R + 0.12, 0.3], [0, 0.3]], { seg, k: 0.75 });
     if (!far) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2; post(p, Math.cos(a) * (R + 0.02), Math.sin(a) * (R + 0.02), Y, H, 0.17, damage); }
     p.step(STEP.walls);
-    if (damage < 2) { p.drum('planks', 0, Y, 0, [[R - 0.1, 0], [R + 0.05, H / 2]], { seg, k: [0.75, 1] }).drum('planks', 0, Y + H / 2, 0, [[R + 0.05, 0], [R - 0.05, H / 2]], { seg, k: [1, 0.8] }); if (!far) for (const q of [0.3, 2.2]) p.drum('wood', 0, Y + q, 0, [[R + 0.06, 0], [R + 0.06, 0.16]], { seg, k: 0.8 }); }
+    if (damage < 2 && far) p.drum('planks', 0, Y, 0, [[R - 0.1, 0], [R + 0.05, H / 2]], { seg, k: [0.75, 1] }).drum('planks', 0, Y + H / 2, 0, [[R + 0.05, 0], [R - 0.05, H / 2]], { seg, k: [1, 0.8] });
+    else if (damage < 2) { // boarded round in eight lengths, inside and out: they go up to different heights and are topped up with the rafters, the floor open between them
+      for (let i = 0; i < 8; i++) {
+        const u = [0.3, 0.75, 0.45, 0.15, 0.9, 0.55, 0.25, 0.65][i], a = { a0: i / 8 * TAU, a1: (i + 1) / 8 * TAU, seg: p.level ? 2 : 3 };
+        for (const [n, y0, y1] of [[STEP.walls, 0, H * u], [STEP.rafters, H * u, H]]) { p.step(n); p.drum('planks', 0, Y, 0, [[R, y0], [R, y1]], { ...a, k: [0.75 + 0.25 * y0 / H, 0.75 + 0.25 * y1 / H] }).drum('planks', 0, Y, 0, [[R - 0.14, y1], [R - 0.14, y0]], { ...a, k: 0.55 }); }
+      }
+      p.step(STEP.walls); p.drum('wood', 0, Y + 0.3, 0, [[R + 0.06, 0], [R + 0.06, 0.16]], { seg, k: 0.8 });
+      p.step(STEP.rafters); p.drum('wood', 0, Y + 2.2, 0, [[R + 0.06, 0], [R + 0.06, 0.16]], { seg, k: 0.8 });
+    }
     else for (let i = 0; i < 8; i++) { const a = { a0: i / 8 * TAU, a1: (i + 1) / 8 * TAU, seg: far ? 1 : 3 }, h = between(p, 0.4, 1.9); p.drum('planks', 0, Y, 0, [[R, 0], [R, h]], { ...a, k: i % 3 ? 0.8 : 0.3 }).drum('planks', 0, Y, 0, [[R - 0.15, h], [R - 0.15, 0]], { ...a, k: 0.35 }); }
     if (damage < 2) {
-      p.step(STEP.walls); p.drum('planks', 0, Y + H - 0.03, 0, [[R - 0.08, 0], [0, 0]], { seg, k: 0.6 }); // closed until the thatch is on
+      p.step(far ? STEP.walls : STEP.roof); p.drum('planks', 0, Y + H - 0.03, 0, [[R - 0.08, 0], [0, 0]], { seg, k: 0.6 }); // the loft floor comes with the thatch: before it you see down to the boards
       const prof = [[R + 0.8, Y + H - 0.3], [R + 0.72, Y + H], [R * 0.6, Y + H + 1.55], [0.12, TOP]];
       if (!far) { p.step(STEP.rafters); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2; beam(p, 'wood', [Math.cos(a) * (R + 0.3), Y + H - 0.1, Math.sin(a) * (R + 0.3)], [0, TOP - 0.3, 0], 0.07); } }
       p.step(STEP.roof);
@@ -175,10 +186,8 @@ export function barracks(p, { damage }) {
   base(p, 0, z, w + 0.4, d + 0.4, y);
   // the frame goes up first and the stone rises between it in two courses, so half built it is posts and low walls
   if (!far) { p.step(STEP.frame); for (const x of [-3.68, -1.3, 1.3, 3.68]) for (const s of p.level ? [1] : [-1, 1]) post(p, x, z + s * (d / 2 - 0.02), y - 0.1, h + 0.12, 0.28, damage); }
-  if (down || far) walls(p, { slot: 'stone', z, w, d, y, h, damage });
-  else { // four walls, not a solid block: half built you look down into it
-    for (const [n, y0, hh, k] of [[STEP.walls, y, h * 0.4, [0.76, 0.95]], [STEP.rafters, y + h * 0.4, h * 0.6, [0.95, 1]]]) { p.step(n);
-      for (const s of [-1, 1]) p.block('stone', 0, y0, z + s * (d / 2 - 0.18), w, hh, 0.36, { b: 0.05, k }).block('stone', s * (w / 2 - 0.18), y0, z, 0.36, hh, d - 0.72, { b: 0.05, k }); }
+  walls(p, { slot: 'stone', z, w, d, y, h, damage, t: 0.36 });
+  if (!down && !far) {
     for (const x of [-3.63, 3.63]) for (const s of p.level ? [1] : [-1, 1]) { p.step(STEP.walls); p.block('stone', x, 0, z + s * (d / 2 + 0.08), 0.6, 1.7, 0.45, { b: 0.06, k: [0.65, 0.95] }); p.step(STEP.rafters); p.block('stone', x, 1.7, z + s * (d / 2 + 0.06), 0.54, y + h - 2.05, 0.38, { b: 0.05 }); } }
   gableRoof(p, { z, w, d, y: y + h, rise, over: 0.3, side: 0.2, damage, gables: 'planks', floor: y });
   chimney(p, -w / 2 - 0.1, z, 0, y + h + rise + 0.5, damage);
