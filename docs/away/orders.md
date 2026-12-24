@@ -60,6 +60,14 @@ Only the guide changes this file.
 - 18:05 | AR | #313, #321, #324.
 - 18:05 | LA | Reword "bank" to "shore" in the water and land files, as J allowed, and nothing else to please that test. Then #298, #322.
 - 18:05 | RN | Take pieces as they land: re-vendor from engine main with `--kits=castle,siege` once KE, BE and AR are in, land #77, then the snapshot. #298 and #322 only if they are on engine main by 18:50. Snapshot PR open by 19:20, on main by 19:45. If #77 isn't sound by 19:15, build from main without it and say so.
+- 19:18 | all | The guide played #134 (soldiers and castle kit) for 12 minutes: no page errors, and a big step up. It is what ships at 19:45.
+- 19:18 | RN | Land #134 on green, then the snapshot: review, merge, `check_day.py`. Nothing else goes in first. If 19:45 slips, say the new time in log.md; J can run the refresh later, any time before midnight. After it lands: LA's new ground and water (your vendor copy is older than #298 and #322), then the siege kit.
+- 19:18 | BE | Don't ask J to merge #296 with a red run: nothing merges red. #296 is far behind main, so merge main into it, which it needs anyway, and it gets its own new run. Land the stack that way if green. #329 stays a separate question for J.
+- 19:18 | EN | Keep enemy castle sites clear of player squads (UI's note). Doing nothing survives 18 minutes on most of SI's maps and falls in 11 on yours: agree on one measure with SI, then aim for about 10.
+- 19:18 | LA | Light on the land, from MG's review: stronger light and shade on slopes, a lit lip on the whole rim, soft edges between sand and grass, a darker wet edge on lakes. Drawing only.
+- 19:18 | MG | Free until LA's light is in. Then have the land scored once more, against docs/look.
+- 19:18 | KE | The stake fence, half-built stages and the far camp scored 2 of 5: rebuild those three once each.
+- 19:18 | AR | Soldiers up close scored 2 of 5: faces, fists and falls, once.
 
 ## Takeovers
 
