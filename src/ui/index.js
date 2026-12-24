@@ -13,6 +13,7 @@ import { reason } from './words.js';
 import { createSound } from './sound.js';
 import { SOUND } from '../config/sound.js';
 import { minimap } from './minimap.js';
+import { ageCard } from './ages.js';
 import { gameMenu } from './menu.js';
 import { attackNews } from './map_logic.js';
 export { describeSave } from './map_logic.js';
@@ -37,7 +38,7 @@ export function createUI({ root, view, rules = {}, onNew = () => location.reload
   text(soundKey, soundWord());
   const across = (state) => (x, z) => { const p = view.project(x, state.map.height(x, z), z); return Math.max(-1, Math.min(1, (p.x / Math.max(1, el.clientWidth)) * 2 - 1)) * 0.7; };
   const marks = { selected: -1, all: false, site: null, ghost: null, ring: null };
-  let site = null, squads = null, status = null, build = null, grow = null, map = null, menu = null, game = null, themed = null;
+  let site = null, squads = null, status = null, build = null, grow = null, map = null, age = null, menu = null, game = null, themed = null;
 
   function setTheme(color, foe) {
     themed = color.id + foe.id;
@@ -46,8 +47,8 @@ export function createUI({ root, view, rules = {}, onNew = () => location.reload
   setTheme(colorById(), foeOf(colorById()));
 
   function leavePlay() {
-    for (const part of [squads, build, grow, map, status]) part?.destroy();
-    squads = build = grow = map = status = null;
+    for (const part of [squads, build, grow, map, age, status]) part?.destroy();
+    squads = build = grow = map = age = status = null;
   }
 
   // Without `stepped`, `update` listens for itself: at normal speed a frame is shorter than a step, so little is missed.
@@ -67,7 +68,7 @@ export function createUI({ root, view, rules = {}, onNew = () => location.reload
     el, marks, sound, rate: 1,
     choose({ saved = null } = {}) {
       menu?.hide(); leavePlay(); site?.destroy(); site = null; orders.length = 0; ui.rate = 1;
-      return new Promise((onPick) => { chooseScreen({ root: el, setTheme, saved, onPick, newSeed }); });
+      return new Promise((onPick) => { chooseScreen({ root: el, setTheme, saved, onPick, newSeed, ages: !!rules.ages?.on }); });
     },
     /** Opens the pause screen: call it when the page is hidden. */
     pause() { menu?.pause(); },
@@ -90,9 +91,10 @@ export function createUI({ root, view, rules = {}, onNew = () => location.reload
         build = buildLayer({ root: el, view, rules, marks, order, onOpen: () => { squads.clear(); grow.close(); } });
         grow = growLayer({ root: el, view, rules, marks, order, onOpen: () => { squads.clear(); build.close(); } });
         map = minimap({ root: el, view });
+        age = ageCard({ root: el, rules });
         status = statusBar({ root: el, rules, view, order, onTrouble: () => sound.play('trouble'), onPeople: () => { grow.open(); status.hush(); } });
       } else if (state.status !== 'play') leavePlay();
-      squads?.update(state, dt); build?.update(state, dt); grow?.update(state, dt); map?.update(state, dt);
+      squads?.update(state, dt); build?.update(state, dt); grow?.update(state, dt); map?.update(state, dt); age?.update(state, dt);
       menu ??= gameMenu({ root: el, setRate: (r) => { ui.rate = r; }, onNew, extras: [soundKey] });
       menu.update(state); status?.update(state, dt);
     },

@@ -90,6 +90,8 @@ export const CSS = `
 .cw-key .cw-i{width:20px;height:20px}.cw-ui .cw-key.on{background:var(--team);color:var(--on-team)}
 .cw-map{position:absolute;right:var(--r);top:calc(var(--t) + 54px);width:104px;height:104px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px var(--panel),var(--lift);pointer-events:auto;touch-action:none;background:var(--panel)}
 .cw-map canvas{display:block;width:100%;height:100%}
+.cw-age{position:absolute;right:var(--r);top:calc(var(--t) + 168px);width:104px;padding:8px 10px 9px;border-radius:14px;background:var(--panel);box-shadow:var(--lift);display:grid;gap:5px;pointer-events:none}
+.cw-age b{font-size:14px;line-height:1.15;font-weight:750}.cw-age span:not(.cw-bar){font-size:12px;line-height:1.2}.cw-age .cw-bar{height:5px}.cw-busy .cw-age{display:none}
 /* trouble in town */
 .cw-trouble{flex-basis:100%;max-width:330px;display:grid;grid-template-columns:1fr;gap:7px;padding:8px 8px 11px 12px;pointer-events:auto}
 .cw-trouble .cw-row{align-items:center}.cw-ui .cw-trouble .cw-where{flex:1;min-width:0;min-height:46px;display:flex;gap:9px;align-items:center;text-align:left;white-space:normal}.cw-trouble p{font-size:14px;line-height:1.3}
