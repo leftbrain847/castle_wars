@@ -46,6 +46,8 @@ export const UI = {
   },
 
   grow: {
+    escortSlope: 0.4, // steeper than this and they gather at the site itself
+    escort: 26, // metres short of the new site where squads that march with the carts plant their flags
     ringPoints: 72, // corners of the circle drawn for a new wall
     step: 1,        // metres the slider moves at a time
     // By crowding(castle).mood.

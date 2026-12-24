@@ -5,6 +5,7 @@ import { h, text, show, flag, setVar } from './dom.js';
 import { icon } from './icons.js';
 import { playerCastle } from './build_logic.js';
 import { homesLine, moodWords, ready, ringRange, ringWords } from './grow_logic.js';
+import { escortOrders } from './squad_logic.js';
 import { groundRing } from './ring.js';
 import { siteScreen } from './site.js';
 import { reason } from './words.js';
@@ -43,7 +44,7 @@ export function growLayer({ root, view, rules, marks, order, onOpen }) {
       site = siteScreen({ root, view, rules, marks, order, move: {
         report: (a, b) => rules.moveReport?.(state, c.id, a, b) ?? { ok: false, why: 'not_ready' },
         near: (a, b) => Math.hypot(a - c.x, b - c.z) < MOVE.minDistance,
-        go: (a, b) => { order({ type: 'move', castle: c.id, x: a, z: b }); close(); }, cancel: () => go('town'),
+        go: (a, b) => { order({ type: 'move', castle: c.id, x: a, z: b }); for (const o of escortOrders(state, c, a, b)) order(o); close(); }, cancel: () => go('town'),
       } });
     }
   }

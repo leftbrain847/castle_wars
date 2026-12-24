@@ -31,7 +31,7 @@ export function siteScreen({ root, view, rules, marks, order, move = null }) {
   root.append(el);
   blank();
 
-  function blank() { text(verdict, move ? 'Tents, stores and siege engines come along. Stone stays behind.' : 'High ground is strong, but it fills up. Water nearby means a moat later.'); show(list, false); go.disabled = true; }
+  function blank() { text(verdict, move ? 'Tents, stores and your army come along. Stone stays behind.' : 'High ground is strong, but it fills up. Water nearby means a moat later.'); show(list, false); go.disabled = true; }
   function look(m, x, z) {
     const site = rules.siteReport?.(m, x, z) ?? { ok: true };
     if (!move || site.ok === false) return site;
