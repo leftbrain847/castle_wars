@@ -43,7 +43,7 @@ export const TOY_TREES = {
   rim: 0.45, // how much of its outline a crown faded for a unit keeps (seen edge on)
   soft: 2.5, lean: 9, // fade edge width (m); how far in front of a unit (toward the camera) trees also fade
   fadeRate: 5, // per second
-  leaf: { px: 128, metres: 1.4, depth: 0.16 }, // the leaf-clump mottle on the crowns: texture size, size of one tile, strength
+  leaf: { px: 128, metres: 3.6, depth: 0.6 }, // the leaf-clump mottle on the crowns: texture size, size of one tile, strength
   sway: 0.09, swaySpeed: 1.3, // metres at the top of the crown; radians per second
   patch: { color: '#1c2112', alpha: 0.42, radius: 1.05, lift: 0.1, bias: 0.15, rough: [0.3, 0.6], steep: [0.5, 0.9], fade: 0.85 }, // bias: metres toward the camera in depth only; rough (m of bulge) and steep (slope): where it shrinks to nothing; fade: how much of it goes with a see-through crown
 };
