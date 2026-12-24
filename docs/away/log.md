@@ -90,3 +90,11 @@ held | BE | 3D_engine #296, #308, #310, #315 | BE1 to BE4 built and stacked, wai
 18:39 | SI | castle_wars #122 | squads get where they are sent: no freezing on cliffs or behind walls
 18:33 | KE | 3D_engine #294, #303, #305, #309, #312, #316 | the whole castle kit is on engine main: walls, towers, gatehouse, keep, twelve buildings, castle view, carts and caravan. RN can vendor with `--kits=castle`.
 18:47 | LA | 3D_engine #330 | see-through trees keep their shape, in one layer
+17:17 | RN | castle_wars #84 | warmer light, rocks and reeds, darker trees
+17:27 | RN | castle_wars #90 | rings on the ground show what you are choosing
+17:30 | RN | castle_wars #92 | rubble where castles fell
+17:39 | RN | castle_wars #97 | no stutter at the first dust puff
+17:48 | RN | castle_wars #100 | tracks up the ramps, land past the map's edge, a door that faces you
+18:18 | RN | castle_wars #117 | the start shows the whole wall ring, trees out of the way
+18:39 | RN | castle_wars #125 | finished moats are drawn: a dug ditch, water, a bridge that lifts
+19:16 | RN | castle_wars #134 | real soldiers, lancers, townsfolk and castles from the engine (replaces #77, closed). Machines, elephants and crocodiles stay plain until the siege kit is on engine main
